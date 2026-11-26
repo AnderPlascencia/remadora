@@ -2,6 +2,13 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.146.0 · 2026-11-26
+
+Cobertura de unitarias y e2e juntas (etapa I-6 de la ronda 2). No cambia nada de lo que ves.
+
+- El CI junta la cobertura de las pruebas unitarias con la de las e2e (la de V8 de cada página, convertida a lcov por `tools/cobertura-e2e.mjs`). El resumen ya incluye `pantallas/`, que antes quedaba fuera, y también los archivos que nadie carga, en 0.
+- Con todas las pruebas: 92 % de las líneas y 90 % de las funciones de los 78 archivos de `src/`. Lo menos cubierto: el editor de planes (31 % de las líneas), la ayuda (51 %) y Planes (67 %).
+
 ## 0.145.0 · 2026-11-26
 
 Sin tirones al empezar a remar (etapa I-4 de la ronda 2).

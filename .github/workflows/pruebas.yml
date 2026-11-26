@@ -60,10 +60,21 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # Con la cobertura V8 de cada página (I-6): se convierte aquí a lcov, que pesa poco, y la junta el trabajo «cobertura».
       - run: npx playwright test --shard=1/2
+        env:
+          COBERTURA_E2E: 1
       # Las que pasaron solo al reintentar salen en el resumen del trabajo.
       - run: node tools/e2e-inestables.mjs e2e-resultados.json
         if: always()
+      - run: node tools/cobertura-e2e.mjs --salida lcov-e2e-1.info cobertura-e2e
+        if: always() && hashFiles('cobertura-e2e/*.json') != ''
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always() && hashFiles('lcov-e2e-1.info') != ''
+        with:
+          name: cobertura-e2e-1
+          path: lcov-e2e-1.info
+          retention-days: 14
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
@@ -85,10 +96,21 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # Con la cobertura V8 de cada página (I-6): se convierte aquí a lcov, que pesa poco, y la junta el trabajo «cobertura».
       - run: npx playwright test --shard=2/2
+        env:
+          COBERTURA_E2E: 1
       # Las que pasaron solo al reintentar salen en el resumen del trabajo.
       - run: node tools/e2e-inestables.mjs e2e-resultados.json
         if: always()
+      - run: node tools/cobertura-e2e.mjs --salida lcov-e2e-2.info cobertura-e2e
+        if: always() && hashFiles('cobertura-e2e/*.json') != ''
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always() && hashFiles('lcov-e2e-2.info') != ''
+        with:
+          name: cobertura-e2e-2
+          path: lcov-e2e-2.info
+          retention-days: 14
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
@@ -97,3 +119,25 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  # Cobertura de unitarias y e2e juntas (I-6, QA-C1): incluye pantallas/, que solo prueban las e2e.
+  cobertura:
+    runs-on: ubuntu-latest
+    needs: [pruebas, e2e, e2e-2]
+    if: always()
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: cobertura*
+          merge-multiple: true
+      - run: node tools/cobertura-e2e.mjs --salida lcov-combinado.info lcov.info lcov-e2e-1.info lcov-e2e-2.info
+      - run: node tools/cobertura-resumen.mjs lcov-combinado.info --combinada
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cobertura-combinada
+          path: lcov-combinado.info
+          retention-days: 14

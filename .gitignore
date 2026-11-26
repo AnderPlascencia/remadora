@@ -6,3 +6,6 @@ playwright-report/
 publicar/
 lcov.info
 e2e-resultados.json
+cobertura-e2e/
+lcov-e2e.info
+lcov-combinado.info
