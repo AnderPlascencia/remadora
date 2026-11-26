@@ -7,9 +7,10 @@
 // - la letra del sistema (system-ui) es Roboto, la de Android, servida desde node_modules (@fontsource/roboto), en la
 //   página y en los lienzos;
 // - una sesión fija en el historial (la de demostración cambia con la carga de la máquina), sin remadora conectada;
-// - los lienzos animados (la carrera, la gráfica en vivo) tapados, y los avisos (toast) y el confeti escondidos.
+// - los lienzos animados (la carrera, la gráfica en vivo) tapados, y los avisos (toast, el +1 de un atributo) y el
+//   confeti escondidos.
 import { readFileSync } from 'node:fs';
-import { test, expect, abrirApp, completarBienvenida, esperarAviso } from './ayuda.mjs';
+import { test, expect, abrirApp, avanzar, completarBienvenida, esperarAviso } from './ayuda.mjs';
 
 const FUENTES = { 400: 'roboto-latin-400-normal', 500: 'roboto-latin-500-normal', 600: 'roboto-latin-600-normal', 700: 'roboto-latin-700-normal' };
 
@@ -34,7 +35,7 @@ async function prepararCapturas(page) {
     });
     const css = `${Object.entries(fuentes).map(([w, f]) => `@font-face { font-family: RobotoPrueba; font-weight: ${w}; src: url(/__fuente/${f}.woff2) format('woff2'); }`).join('\n')}
       body, button, input, select, textarea { font-family: RobotoPrueba, sans-serif; }
-      #toast, .confeti { visibility: hidden !important; }`;
+      #toast, #atr-pop, .confeti { visibility: hidden !important; }`;
     document.addEventListener('DOMContentLoaded', () => {
       const s = document.createElement('style');
       s.textContent = css;
@@ -103,6 +104,15 @@ test.describe('capturas de referencia', () => {
     await expect(dlg).toBeVisible();
     const img = page.locator('#compartir-img');
     const medida = () => img.evaluate((el) => (el.complete && el.naturalWidth ? `${el.naturalWidth}x${el.naturalHeight}` : ''));
+    // La hoja con su vista previa y sus botones (Compartir primero y a todo el ancho).
+    await expect.poll(medida).toBe('1080x1350');
+    await captura(page, 'compartir-hoja');
+    // Y al bajar, sus botones.
+    await dlg.evaluate((d) => {
+      for (const el of [d, ...d.querySelectorAll('*')]) if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) el.scrollTop = el.scrollHeight;
+    });
+    await captura(page, 'compartir-hoja-botones');
+    await dlg.evaluate((d) => { for (const el of [d, ...d.querySelectorAll('*')]) el.scrollTop = 0; });
     for (const [formato, tam] of [['4:5', '1080x1350'], ['9:16', '1080x1920'], ['1:1', '1080x1080']]) {
       await dlg.locator(`button[data-formato="${formato}"]`).click();
       await expect.poll(medida).toBe(tam);
@@ -133,5 +143,41 @@ test.describe('capturas de referencia', () => {
       await page.evaluate(() => window.scrollTo(0, 0));
       await captura(page, nombre);
     }
+  });
+
+  // El modo remo, donde más se ha roto el diseño: en la vista Carrera de pie (el nombre del bloque y «Bloque 1/3 ·
+  // luego …» enteros) y de números en horizontal, como va el teléfono en el soporte. Lo que cambia remando (los
+  // números de la remadora de demostración, la carrera, la gráfica) va tapado: se mira dónde va cada cosa.
+  // El reloj del bloque y su barra van con el reloj simulado: no se tapan.
+  const EN_VIVO = '#carrera, #mr-grafica, #mr-perfil, .mr-valor, .mr-fin-c, #mr-watts, #mr-parcial, #mr-atr, #mr-indicador, '
+    + '#mr-rango-valor, #mr-rango-ind, #mr-aguja, #mr-banda, #mr-rival-texto';
+  async function modoRemo(page, vista) {
+    await prepararCapturas(page);
+    await abrirApp(page);
+    await completarBienvenida(page);
+    // Con el plan ya armado, la sesión del día lleva sus 3 bloques.
+    await esperarAviso(page, /^Tu plan está listo/);
+    await page.locator('#btn-grabar').click();
+    await avanzar(page, 90_000);
+    await page.evaluate((v) => localStorage.setItem('vistaRemo', v), vista);
+    await page.locator('#btn-modo-remo').click();
+    await expect(page.locator('#modo-remo')).toBeVisible();
+    await avanzar(page, 2_000);
+    await expect(page.locator('#mr-resta-etq')).toHaveText(/^Bloque 1\/3 · luego /);
+  }
+
+  test('modo remo de pie, en la vista Carrera', async ({ page }) => {
+    test.setTimeout(120_000);
+    await modoRemo(page, 'carrera');
+    await captura(page, 'modo-remo-carrera', { mask: [page.locator(EN_VIVO)] });
+  });
+
+  test.describe('en horizontal (792 × 360)', () => {
+    test.use({ viewport: { width: 792, height: 360 }, screen: { width: 792, height: 360 } });
+    test('modo remo con los números grandes', async ({ page }) => {
+      test.setTimeout(120_000);
+      await modoRemo(page, 'numeros');
+      await captura(page, 'modo-remo-horizontal', { mask: [page.locator(EN_VIVO)] });
+    });
   });
 });
