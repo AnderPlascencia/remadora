@@ -2,6 +2,13 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.147.0 · 2026-11-26
+
+Capturas de referencia (etapa I-5 de la ronda 2). No cambia nada de lo que ves.
+
+- Una prueba nueva compara 9 capturas con las de referencia: Hoy, el detalle de una sesión, Planes, Héroe, Progreso, Ajustes y la imagen para compartir en 4:5, 9:16 y 1:1. Un cambio visual que no se buscaba (una orilla, un nombre que se corta, un botón fuera de sitio) hace fallar la prueba. Uno buscado se revisa mirando la diferencia y se acepta con `npx playwright test capturas --update-snapshots`.
+- Para que salgan iguales en cualquier máquina: reloj fijo, azar con semilla, una sesión fija en el historial y la letra del sistema cambiada por Roboto (la de Android), en la página y en los lienzos.
+
 ## 0.146.0 · 2026-11-26
 
 Cobertura de unitarias y e2e juntas (etapa I-6 de la ronda 2). No cambia nada de lo que ves.
