@@ -481,17 +481,34 @@ function decoDe(b) {
   return d;
 }
 
-// Retratos de los carriles: se cargan una vez y se pintan cuando ya llegaron.
+// Imágenes de la carrera (paisaje, remeros, retratos): se cargan una vez y se pintan cuando ya están listas.
+// I-4 (QA-F5): se decodifican fuera del cuadro (createImageBitmap) antes de pintarlas. Antes el primer drawImage de
+// cada .webp las decodificaba en el hilo principal: al empezar a remar, una tarea de ~500 ms con la CPU ×4.
 const imagenes = new Map();
 function imagen(src) {
   if (!src || typeof Image === 'undefined') return null;
-  let im = imagenes.get(src);
-  if (!im) {
-    im = new Image();
+  let e = imagenes.get(src);
+  if (!e) {
+    e = { listo: null };
+    imagenes.set(src, e);
+    const im = new Image();
+    im.decoding = 'async';
     im.src = src;
-    imagenes.set(src, im);
+    im.decode()
+      .then(() => (typeof createImageBitmap === 'function' ? createImageBitmap(im) : im))
+      .then((b) => {
+        // Las mismas medidas que una <img> (el resto del archivo usa naturalWidth).
+        if (b !== im) Object.assign(b, { naturalWidth: b.width, naturalHeight: b.height });
+        e.listo = b;
+      })
+      .catch(() => { if (im.complete && im.naturalWidth) e.listo = im; });
   }
-  return im.complete && im.naturalWidth ? im : null;
+  return e.listo;
+}
+// Para tenerlas listas antes de Empezar (al abrir Entrenar): las del paisaje elegido y los remeros.
+export function prepararImagenes(clases = []) {
+  for (const x of [paisaje.panorama?.src, paisaje.costa, paisaje.costaAbajo, paisaje.agua?.src, paisaje.espuma, paisaje.orilla?.src]) imagen(x);
+  for (const c of clases) imagen(srcRemero('2d', c));
 }
 
 function retrato(ctx, src, x, y, r, color) {

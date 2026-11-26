@@ -11,6 +11,7 @@ const BYTES_MAX = 520_000;
 // JS: de vuelta a 380 KB (2026-11-23, 0.106.0) al cargar Héroe y Progreso al abrirlos: 359,6 KB. Solo la
 // infraestructura cambia este tope. En 0.126.0 había vuelto a 377,7 KB; en 0.126.4 la bienvenida y el detalle de la
 // sesión salen de la primera carga: 371,0 KB la primera vez (con bienvenida) y unos 366 KB después.
+// En 0.145.0 (I-4) guardar la sesión terminada (sesion-fin.js) también sale: de 372,4 a 368,4 KB.
 const BYTES_MAX_TIPO = { js: 372_000, css: 45_000, html: 30_000 };
 const ARCHIVOS_MAX = 70;
 // Cuadros pintados por segundo, con CPU ×4. En local, solo: 2D 36, 3D 21, realista 13, modo remo 20; con otra prueba
@@ -103,6 +104,29 @@ test('la carrera da sus cuadros por segundo en 2D, 3D, realista y modo remo con 
 
   console.log('cuadros por segundo con CPU ×4:', JSON.stringify(medido));
   for (const [vista, min] of Object.entries(FPS_MIN)) expect(medido[vista], `${vista}: ${medido[vista]} cuadros/s`).toBeGreaterThanOrEqual(min);
+});
+
+// I-4 (QA-F5): al empezar a remar, el primer drawImage de cada imagen de la carrera las decodificaba en el hilo
+// principal: con la CPU ×4, una tarea de 468–557 ms (la pantalla congelada). Ahora se decodifican antes, fuera del
+// cuadro: la peor queda en unos 100 ms.
+test('remando con la CPU ×4 no hay tareas largas de más de 200 ms', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(() => {
+    window.__tareas = [];
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__tareas.push(Math.round(e.duration)); }).observe({ type: 'longtask' });
+  });
+  await page.goto('./');
+  await completarBienvenida(page, { reloj: false });
+  await page.waitForTimeout(2_000);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await page.evaluate(() => { window.__tareas = []; });
+  await page.locator('#btn-grabar').click();
+  await page.waitForTimeout(30_000);
+  const tareas = await page.evaluate(() => window.__tareas);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  console.log(`tareas largas en 30 s remando con CPU ×4: ${tareas.length}, la peor de ${Math.max(0, ...tareas)} ms`);
+  expect(Math.max(0, ...tareas)).toBeLessThanOrEqual(200);
 });
 
 test('la carrera y la gráfica en vivo no pintan a más densidad que su tope', async ({ page }) => {

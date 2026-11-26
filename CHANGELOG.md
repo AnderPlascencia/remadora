@@ -2,6 +2,14 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.145.0 · 2026-11-26
+
+Sin tirones al empezar a remar (etapa I-4 de la ronda 2).
+
+- **Al empezar a remar, la pantalla ya no se congela medio segundo.** Las imágenes de la carrera (paisaje, orilla, remeros) se preparaban la primera vez que se pintaban, en el mismo hilo que la pantalla: con un teléfono de gama media, una pausa de unos 500 ms justo al pulsar Empezar. Ahora se preparan antes y aparte, y la pausa más larga en los primeros 30 s queda en unos 100 ms.
+- Al abrir la app, cuando está quieta, ya se dejan listas las imágenes del paisaje que elegiste y de tu remero.
+- Guardar la sesión terminada se carga al terminarla, no al abrir la app: la primera carga baja 4 KB.
+
 ## 0.144.0 · 2026-11-26
 
 Base de datos v4 (etapa I-3 de la ronda 2). No cambia nada de lo que ves.
