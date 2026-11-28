@@ -8,6 +8,8 @@ Capturas de referencia (etapa I-5 de la ronda 2). No cambia nada de lo que ves.
 
 - Una prueba nueva compara 12 capturas con las de referencia: Hoy, el detalle de una sesión, Planes, Héroe, Progreso, Ajustes, la hoja de compartir (arriba y con sus botones), la imagen para compartir en 4:5, 9:16 y 1:1, y el modo remo en la vista Carrera de pie y con los números en horizontal (792 × 360), donde más se ha roto el diseño. Un cambio visual que no se buscaba (una orilla, un nombre que se corta, un botón fuera de sitio) hace fallar la prueba. Uno buscado se revisa mirando la diferencia y se acepta con `npx playwright test capturas --update-snapshots`.
 - Para que salgan iguales en cualquier máquina: reloj fijo, azar con semilla, una sesión fija en el historial y la letra del sistema cambiada por Roboto (la de Android), en la página y en los lienzos.
+- Aun así, en el CI la letra sale con otro suavizado (2–3 % de píxeles distintos, solo en los textos). El CI compara con sus propias capturas (`*-ci.png`), que saca el flujo «Actualizar capturas» al poner esa etiqueta en el PR: las sube a la rama y quita la etiqueta. Si una captura no coincide, el resumen del CI dice dónde (`tools/diferencias-capturas.mjs`).
+- Dos pruebas que dependían del día (el jefe 1 en la colección y el camino del vikingo) fijan ahora el reloj.
 
 ## 0.146.0 · 2026-11-26
 
