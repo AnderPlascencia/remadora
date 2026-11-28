@@ -1,8 +1,10 @@
-// Resumen de cobertura de las pruebas unitarias en Markdown, a partir de lcov.info (npm run test:cobertura).
-// En el CI va al resumen del trabajo (GITHUB_STEP_SUMMARY); en local se imprime.
+// Resumen de cobertura en Markdown, a partir de un lcov: el de las unitarias (lcov.info, npm run test:cobertura) o,
+// con --combinada, el de unitarias y e2e juntas (tools/cobertura-e2e.mjs, I-6). En el CI va al resumen del trabajo
+// (GITHUB_STEP_SUMMARY); en local se imprime.
 import { readFileSync, appendFileSync } from 'node:fs';
 
-const lcov = readFileSync(process.argv[2] || 'lcov.info', 'utf8');
+const combinada = process.argv.includes('--combinada');
+const lcov = readFileSync(process.argv.slice(2).find((x) => !x.startsWith('--')) || 'lcov.info', 'utf8');
 const archivos = [];
 let a = null;
 for (const linea of lcov.split('\n')) {
@@ -16,9 +18,9 @@ const suma = (k) => archivos.reduce((s, x) => s + x[k], 0);
 const filas = archivos.sort((x, y) => x.LH / (x.LF || 1) - y.LH / (y.LF || 1))
   .map((x) => `| ${x.nombre} | ${pct(x.LH, x.LF)} | ${pct(x.BRH, x.BRF)} | ${pct(x.FNH, x.FNF)} |`);
 const md = [
-  '## Cobertura de las pruebas unitarias',
+  combinada ? '## Cobertura de las unitarias y las e2e juntas' : '## Cobertura de las pruebas unitarias',
   '',
-  `**Total: ${pct(suma('LH'), suma('LF'))} de las líneas, ${pct(suma('BRH'), suma('BRF'))} de las ramas y ${pct(suma('FNH'), suma('FNF'))} de las funciones** (solo \`src/\`; las pantallas se prueban en las e2e).`,
+  `**Total: ${pct(suma('LH'), suma('LF'))} de las líneas, ${pct(suma('BRH'), suma('BRF'))} de las ramas y ${pct(suma('FNH'), suma('FNF'))} de las funciones** (${combinada ? `\`src/\` con \`pantallas/\`, ${archivos.length} archivos; las ramas, solo de las unitarias` : 'solo `src/`; las pantallas se prueban en las e2e'}).`,
   '',
   '<details><summary>Por archivo, de menos a más cubierto</summary>',
   '',

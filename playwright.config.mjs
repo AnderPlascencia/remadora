@@ -6,6 +6,9 @@ const PUERTO = 4173;
 export default defineConfig({
   testDir: 'pruebas/e2e',
   testMatch: '*.spec.mjs',
+  // Las capturas de referencia (capturas.spec) salen con otro suavizado de la letra en el CI que en una máquina
+  // cualquiera: el CI tiene las suyas (-ci), que saca el flujo «Actualizar capturas» (etiqueta en el PR).
+  snapshotPathTemplate: `{testDir}/{testFileName}-snapshots/{arg}{-projectName}{-snapshotSuffix}${process.env.CI ? '-ci' : ''}{ext}`,
   timeout: 120_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,

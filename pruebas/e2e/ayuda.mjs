@@ -1,5 +1,6 @@
 // Utilidades compartidas por las pruebas end to end.
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { test as base, expect } from '@playwright/test';
 
@@ -7,6 +8,7 @@ import { test as base, expect } from '@playwright/test';
 // porque se reemplazan entre sí y duran 3 s. Compartir archivos se apaga para que el respaldo se descargue.
 async function prepararPagina(page) {
   const errores = [];
+  if (COBERTURA) await page.coverage.startJSCoverage({ resetOnNavigation: false });
   page.on('pageerror', (e) => errores.push(e.message));
   // Lo que bloquea la política de contenido (CSP, ronda 2) también falla la prueba: así ninguna e2e la rompe sin verlo.
   page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) errores.push(m.text()); });
@@ -25,10 +27,24 @@ async function prepararPagina(page) {
   return errores;
 }
 
+// I-6 (QA-C1): con COBERTURA_E2E=1 se guarda la cobertura V8 de src/ de cada página en cobertura-e2e/ (la junta
+// tools/cobertura-e2e.mjs con la de las unitarias). Solo los rangos: el código se lee del disco.
+const COBERTURA = !!process.env.COBERTURA_E2E;
+async function guardarCobertura(page) {
+  if (!COBERTURA) return;
+  let lista;
+  try { lista = await page.coverage.stopJSCoverage(); } catch { return; }
+  const deSrc = lista.filter((x) => /\/src\/.*\.js(\?|$)/.test(x.url)).map(({ url, functions }) => ({ url: new URL(url).pathname, functions }));
+  if (!deSrc.length) return;
+  await mkdir('cobertura-e2e', { recursive: true });
+  await writeFile(`cobertura-e2e/${randomUUID()}.json`, JSON.stringify(deSrc));
+}
+
 export const test = base.extend({
   page: async ({ page }, usar) => {
     const errores = await prepararPagina(page);
     await usar(page);
+    await guardarCobertura(page);
     expect(errores, 'errores de JavaScript en la página').toEqual([]);
   },
   // otroTelefono(): una página en un navegador limpio (otro perfil, sin datos), preparada igual que `page`.
@@ -37,10 +53,11 @@ export const test = base.extend({
     await usar(async () => {
       const ctx = await browser.newContext({ ...info.project.use });
       const pagina = await ctx.newPage();
-      abiertos.push({ ctx, errores: await prepararPagina(pagina) });
+      abiertos.push({ ctx, pagina, errores: await prepararPagina(pagina) });
       return pagina;
     });
-    for (const { ctx, errores } of abiertos) {
+    for (const { ctx, pagina, errores } of abiertos) {
+      await guardarCobertura(pagina);
       await ctx.close();
       expect(errores, 'errores de JavaScript en otro teléfono').toEqual([]);
     }

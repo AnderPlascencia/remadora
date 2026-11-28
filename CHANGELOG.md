@@ -2,6 +2,30 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.147.0 · 2026-11-26
+
+Capturas de referencia (etapa I-5 de la ronda 2). No cambia nada de lo que ves.
+
+- Una prueba nueva compara 12 capturas con las de referencia: Hoy, el detalle de una sesión, Planes, Héroe, Progreso, Ajustes, la hoja de compartir (arriba y con sus botones), la imagen para compartir en 4:5, 9:16 y 1:1, y el modo remo en la vista Carrera de pie y con los números en horizontal (792 × 360), donde más se ha roto el diseño. Un cambio visual que no se buscaba (una orilla, un nombre que se corta, un botón fuera de sitio) hace fallar la prueba. Uno buscado se revisa mirando la diferencia y se acepta con `npx playwright test capturas --update-snapshots`.
+- Para que salgan iguales en cualquier máquina: reloj fijo, azar con semilla, una sesión fija en el historial y la letra del sistema cambiada por Roboto (la de Android), en la página y en los lienzos.
+- Aun así, en el CI la letra sale con otro suavizado (2–3 % de píxeles distintos, solo en los textos). El CI compara con sus propias capturas (`*-ci.png`), que saca el flujo «Actualizar capturas» al poner esa etiqueta en el PR: las sube a la rama y quita la etiqueta. Si una captura no coincide, el resumen del CI dice dónde (`tools/diferencias-capturas.mjs`).
+- Dos pruebas que dependían del día (el jefe 1 en la colección y el camino del vikingo) fijan ahora el reloj.
+
+## 0.146.0 · 2026-11-26
+
+Cobertura de unitarias y e2e juntas (etapa I-6 de la ronda 2). No cambia nada de lo que ves.
+
+- El CI junta la cobertura de las pruebas unitarias con la de las e2e (la de V8 de cada página, convertida a lcov por `tools/cobertura-e2e.mjs`). El resumen ya incluye `pantallas/`, que antes quedaba fuera, y también los archivos que nadie carga, en 0.
+- Con todas las pruebas: 92 % de las líneas y 90 % de las funciones de los 78 archivos de `src/`. Lo menos cubierto: el editor de planes (31 % de las líneas), la ayuda (51 %) y Planes (67 %).
+
+## 0.145.0 · 2026-11-26
+
+Sin tirones al empezar a remar (etapa I-4 de la ronda 2).
+
+- **Al empezar a remar, la pantalla ya no se congela medio segundo.** Las imágenes de la carrera (paisaje, orilla, remeros) se preparaban la primera vez que se pintaban, en el mismo hilo que la pantalla: con un teléfono de gama media, una pausa de unos 500 ms justo al pulsar Empezar. Ahora se preparan antes y aparte, y la pausa más larga en los primeros 30 s queda en unos 100 ms.
+- Al abrir la app, cuando está quieta, ya se dejan listas las imágenes del paisaje que elegiste y de tu remero.
+- Guardar la sesión terminada se carga al terminarla, no al abrir la app: la primera carga baja 4 KB.
+
 ## 0.144.0 · 2026-11-26
 
 Base de datos v4 (etapa I-3 de la ronda 2). No cambia nada de lo que ves.

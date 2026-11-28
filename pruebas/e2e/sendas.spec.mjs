@@ -75,6 +75,8 @@ test('la maestría de tu clase se ve en la ficha y cada clase guarda la suya', a
 // las piezas del bote por nivel y los jefes; arriba, el siguiente hito. Desde el nivel 20, si no has elegido senda,
 // la tarjeta te pide elegirla y la elección queda guardada.
 test('el camino del vikingo: siguiente hito, rangos, piezas y jefes, y la senda en el nivel 20', async ({ page }) => {
+  // Con el reloj real la prueba dependía del día (desde los cortes de fines de nov. el camino lleva más hitos).
+  await page.clock.setFixedTime(new Date('2026-11-20T12:00:00'));
   await page.goto('./');
   await completarBienvenida(page, { reloj: false });
   await page.evaluate(() => {

@@ -225,7 +225,8 @@ const peor = (a, b) => (ORDEN_CUERPO.indexOf(b) > ORDEN_CUERPO.indexOf(a) ? b : 
 export function estadoCuerpo(sesiones, ftp, ahora = Date.now(), { previo = null } = {}) {
   const dias = E.forma(sesiones, ftp, 60, ahora);
   const hoy = dias.at(-1);
-  const efecto = efectoPrevio(previo);
+  // Con la fecha que se pide (`ahora`), no la del reloj: así cuentan los días con molestia de esa semana.
+  const efecto = efectoPrevio(previo, new Date(ahora));
   const hrv = E.variabilidadBaja(sesiones, ahora);
   if (!hoy || !dias.some((d) => d.carga > 0)) {
     // Sin carga registrada, tus respuestas siguen contando.
