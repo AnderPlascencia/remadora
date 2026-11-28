@@ -67,6 +67,9 @@ jobs:
       # Las que pasaron solo al reintentar salen en el resumen del trabajo.
       - run: node tools/e2e-inestables.mjs e2e-resultados.json
         if: always()
+      # Si una captura de referencia no coincide, dónde (I-5).
+      - run: node tools/diferencias-capturas.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        if: failure()
       - run: node tools/cobertura-e2e.mjs --salida lcov-e2e-1.info cobertura-e2e
         if: always() && hashFiles('cobertura-e2e/*.json') != ''
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -103,6 +106,9 @@ jobs:
       # Las que pasaron solo al reintentar salen en el resumen del trabajo.
       - run: node tools/e2e-inestables.mjs e2e-resultados.json
         if: always()
+      # Si una captura de referencia no coincide, dónde (I-5).
+      - run: node tools/diferencias-capturas.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        if: failure()
       - run: node tools/cobertura-e2e.mjs --salida lcov-e2e-2.info cobertura-e2e
         if: always() && hashFiles('cobertura-e2e/*.json') != ''
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

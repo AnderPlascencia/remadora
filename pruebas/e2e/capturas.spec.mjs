@@ -44,13 +44,14 @@ async function prepararCapturas(page) {
   }, FUENTES);
 }
 
-// Una captura de la pantalla tal como se ve, con los lienzos animados tapados (las gráficas quietas sí cuentan).
+// Una captura de la pantalla tal como se ve, con los lienzos animados tapados (las gráficas quietas sí cuentan). Si no
+// coincide, la prueba sigue: así se ven todas las que cambiaron de una vez.
 async function captura(page, nombre, opciones = {}) {
   await page.evaluate(async () => {
     await document.fonts.ready;
     for (const w of [400, 500, 600, 700]) await document.fonts.load(`${w} 16px RobotoPrueba`);
   });
-  await expect(page).toHaveScreenshot(`${nombre}.png`, { mask: [page.locator('#carrera, #grafica-vivo, #mr-grafica')], maxDiffPixelRatio: 0.01, ...opciones });
+  await expect.soft(page).toHaveScreenshot(`${nombre}.png`, { mask: [page.locator('#carrera, #grafica-vivo, #mr-grafica')], maxDiffPixelRatio: 0.01, ...opciones });
 }
 
 test.describe('capturas de referencia', () => {
@@ -128,7 +129,7 @@ test.describe('capturas de referencia', () => {
       await pagImg.setViewportSize({ width: 1080, height: Number(tam.split('x')[1]) });
       await pagImg.setContent(`<style>body{margin:0}</style><img src="${png}">`);
       await pagImg.locator('img').evaluate((el) => el.decode());
-      await expect(pagImg).toHaveScreenshot(`compartir-${formato.replace(':', 'x')}.png`, { maxDiffPixelRatio: 0.01 });
+      await expect.soft(pagImg).toHaveScreenshot(`compartir-${formato.replace(':', 'x')}.png`, { maxDiffPixelRatio: 0.01 });
       await pagImg.close();
     }
     await page.keyboard.press('Escape');

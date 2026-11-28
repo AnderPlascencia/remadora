@@ -58,6 +58,8 @@ test('una vela de color comprada antes de la colección sigue puesta', async ({ 
 
 // Etapa 6.2: vencer al jefe del capítulo 1 da la pieza de tu clase (además de la insignia).
 test('vencer al jefe del capítulo 1 da la bandera de tu clase', async ({ page }) => {
+  // Con el reloj real la prueba dependía del día (las sesiones quedaban después de los cortes de fines de nov.).
+  await page.clock.setFixedTime(new Date('2026-11-20T12:00:00'));
   await page.goto('./');
   await completarBienvenida(page, { reloj: false });
   await page.evaluate(() => new Promise((ok, mal) => {
