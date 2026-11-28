@@ -1,0 +1,39 @@
+name: Actualizar capturas
+
+# I-5: las capturas de referencia del CI (pruebas/e2e/capturas.spec.mjs-snapshots/*-ci.png) salen de aquí, porque la
+# letra se suaviza distinto que en otra máquina. Se pide poniendo la etiqueta «actualizar capturas» en el PR: saca las
+# capturas en el CI, las sube a la rama del PR y quita la etiqueta. Hay que revisar las imágenes en el PR.
+on:
+  pull_request:
+    types: [labeled]
+
+jobs:
+  capturas:
+    if: github.event.label.name == 'actualizar capturas' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test capturas --update-snapshots=all --retries 0 --reporter=line
+      - name: Subir las capturas a la rama
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898341+github-actions[bot]@users.noreply.github.com'
+          git add pruebas/e2e/capturas.spec.mjs-snapshots
+          if git diff --cached --quiet; then echo 'Las capturas no cambiaron.'; else git commit -m 'Capturas de referencia del CI' && git push; fi
+      - name: Quitar la etiqueta
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr edit ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --remove-label 'actualizar capturas'
