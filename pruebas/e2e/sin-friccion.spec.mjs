@@ -48,6 +48,9 @@ test('«Empezar al dar la primera palada» arranca la sesión con la primera pot
   await esperarAviso(page, /^Tu plan está listo/);
   await page.locator('#btn-modo-remo').click();
   await expect(page.locator('#mr-auto')).toBeVisible();
+  // El reloj simulado sigue corriendo solo: con el CI cargado, la remadora demo mandaba su primera palada antes de leer
+  // el texto, la sesión ya había empezado y se veía «Libre» (0.147.0). Parado, solo avanza con avanzar().
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
   await page.locator('#in-empezar-palada').check();
   await expect(page.locator('#mr-meta-texto')).toHaveText('Rema y empieza solo');
   expect(await page.evaluate(() => localStorage.getItem('empezarPalada'))).toBe('1');

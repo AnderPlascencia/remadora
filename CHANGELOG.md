@@ -9,6 +9,12 @@ Base del rediseño (etapas R3-0 y R3-1 de la ronda 3). Solo cambia una línea de
 - **En Progreso, «Tus insignias (3 ganadas) están en Héroe › Ficha ›» se lee de corrido.** Antes el contador partía la frase en tres columnas.
 - **La letra sigue el tamaño que eliges en el navegador.** Los tamaños de letra pasan de px a rem: con la letra al 200 %, los textos crecen al doble. Una prueba nueva (`letra.spec.mjs`) lo comprueba. Las cifras grandes del modo remo siguen ajustándose al alto de la pantalla. Con la letra muy grande, la navegación de abajo y algunas tarjetas aún se salen a lo ancho; se arregla con los componentes del estilo nuevo (R3-2).
 - **Ninguna regla de estilos lleva ya un color escrito a mano.** Los 198 colores sueltos de `estilos.css` pasan a 58 colores primitivos (`--c-*`) y las transparencias a `color-mix`. Los temas siguen definiéndose en sus bloques `:root`. Es la base para aplicar el estilo Saga cambiando solo tokens. Comparado con capturas de página completa en los tres temas, solo cambian la línea de insignias y ±4 de color en un degradado de Héroe.
+## 0.147.1 · 2026-11-29
+
+`main` otra vez en verde. No cambia nada de lo que ves.
+
+- La prueba «ganarle a un reto» se cortaba a los 150 s en el CI (también al reintentar): rema 200 s simulados con la carrera pintando. Ahora corre con «Ahorro de batería» (la carrera a 30 cuadros/s, de 1,8 a 1,3 min en local) y con 240 s de tope.
+- La prueba «Empezar al dar la primera palada» fallaba a veces: el reloj simulado seguía corriendo solo y, con el CI cargado, la remadora demo mandaba su primera palada antes de leer «Rema y empieza solo». Ahora el reloj se para antes y solo avanza cuando la prueba lo pide.
 
 ## 0.147.0 · 2026-11-26
 
