@@ -2,6 +2,13 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.147.1 · 2026-11-29
+
+`main` otra vez en verde. No cambia nada de lo que ves.
+
+- La prueba «ganarle a un reto» se cortaba a los 150 s en el CI (también al reintentar): rema 200 s simulados con la carrera pintando. Ahora corre con «Ahorro de batería» (la carrera a 30 cuadros/s, de 1,8 a 1,3 min en local) y con 240 s de tope.
+- La prueba «Empezar al dar la primera palada» fallaba a veces: el reloj simulado seguía corriendo solo y, con el CI cargado, la remadora demo mandaba su primera palada antes de leer «Rema y empieza solo». Ahora el reloj se para antes y solo avanza cuando la prueba lo pide.
+
 ## 0.147.0 · 2026-11-26
 
 Capturas de referencia (etapa I-5 de la ronda 2). No cambia nada de lo que ves.

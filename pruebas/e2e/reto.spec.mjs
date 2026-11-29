@@ -85,8 +85,11 @@ test('un enlace de reto dañado no rompe nada y avisa', async ({ page }) => {
 // ⚖ Ronda 2, R2-6: ganarle a un reto (desde el 26 de noviembre) tiene su línea en el resumen, el botón para devolverlo
 // y el mensaje dice por cuánto ganaste (en segundos: el reto es de distancia). El logro «Primer reto aceptado» sale sin XP.
 test('ganarle a un reto: su línea en el resumen, el logro y el mensaje para devolverlo', async ({ page }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(240_000);
   await page.clock.install({ time: new Date('2026-11-26T12:00:00') });
+  // Con «Ahorro de batería» la carrera pinta a 30 cuadros/s: los 200 s remados cuestan la mitad de cuadros. Sin él,
+  // en el CI con dos pruebas a la vez, la prueba pasaba de los 150 s (0.147.0).
+  await page.addInitScript(() => localStorage.setItem('ahorroBateria', '1'));
   await page.goto('./');
   // Un 500 m remado a 2 m/s: 250 s.
   const codigo = await page.evaluate(async () => {
