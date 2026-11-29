@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
-import { test, expect, abrirApp, completarBienvenida, remar, terminar, listar } from './ayuda.mjs';
+import { test, expect, abrirApp, completarBienvenida, remar, terminar, listar, ui } from './ayuda.mjs';
 
 // La app solo registra el service worker en https (GitHub Pages); aquí se sirve por http, así que la prueba
 // lo registra igual que src/app.js (sw.js?v=<versión>) y luego corta la red.
-test('sin conexión la app abre desde la caché y una sesión se guarda igual', async ({ page, context }) => {
+test('sin conexión la app abre desde la caché y una sesión se guarda igual', { tag: '@humo' }, async ({ page, context }) => {
   await abrirApp(page);
   const v = (await readFile(new URL('../../src/version.js', import.meta.url), 'utf8')).match(/VERSION = '([^']+)'/)[1];
   const version = `remadora-${v}`;
@@ -25,6 +25,6 @@ test('sin conexión la app abre desde la caché y una sesión se guarda igual', 
   await completarBienvenida(page);
   await remar(page, 20_000);
   await terminar(page);
-  await expect(page.locator('#hoja-titulo')).toHaveText('¡Sesión terminada!');
+  await expect(ui(page).hojaTitulo).toHaveText('¡Sesión terminada!');
   expect(await listar(page, 'sesiones')).toHaveLength(1);
 });

@@ -1,4 +1,4 @@
-import { test, expect, completarBienvenida, avanzar, remar, terminar } from './ayuda.mjs';
+import { test, expect, completarBienvenida, avanzar, remar, terminar, ui } from './ayuda.mjs';
 
 // Etapa 3 del plan de usabilidad: Hoy propone una sola cosa.
 test('un plan creado en domingo deja elegida su primera sesión, sin «Tu plan dice» debajo', async ({ page }) => {
@@ -6,9 +6,9 @@ test('un plan creado en domingo deja elegida su primera sesión, sin «Tu plan d
   await page.goto('./');
   await completarBienvenida(page);
   await avanzar(page, 4000);
-  await expect(page.locator('#hoy-etq')).toHaveText('Hoy toca');
-  await expect(page.locator('#hoy-sugerencia')).toBeHidden();
-  await page.locator('#tab-entrenamientos').click();
+  await expect(ui(page).hoyEtiqueta).toHaveText('Hoy toca');
+  await expect(ui(page).hoySugerencia).toBeHidden();
+  await ui(page).tabPlanes.click();
   await expect(page.locator('#semana-plan')).toHaveText(/^Tu semana 1 empieza el lun 9 nov\.$/);
 });
 
@@ -19,9 +19,9 @@ test('con lo de hoy hecho, la tarjeta dice «Hecho ✓» y la próxima, sin prom
   await avanzar(page, 4000);
   await remar(page, 60_000);
   await terminar(page);
-  await page.locator('#hoja-cerrar').click();
+  await ui(page).hojaCerrar.click();
   await avanzar(page, 2000);
-  await expect(page.locator('#hoy-nombre')).toHaveText('Hecho ✓');
+  await expect(ui(page).hoyNombre).toHaveText('Hecho ✓');
   await expect(page.locator('#hoy-resumen')).toContainText('Próxima: el sábado');
   await expect(page.locator('#xp-estimada')).toBeHidden();
   await expect(page.locator('#hoy-corta')).toBeHidden();
@@ -44,7 +44,7 @@ test('el aviso de riesgo de abandono sale una vez y «Ahora no» lo cierra', asy
   });
   await page.reload();
   await avanzar(page, 4000);
-  const caja = page.locator('#hoy-sugerencia');
+  const caja = ui(page).hoySugerencia;
   await expect(caja).toContainText('Últimamente remas menos: 1 vez por semana, antes 3 veces por semana.');
   await expect(caja).toContainText('tu progreso te espera');
   // Con el plan de 3 días de la bienvenida se ofrece bajar a 2; la prueba sigue por «Ahora no».
@@ -54,7 +54,7 @@ test('el aviso de riesgo de abandono sale una vez y «Ahora no» lo cierra', asy
   await expect(caja).toBeHidden();
   await page.reload();
   await avanzar(page, 4000);
-  await expect(page.locator('#hoy-etq')).toBeVisible();
+  await expect(ui(page).hoyEtiqueta).toBeVisible();
   await expect(caja.filter({ hasText: 'remas menos' })).toBeHidden();
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('riesgoAbandono')))).toEqual({ dia: '2026-11-25', respondido: true });
 });
@@ -76,5 +76,5 @@ test('el aviso de riesgo de abandono baja el plan un día por semana', async ({ 
   await avanzar(page, 4000);
   await page.locator('#hoy-sugerencia button').first().click();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('programa')).porSemana)).toBe(antes.porSemana - 1);
-  await expect(page.locator('#hoy-sugerencia').filter({ hasText: 'remas menos' })).toBeHidden();
+  await expect(ui(page).hoySugerencia.filter({ hasText: 'remas menos' })).toBeHidden();
 });

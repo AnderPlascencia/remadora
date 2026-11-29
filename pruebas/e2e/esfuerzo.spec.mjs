@@ -1,4 +1,4 @@
-import { test, expect, abrirApp, completarBienvenida, remar, terminar, listar } from './ayuda.mjs';
+import { test, expect, abrirApp, completarBienvenida, remar, terminar, listar, ui } from './ayuda.mjs';
 
 // El esfuerzo se marca con 5 botones grandes (escala CR10: 2, 4, 6, 8 y 10) y se puede afinar de 1 a 10.
 test('el esfuerzo se marca con 5 botones grandes y se guarda en la escala CR10', async ({ page }) => {
@@ -6,7 +6,7 @@ test('el esfuerzo se marca con 5 botones grandes y se guarda en la escala CR10',
   await completarBienvenida(page);
   await remar(page, 30_000);
   await terminar(page);
-  await expect(page.locator('#hoja-titulo')).toHaveText('¡Sesión terminada!');
+  await expect(ui(page).hojaTitulo).toHaveText('¡Sesión terminada!');
   const botones = page.locator('#rpe button');
   await expect(botones).toHaveCount(5);
   await expect(botones).toHaveText(['Fácil2', 'Moderado4', 'Duro6', 'Muy duro8', 'Máximo10']);

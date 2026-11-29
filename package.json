@@ -12,7 +12,9 @@
     "tipos": "tsc -p tsconfig.tipos.json",
     "test:todo": "npm test && npm run test:e2e",
     "publicar": "node tools/publicar.mjs",
-    "huellas": "node tools/huellas.mjs"
+    "huellas": "node tools/huellas.mjs",
+    "test:humo": "playwright test --grep @humo",
+    "test:e2e:rapidas": "playwright test --grep-invert @lento"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

@@ -1,5 +1,5 @@
 // Tocar a tu héroe en Héroe reproduce una de sus frases con su voz grabada.
-import { test, expect, completarBienvenida } from './ayuda.mjs';
+import { test, expect, completarBienvenida, ui } from './ayuda.mjs';
 
 test('tocar al héroe dice una frase de su clase con su voz grabada', async ({ page }) => {
   await page.addInitScript(() => {
@@ -13,7 +13,7 @@ test('tocar al héroe dice una frase de su clase con su voz grabada', async ({ p
     localStorage.setItem('personaje', JSON.stringify({ ...per, clase: 'samurai', nombre: 'Prueba' }));
   });
   await page.reload();
-  await page.locator('#tab-heroe').click();
+  await ui(page).tabHeroe.click();
   await page.locator('#heroe-avatar').click();
   await page.locator('#heroe-avatar').press('Enter');
   const audios = await page.evaluate(() => window.__audios);
