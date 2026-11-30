@@ -437,6 +437,15 @@
           </div>
         </div>
         <div id="heroe-avisos" class="heroe-avisos"></div>
+        <!-- R3-4 (estilo Saga): «Qué gano hoy» arriba de los tres pilares. Con Saga, las misiones de hoy se mudan aquí
+             y lo de la semana y los logros van plegados; sin Saga queda vacío y oculto (heroe-vista.js, estructuraSaga). -->
+        <section id="que-gano" class="que-gano" aria-labelledby="que-gano-titulo" hidden>
+          <h2 id="que-gano-titulo">Qué gano hoy</h2>
+          <div id="que-gano-hoy"></div>
+          <details id="que-gano-mas" class="que-gano-mas">
+            <summary>Esta semana y logros <span id="que-gano-resumen" class="seccion-resumen"></span></summary>
+          </details>
+        </section>
         <div class="heroe-pegajosa">
         <div id="heroe-mini" class="heroe-mini" aria-hidden="true"></div>
         <div class="heroe-tabs" role="tablist" aria-label="Secciones del héroe">
@@ -484,12 +493,16 @@
         </div>
         <div id="hp-misiones" class="hp" role="tabpanel" aria-labelledby="tab-hp-misiones" hidden>
           <div id="mis-capitulo" class="capitulo"></div>
-          <h2>Hoy</h2>
-          <ul id="mis-diarias" class="lista misiones"></ul>
-          <h2>Esta semana</h2>
-          <ul id="mis-semanales" class="lista misiones"></ul>
-          <h2>Logros</h2>
-          <ul id="mis-hazanas" class="lista misiones"></ul>
+          <div id="mis-hoy">
+            <h2>Hoy</h2>
+            <ul id="mis-diarias" class="lista misiones"></ul>
+          </div>
+          <div id="mis-resto">
+            <h2>Esta semana</h2>
+            <ul id="mis-semanales" class="lista misiones"></ul>
+            <h2>Logros</h2>
+            <ul id="mis-hazanas" class="lista misiones"></ul>
+          </div>
         </div>
         <div id="hp-tienda" class="hp" role="tabpanel" aria-labelledby="tab-hp-tienda" hidden>
           <div class="tienda-cabeza">
