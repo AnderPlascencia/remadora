@@ -2599,3 +2599,16 @@ html:has(#modo-remo:not([hidden])), html:has(#modo-remo:not([hidden])) body { ov
 /* Un <small> sin regla propia era «smaller» (13,3 px); con Saga no baja de 14 px. :where() no le suma peso: cualquier
    regla con clase sigue mandando. */
 :where(:root[data-estilo="saga"] small) { font-size: var(--t-xs); }
+
+/* ---------- R3-5b (UX3-11, estilo Saga): Progreso ----------
+   Las tarjetas de Progreso (semana, héroe, cómo has mejorado, récords) llevan el mismo borde fino de latón que Planes.
+   La tarjeta del héroe deja la etiqueta «XP · 8 semanas» (la barra ya lo dice en su nombre accesible) para que el
+   nivel y el rango quepan en una línea, y lleva a Héroe › Tu mejora. */
+.solo-saga { display: none; }
+:root[data-estilo="saga"] .solo-saga { display: inline; }
+:root[data-estilo="saga"] .sin-saga { display: none; }
+:root[data-estilo="saga"]:not([data-tema="contraste"]) :is(.resumen-semana, .progreso-heroe, .capacidad, .record) {
+  border: 1px solid color-mix(in srgb, var(--laton) 22%, var(--borde));
+}
+:root[data-estilo="saga"] .progreso-heroe .ph-barras-caja small { display: none; }
+:root[data-estilo="saga"] .progreso-heroe .ph-barras { width: 52px; height: 28px; }

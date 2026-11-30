@@ -34,7 +34,8 @@ export function arrancarProgreso() {
     pintarTendencia();
   }));
   $('#filtro-ent').addEventListener('change', () => pintarHistorial());
-  $('#progreso-heroe').addEventListener('click', () => irA('heroe'));
+  // Con Saga (R3-5b), la tarjeta del héroe lleva a Tu mejora: lo que mide cuánto mejoras de verdad.
+  $('#progreso-heroe').addEventListener('click', () => { if (ajustes.si('estiloSaga', false)) vh.seccion = 'ficha'; irA('heroe'); });
   // R2-18: las insignias están en una sola vitrina, en Héroe › Ficha.
   $('#ir-insignias').addEventListener('click', () => {
     vh.seccion = 'ficha';

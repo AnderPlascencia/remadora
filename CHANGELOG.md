@@ -2,6 +2,15 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.154.0 · 2026-11-30
+
+Progreso con el estilo Saga (segunda parte de la etapa R3-5 de la ronda 3). Si no enciendes Saga, no cambia nada.
+
+- **Las tarjetas de Progreso llevan el mismo borde fino de latón que Planes.** Son las de la semana, el héroe, «Cómo has mejorado» y los récords.
+- **La tarjeta del héroe deja la etiqueta «XP · 8 semanas»**, que la barra ya dice en su nombre accesible. Así el nivel y el rango tienen más sitio.
+- **La tarjeta del héroe lleva a Héroe › Tu mejora**, y el enlace de las insignias dice «Héroe › Tu mejora ›».
+- `saga.spec.mjs`: con Saga, Progreso no baja de 14 px y pasa axe en los tres temas, con todas las secciones abiertas.
+
 ## 0.153.0 · 2026-11-30
 
 Planes con el estilo Saga (primera parte de la etapa R3-5 de la ronda 3). Si no enciendes Saga, no cambia nada.
