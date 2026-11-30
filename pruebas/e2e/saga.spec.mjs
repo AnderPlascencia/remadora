@@ -2,7 +2,7 @@
 // la raíz lleva data-estilo="saga", la letra pasa a Source Sans 3 y los títulos a Cinzel, y las pantallas principales
 // siguen pasando axe (WCAG 2.1 AA) en el tema oscuro y en el claro.
 import AxeBuilder from '@axe-core/playwright';
-import { test, expect, abrirApp, completarBienvenida, avanzar, ui } from './ayuda.mjs';
+import { test, expect, abrirApp, completarBienvenida, avanzar, remar, terminar, ui } from './ayuda.mjs';
 
 const encender = async (page) => {
   // Con la suite cargada, la bienvenida aún puede volver a Entrenar justo después del primer toque.
@@ -79,5 +79,44 @@ for (const tema of ['oscuro', 'claro', 'contraste']) {
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`), `axe en Planes (${pt})`).toEqual([]);
     }
+  });
+}
+
+// R3-5b: con Saga, Progreso pasa axe en los tres temas con todas sus secciones abiertas, no baja de 14 px, y el
+// enlace de las insignias dice «Tu mejora».
+for (const tema of ['oscuro', 'claro', 'contraste']) {
+  test(`Saga en tema ${tema}: Progreso no baja de 14 px y pasa axe`, { tag: '@diseno' }, async ({ page }) => {
+    test.setTimeout(120_000);
+    await abrirApp(page);
+    await page.evaluate((t) => { localStorage.setItem('tema', t); localStorage.setItem('estiloSaga', '1'); }, tema);
+    await page.reload();
+    await completarBienvenida(page);
+    await remar(page, 30_000);
+    await terminar(page);
+    await expect(ui(page).hojaTitulo).toHaveText('¡Sesión terminada!');
+    await avanzar(page, 1_000);
+    await page.keyboard.press('Escape');
+    // Con Datos avanzados se ven todas las secciones de Progreso.
+    await page.evaluate(() => localStorage.setItem('avanzado', '1'));
+    await page.reload();
+    await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
+    await ui(page).tabProgreso.click();
+    for (const d of await page.locator('#vista-historial details.seccion:not([open])').all()) if (await d.isVisible()) await d.locator('summary').first().click();
+    await avanzar(page, 500);
+    expect(await page.locator('#ir-insignias').innerText()).toMatch(/Héroe › Tu mejora ›/);
+    const min = await page.evaluate(() => {
+      let px = Infinity; let texto = '';
+      const w = document.createTreeWalker(document.querySelector('#vista-historial'), NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) {
+        const el = w.currentNode.parentElement;
+        if (!w.currentNode.textContent.trim() || !el.checkVisibility({ visibilityProperty: true }) || el.closest('[aria-hidden="true"]')) continue;
+        const t = parseFloat(getComputedStyle(el).fontSize);
+        if (t < px) { px = t; texto = `${el.className}: ${w.currentNode.textContent.trim().slice(0, 30)}`; }
+      }
+      return { px, texto };
+    });
+    expect(min.px, `letra más chica de Progreso: ${min.texto}`).toBeGreaterThanOrEqual(14);
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`), 'axe en Progreso').toEqual([]);
   });
 }
