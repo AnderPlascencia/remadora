@@ -2,6 +2,16 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.149.0 · 2026-11-30
+
+Estilo Saga, detrás de un interruptor (etapa R3-2 de la ronda 3). Si no lo enciendes, no cambia nada.
+
+- **Ajustes › Apariencia › «Estilo nuevo: Saga (en pruebas)».** Viene apagado. Encendido, la app pasa a azul noche y latón, el texto a Source Sans 3 y los títulos (secciones, la sesión de hoy, el nombre del héroe) a Cinzel, la letra romana del logotipo. Los números siguen en Barlow Condensed.
+- Por ahora cambian los colores, la letra, el botón principal (latón con brillo), la cabecera y la navegación. Cada pantalla se irá pasando al estilo en su propia etapa: primero la sesión, luego Héroe.
+- Funciona con los temas oscuro y claro. El alto contraste conserva sus colores y solo cambia la letra. El texto tenue llega a 7:1 en los dos temas.
+- Las fuentes nuevas (Cinzel 700 y Source Sans 3 400, 600 y 700, licencia OFL, unos 62 KB) van en `assets/fuentes/` para que la app funcione sin conexión, y solo se descargan si el estilo está encendido.
+- Prueba nueva `saga.spec.mjs` (@diseno): el interruptor viene apagado, se recuerda al volver a abrir, y con Saga las cinco pestañas pasan axe en los temas oscuro y claro.
+
 ## 0.148.0 · 2026-11-29
 
 Base del rediseño (etapas R3-0 y R3-1 de la ronda 3). Solo cambia una línea de Progreso: el resto se ve igual.
