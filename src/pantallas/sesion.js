@@ -328,7 +328,7 @@ export function medidas() {
 function crearVentaja(ent, racha, recientes = []) {
   const per = leerPersonaje();
   const clave = per.clase ? J.claseDe(per.clase).clave : null;
-  const grados = clave ? J.gradosEn(per.arbol?.[clave] || {}, clave, Date.now()) : {};
+  const grados = clave ? J.gradosEn(per.arbol?.[clave] || {}, clave, Date.now(), J.sendaEn(per, clave)) : {};
   let objeto = $('#sel-ventaja').value || null;
   if (objeto && (V.esPrueba(ent) || !(inventario()[objeto] > 0))) objeto = null;
   const meta = ent?.objetivo?.metrica === 'distancia' ? ent.objetivo.valor : null;

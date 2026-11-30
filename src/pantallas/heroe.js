@@ -97,7 +97,7 @@ export function arrancarHeroe() {
   });
   // Camino: la senda se elige en la tarjeta del siguiente hito o en Talentos y senda; los talentos, en su árbol.
   $('#hp-camino').addEventListener('click', async (e) => {
-    // Senda (etapa 4): desde el nivel 20, gratis y cuando quieras. Los grados se quedan en su casilla.
+    // Senda (etapa 4): desde el nivel 20, gratis y cuando quieras. Desde R3-10 cada senda sube sus propios grados.
     const se = e.target.closest('[data-senda]');
     if (se) {
       const { per, h } = await estadoHeroe();
@@ -117,10 +117,14 @@ export function arrancarHeroe() {
       const clave = J.claseDe(per.clase).clave;
       const slot = ap.dataset.aprender;
       const arbolClase = per.arbol?.[clave] || {};
-      if (J.motivoBloqueo(slot, { nivel: h.nivel, libres: h.talentosLibres }, arbolClase, clave)) return;
-      guardarPersonaje({ arbol: { ...(per.arbol || {}), [clave]: { ...arbolClase, [slot]: [...(arbolClase[slot] || []), Date.now()] } } });
-      const t = J.talentosDe(clave, J.sendaEn(per, clave)).find((x) => x.slot === slot);
-      toast(`${t.nombre}: grado ${J.grado({ ...arbolClase, [slot]: [...(arbolClase[slot] || []), 0] }, clave, slot)}`);
+      const senda = J.sendaEn(per, clave);
+      if (J.motivoBloqueo(slot, { nivel: h.nivel, libres: h.talentosLibres }, arbolClase, clave, senda)) return;
+      // Cada senda guarda sus grados de las mejoras 3, 4 y la maestría (R3-10).
+      const casilla = J.casillaDe(slot, senda);
+      const nuevo = { ...arbolClase, [casilla]: [...(arbolClase[casilla] || []), Date.now()] };
+      guardarPersonaje({ arbol: { ...(per.arbol || {}), [clave]: nuevo } });
+      const t = J.talentosDe(clave, senda).find((x) => x.slot === slot);
+      toast(`${t.nombre}: grado ${J.grado(nuevo, clave, slot, Infinity, senda)}`);
       vibrar(80);
       pintarHeroe();
     }

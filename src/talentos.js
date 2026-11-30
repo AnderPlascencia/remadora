@@ -7,7 +7,7 @@ export const GRADOS_MAX = 3;
 const COSTE_SLOT = { m1: 1, m2: 1, m3: 1, m4: 1, maestria: 2 }; // puntos por grado
 const NIVEL_SLOT = { m1: 1, m2: 1, m3: 20, m4: 20, maestria: 40 };
 const RANGO_NIVEL = { 20: 'Combatiente', 40: 'Veterano' };
-// Un punto cada 3 niveles: 30 al nivel 90. Todo el árbol cuesta 18 (más o menos el nivel 54).
+// Un punto cada 3 niveles: 30 al nivel 90. Una senda cuesta 18 (más o menos el nivel 54) y las dos, 30 (el 90).
 export const puntosDeNivel = (nivel) => Math.floor(nivel / 3);
 // Ventaja máxima que dan los talentos en una carrera, en metros.
 export const TOPE_TALENTOS_M = 40;
@@ -75,8 +75,9 @@ export const CLASES_TALENTO = {
 
 // Dos sendas por clase (etapa 4 del rediseño, decisión de Ander). Las mejoras 1 y 2 son de toda la clase; desde el
 // nivel 20 eliges senda y sus mejoras 3, 4 y la maestría cambian. La senda A son los talentos de siempre (quien ya los
-// tenía no pierde nada); la B, la otra cara de la misma cultura. Cambiar de senda es gratis: los grados se quedan
-// en su casilla y valen para la senda que tengas. Todas siguen dentro de los topes (150 XP y 40 m por carrera).
+// tenía no pierde nada); la B, la otra cara de la misma cultura. Cambiar de senda es gratis. Desde
+// SENDAS_PROPIAS_DESDE cada senda sube sus propios grados (ver más abajo); los de antes valen para las dos. Todas
+// siguen dentro de los topes (150 XP y 40 m por carrera).
 export const NIVEL_SENDA = 20;
 export const SENDAS = {
   vikingo: {
@@ -168,32 +169,47 @@ export function ganaTriunfo(d) {
   const antes = d.sesSemana - 1 >= SESIONES_TRIUNFO || d.kmSemana - d.metros / 1000 >= meta;
   return ahora && !antes;
 }
-// Puntos de talento sobrantes: los que ya no caben en el árbol completo. Se pueden cambiar por monedas.
+// ⚖ Ronda 3 (R3-10, decisión de Ander): talentos que duren. El árbol (18 puntos) se llenaba hacia el nivel 54 y
+// sobraban 12 puntos. Desde SENDAS_PROPIAS_DESDE cada senda tiene sus propios grados en las mejoras 3, 4 y la
+// maestría: la senda B cuesta 12 puntos más y el árbol entero, 30 (los del nivel 90). Los grados aprendidos antes de
+// esa fecha valen para las dos sendas, como hasta ahora; los nuevos, solo para la senda en la que los aprendes.
+// Cambiar de senda sigue siendo gratis. Los grados de la senda B se guardan en arbol['b:m3'], 'b:m4' y 'b:maestria'.
+export const SENDAS_PROPIAS_DESDE = '2026-12-01';
+const MS_SENDAS_PROPIAS = new Date(`${SENDAS_PROPIAS_DESDE}T00:00`).getTime();
+// Casilla del árbol donde se guarda un grado nuevo de `slot` aprendido en la senda `senda`.
+export const casillaDe = (slot, senda = 'a') => (senda === 'b' && SLOTS_SENDA.has(slot) ? `b:${slot}` : slot);
+// Grados de una senda (sin tope) hasta `fecha`: en la B, los compartidos de antes de la fecha más los suyos.
+function gradosSenda(arbol, slot, senda, fecha) {
+  const hasta = (lista) => (lista || []).filter((f) => f <= fecha).length;
+  if (senda !== 'b' || !SLOTS_SENDA.has(slot)) return hasta(arbol?.[slot]);
+  return hasta((arbol?.[slot] || []).filter((f) => f < MS_SENDAS_PROPIAS)) + hasta(arbol?.[`b:${slot}`]);
+}
+// Puntos de talento sobrantes: los que ya no caben en el árbol completo (las dos sendas). Se cambian por monedas.
 export const MONEDAS_POR_PUNTO = 150;
 export function puntosSobrantes(arbol, libres) {
-  const falta = SLOTS.reduce((a, slot) => a + (GRADOS_MAX - Math.min(GRADOS_MAX, arbol?.[slot]?.length || 0)) * COSTE_SLOT[slot], 0);
-  return Math.max(0, libres - falta);
+  const falta = (senda, slots) => slots.reduce((a, slot) => a + (GRADOS_MAX - Math.min(GRADOS_MAX, gradosSenda(arbol, slot, senda, Infinity))) * COSTE_SLOT[slot], 0);
+  return Math.max(0, libres - falta('a', SLOTS) - falta('b', [...SLOTS_SENDA]));
 }
 
-// arbol = { slot: [fecha del grado 1, fecha del grado 2, …] } de la clase activa.
+// arbol = { slot: [fecha del grado 1, fecha del grado 2, …], 'b:slot': […] } de la clase activa.
 // Las claves del árbol anterior (potencia-1, fondo-2…) se ignoran: esos puntos quedan libres otra vez.
-export function grado(arbol, clase, slot, fecha = Infinity) {
+export function grado(arbol, clase, slot, fecha = Infinity, senda = 'a') {
   if (!COSTE_SLOT[slot]) return 0;
-  return Math.min(GRADOS_MAX, (arbol?.[slot] || []).filter((f) => f <= fecha).length);
+  return Math.min(GRADOS_MAX, gradosSenda(arbol, slot, senda, fecha));
 }
 export function puntosGastados(arbol) {
-  return SLOTS.reduce((a, slot) => a + (arbol?.[slot]?.length || 0) * COSTE_SLOT[slot], 0);
+  return SLOTS.reduce((a, slot) => a + ((arbol?.[slot]?.length || 0) + (arbol?.[`b:${slot}`]?.length || 0)) * COSTE_SLOT[slot], 0);
 }
 // ¿Quedan puntos del árbol anterior? (para avisar de que se devolvieron)
-export const tieneArbolAntiguo = (arbol) => Object.keys(arbol || {}).some((k) => !COSTE_SLOT[k]);
-// Grados de todas las casillas en una fecha (para aplicar efectos solo desde que se aprendieron).
-export function gradosEn(arbol, clase, fecha) {
-  return Object.fromEntries(SLOTS.map((slot) => [slot, grado(arbol, clase, slot, fecha)]));
+export const tieneArbolAntiguo = (arbol) => Object.keys(arbol || {}).some((k) => !COSTE_SLOT[k] && !COSTE_SLOT[k.replace(/^b:/, '')]);
+// Grados de todas las casillas en una fecha y senda (para aplicar efectos solo desde que se aprendieron).
+export function gradosEn(arbol, clase, fecha, senda = 'a') {
+  return Object.fromEntries(SLOTS.map((slot) => [slot, grado(arbol, clase, slot, fecha, senda)]));
 }
 
-// null si se puede subir un grado; si no, el motivo.
-export function motivoBloqueo(slot, { nivel, libres }, arbol, clase) {
-  if (grado(arbol, clase, slot) >= GRADOS_MAX) return 'Ya está al máximo';
+// null si se puede subir un grado en esa senda; si no, el motivo.
+export function motivoBloqueo(slot, { nivel, libres }, arbol, clase, senda = 'a') {
+  if (grado(arbol, clase, slot, Infinity, senda) >= GRADOS_MAX) return 'Ya está al máximo';
   const req = NIVEL_SLOT[slot];
   if (nivel < req) return `Se abre en el nivel ${req} (${RANGO_NIVEL[req]})`;
   const coste = COSTE_SLOT[slot];
