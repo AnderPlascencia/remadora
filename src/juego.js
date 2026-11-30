@@ -3,7 +3,7 @@
 // Todo se calcula desde el historial, así que las sesiones viejas también cuentan.
 // Nada de esto cambia tus métricas reales: solo el juego.
 /** @import { Capitulo, Hazana, OpcionesAtributos, OpcionesJuego, OpcionesRivales } from '../tipos/datos' */
-import { VIKINGO_PALADA_DESDE, CLASES_JUSTAS_DESDE, sendaEn, gradosEn, puntosDeNivel, puntosGastados, xpTalentos, SLOTS, GRADOS_MAX, costeDe, motivoBloqueo, puntosSobrantes, MONEDAS_POR_PUNTO } from './talentos.js';
+import { VIKINGO_PALADA_DESDE, CLASES_JUSTAS_DESDE, SLOTS_SENDA, NIVEL_SENDA, grado, sendaEn, gradosEn, puntosDeNivel, puntosGastados, xpTalentos, SLOTS, GRADOS_MAX, costeDe, motivoBloqueo, puntosSobrantes, MONEDAS_POR_PUNTO } from './talentos.js';
 import { estres, claveDia, RECORDS, mejorTiempoDe, factorIntensidadDe, mejoraPct, SOLO_TU_DESDE, nMuestras, segundosCon, ftpDeSesion } from './estadisticas.js';
 import { tipoSesion } from './capacidades.js';
 import * as XC from './xp-carga.js';
@@ -113,8 +113,9 @@ export const NIVEL_MAX = 90;
 export const XP_POR_METROS = 10;
 // Curva de niveles (etapa 2 del rediseño del héroe, decisión de Ander): se mide en sesiones por nivel, no en un
 // porcentaje. Con una sesión típica de 4 por semana con plan (unos 750 XP) va de 1 sesión por nivel al empezar a
-// unas 8 cerca del 80: unas 310 sesiones, 18 meses, hasta Legendario (nivel 80); el 90 queda unos 5 meses después.
-// ⚖ Desde RITMO3_DESDE (R2-5) la XP rinde un 25 % más: ese ritmo es ahora el de 3 sesiones por semana (ver factorRitmo).
+// unas 8 cerca del 80. ⚖ Desde RITMO3_DESDE (R2-5) la XP rinde un 25 % más: ese ritmo es ahora el de 3 sesiones por
+// semana (ver factorRitmo). En la simulación de 2 años, Legendario (80) llega en la semana 59 con 3 días de plan y en
+// la 49 con 4; el 90, en la 74 y la 61. Después siguen las estrellas de leyenda (LEYENDA_DESDE).
 export const CURVA_DESDE = '2026-11-11';
 export const XP_SESION_REF = 750;
 export const MESES_LEGENDARIO = 18;
@@ -295,7 +296,7 @@ export function rivalesPara(n, { miClase = null, nivel = 1, ftp = 150, peso = 0,
 }
 
 // ---------- Talentos: por clase, en talentos.js ----------
-export { talentosDe, gradosEn, motivoBloqueo, puntosDeNivel, puntosGastados, grado, cualidadDe, lemaTalentos, tieneArbolAntiguo, valorDe, MONEDAS_POR_PUNTO, SENDAS, NIVEL_SENDA, sendaEn } from './talentos.js';
+export { talentosDe, gradosEn, motivoBloqueo, puntosDeNivel, puntosGastados, grado, cualidadDe, lemaTalentos, tieneArbolAntiguo, valorDe, MONEDAS_POR_PUNTO, SENDAS, NIVEL_SENDA, sendaEn, casillaDe, SENDAS_PROPIAS_DESDE } from './talentos.js';
 
 // ---------- Misiones ----------
 // La distancia es la fuente principal de XP; las misiones dan variedad con recompensas moderadas:
@@ -783,6 +784,17 @@ export const HITOS_DESDE = '2026-11-27';
 export const NIVELES_MEDIO_RANGO = [15, 25, 35, 45, 55, 65, 75, 85];
 export const MONEDAS_MEDIO_RANGO = 100;
 export const hayHitos = (ahora = Date.now()) => claveDia(ahora) >= HITOS_DESDE;
+// ⚖ Ronda 3 (R3-1, decisión de Ander): estrellas de leyenda después del nivel máximo, sin tope y sin poder de juego.
+// Con la curva a 3 sesiones por semana, quien rema 4 o 6 días llega al 90 en la semana 61 o 48 y después no subía
+// nada. Una estrella cada XP_ESTRELLA (5–6 sesiones de final de juego, de ~1 200–1 400 XP); cada 5 estrellas, un
+// premio de MONEDAS_LEYENDA. Solo se pagan las estrellas que se cruzan desde LEYENDA_DESDE; las de antes se cuentan.
+export const LEYENDA_DESDE = '2026-12-01';
+export const XP_ESTRELLA = 7000;
+export const ESTRELLAS_PREMIO = 5;
+export const MONEDAS_LEYENDA = 150;
+export const hayLeyenda = (ahora = Date.now()) => claveDia(ahora) >= LEYENDA_DESDE;
+export const estrellasDe = (xp) => Math.max(0, Math.floor((xp - xpParaNivel(NIVEL_MAX)) / XP_ESTRELLA));
+export const textoEstrella = (n) => (n % ESTRELLAS_PREMIO === 0 ? `Leyenda: ${n} estrellas` : `Estrella de leyenda ${n}`);
 export const textoMedioRango = (n, clase = null) => `Cofre de medio rango: nivel ${n}, a medio camino ${n + 5 > RANGOS.at(-1).nivel ? 'del nivel máximo' : `de ${nombreRango(n + 5, clase)}`}`;
 /** @type {Hazana[]} */
 export const HAZANAS = [
@@ -1345,7 +1357,7 @@ export function estadoJuego(sesiones, { ftp = 0, per = {}, ahora = Date.now(), c
         if (mejor) mejores[r.clave] = v;
       }
     }
-    const grados = claveClase ? gradosEn(arbol, claveClase, s.fecha) : {};
+    const grados = claveClase ? gradosEn(arbol, claveClase, s.fecha, sendaEn(per, claveClase, s.fecha)) : {};
     const descansoATiempo = !dias.has(ayer) && (cargaDia.get(anteayer) || 0) >= 60;
     // Descanso entre sesiones (R2-17): ayer no remaste, y sí remaste anteayer o el día antes.
     const descansoEntre = !dias.has(ayer) && (dias.has(anteayer) || dias.has(claveDia(s.fecha - 3 * 864e5)));
@@ -1372,6 +1384,7 @@ export function estadoJuego(sesiones, { ftp = 0, per = {}, ahora = Date.now(), c
     cargaDia.set(hoy, (cargaDia.get(hoy) || 0) + gan.carga);
     if (s.paladas) { mppSuma += s.distancia / s.paladas; mppN++; }
     const nivelAntes = nivelAhora(xp);
+    const xpAntes = xp;
     xpSesion = 0;
     jefeSesion = null;
     xp += gan.xp;
@@ -1541,6 +1554,13 @@ export function estadoJuego(sesiones, { ftp = 0, per = {}, ahora = Date.now(), c
       const nivelFin = nivelAhora(xp);
       for (const n of NIVELES_MEDIO_RANGO) if (nivelAntes < n && nivelFin >= n) lograr(s.fecha, 'hito', textoMedioRango(n, claseEn(per, s.fecha)), MONEDAS_MEDIO_RANGO, null);
     }
+    // Estrellas de leyenda (R3-1): cada una tiene su línea; cada 5, un premio grande con monedas.
+    if (curvaNueva && hoy >= LEYENDA_DESDE) {
+      for (let n = estrellasDe(xpAntes) + 1; n <= estrellasDe(xp); n++) {
+        const grande = n % ESTRELLAS_PREMIO === 0;
+        lograr(s.fecha, grande ? 'leyenda' : 'estrella', textoEstrella(n), grande ? MONEDAS_LEYENDA : 0, null);
+      }
+    }
     porSesion.set(s.fecha, { xp: gan.xp, xpExtra: xpSesion, detalle: gan.detalle, ganancias, nivelAntes, nivelDespues: nivelAhora(xp), monedas: monedasSesion, datosTal: gan.datosTal, grados, avisoDescanso, jefe: jefeSesion });
   }
 
@@ -1591,6 +1611,11 @@ export function estadoJuego(sesiones, { ftp = 0, per = {}, ahora = Date.now(), c
     rango: { numero: numeroRango(nivel), nombre: nombreRango(nivel, per.clase), comun: rangoDe(nivel).nombre },
     desde: tablaXp[nivel],
     hasta: nivel >= NIVEL_MAX ? null : tablaXp[nivel + 1],
+    // Tras el nivel máximo: estrellas de leyenda y la XP de la siguiente (null antes del 90 o de LEYENDA_DESDE).
+    leyenda: curvaNueva && nivel >= NIVEL_MAX && claveDia(ahora) >= LEYENDA_DESDE ? {
+      estrellas: estrellasDe(xp), desde: xpParaNivel(NIVEL_MAX) + estrellasDe(xp) * XP_ESTRELLA, hasta: xpParaNivel(NIVEL_MAX) + (estrellasDe(xp) + 1) * XP_ESTRELLA,
+      premio: (Math.floor(estrellasDe(xp) / ESTRELLAS_PREMIO) + 1) * ESTRELLAS_PREMIO,
+    } : null,
     ajusteCurva,
     talentos: puntosDeNivel(nivel),
     talentosLibres: puntosDeNivel(nivel) - gastados,
@@ -1623,11 +1648,13 @@ export function estadoJuego(sesiones, { ftp = 0, per = {}, ahora = Date.now(), c
 
 // Puntos de talento que puedes gastar ahora: los libres, hasta lo que cuestan los grados que ya están abiertos.
 // 0 si no queda nada que subir (árbol completo, talentos aún cerrados por nivel o no te alcanza para la maestría).
+// Cuenta las dos sendas (R3-10): lo que no cabe en la tuya puede ir a la otra.
 export function talentosPorRepartir(arbol, clase, nivel, libres) {
-  const subibles = SLOTS.filter((slot) => !motivoBloqueo(slot, { nivel, libres }, arbol, clase));
+  const casillas = [...SLOTS.map((slot) => [slot, 'a']), ...(nivel >= NIVEL_SENDA ? [...SLOTS_SENDA].map((slot) => [slot, 'b']) : [])];
+  const subibles = casillas.filter(([slot, senda]) => !motivoBloqueo(slot, { nivel, libres }, arbol, clase, senda));
   if (!subibles.length) return 0;
-  const abierto = SLOTS.filter((slot) => !motivoBloqueo(slot, { nivel, libres: Infinity }, arbol, clase))
-    .reduce((a, slot) => a + (GRADOS_MAX - Math.min(GRADOS_MAX, arbol?.[slot]?.length || 0)) * costeDe(slot), 0);
+  const abierto = casillas.filter(([slot, senda]) => !motivoBloqueo(slot, { nivel, libres: Infinity }, arbol, clase, senda))
+    .reduce((a, [slot, senda]) => a + (GRADOS_MAX - grado(arbol, clase, slot, Infinity, senda)) * costeDe(slot), 0);
   return Math.min(libres, abierto);
 }
 

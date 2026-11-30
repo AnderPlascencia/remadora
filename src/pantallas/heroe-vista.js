@@ -89,15 +89,20 @@ export async function pintarHeroe() {
   pintarMaestria(h.maestria[clase.clave], clase);
   $('#heroe-monedas').innerHTML = `${icoMoneda}${miles(h.monedas)}`;
   $('#heroe-nivel').textContent = h.nivel;
-  const pct = h.hasta ? (100 * (h.xp - h.desde)) / (h.hasta - h.desde) : 100;
+  // Tras el nivel máximo, la barra va hacia la siguiente estrella de leyenda (R3-1).
+  const ly = h.leyenda;
+  const desde = ly ? ly.desde : h.desde;
+  const hasta = ly ? ly.hasta : h.hasta;
+  const pct = hasta ? (100 * (h.xp - desde)) / (hasta - desde) : 100;
   $('#heroe-xp-barra').style.width = `${pct}%`;
-  const ses = h.hasta ? enSesiones(h.hasta - h.xp, h) : '';
+  const ses = hasta ? enSesiones(hasta - h.xp, h) : '';
   // El texto cuenta lo mismo que la barra (el avance dentro del nivel); el total va aparte.
   // Una línea: cuándo llega el siguiente nivel y el avance que marca la barra. El total de XP está en la guía («?»).
-  $('#heroe-xp-texto').textContent = h.hasta ? `${miles(h.xp - h.desde)} / ${miles(h.hasta - h.desde)} XP${ses ? ` · subes en ${ses}` : ''}` : `${miles(h.xp)} XP · nivel máximo`;
+  $('#heroe-xp-texto').textContent = ly ? `★ ${ly.estrellas} · ${miles(h.xp - desde)} / ${miles(hasta - desde)} XP${ses ? ` · otra estrella en ${ses}` : ''}`
+    : h.hasta ? `${miles(h.xp - h.desde)} / ${miles(h.hasta - h.desde)} XP${ses ? ` · subes en ${ses}` : ''}` : `${miles(h.xp)} XP · nivel máximo`;
   $('.heroe-xp').setAttribute('aria-valuenow', String(Math.round(pct)));
   // Al bajar, la tarjeta grande se va y queda una línea pegada arriba con las pestañas: retrato, nombre, nivel y XP.
-  $('#heroe-mini').innerHTML = `<img src="${srcHeroe(clase.clave, h.nivel, true)}" width="28" height="28" alt=""><b>${per.nombre || clase.nombre}</b><span class="mini-nivel">Nivel ${h.nivel}</span><span class="mini-xp"><span style="width:${pct}%"></span></span>`;
+  $('#heroe-mini').innerHTML = `<img src="${srcHeroe(clase.clave, h.nivel, true)}" width="28" height="28" alt=""><b>${per.nombre || clase.nombre}</b><span class="mini-nivel">Nivel ${h.nivel}${ly ? ` · ★ ${ly.estrellas}` : ''}</span><span class="mini-xp"><span style="width:${pct}%"></span></span>`;
   vigilarCabecera();
   pintarAvisosHeroe(h, sesiones);
   for (const b of document.querySelectorAll('.heroe-tabs button')) {
@@ -124,7 +129,8 @@ function pintarFicha(h, per, clase, sesiones) {
   $('#ficha-figura').innerHTML = figuraHeroe(per, h.nivel, 140);
   // Lo que te dan ahora los talentos aprendidos, en una línea cada uno.
   const arbol = per.arbol?.[clase.clave] || {};
-  const tal = J.talentosDe(clase.clave, J.sendaEn(per, clase.clave)).map((t) => ({ t, g: J.grado(arbol, clase.clave, t.slot) })).filter((x) => x.g > 0);
+  const sendaF = J.sendaEn(per, clase.clave);
+  const tal = J.talentosDe(clase.clave, sendaF).map((t) => ({ t, g: J.grado(arbol, clase.clave, t.slot, Infinity, sendaF) })).filter((x) => x.g > 0);
   $('#ficha-talentos-caja').hidden = !tal.length;
   $('#ficha-talentos').innerHTML = tal.map(({ t, g }) => `<li><b>${t.nombre}</b><span class="etq-tal ${t.tipo}">${t.tipo === 'xp' ? 'XP' : 'Carrera'}</span><span>${t.textoGrado(g)}</span></li>`).join('');
   $('#heroe-radar').innerHTML = radarAtributos(h.atributos, clase.favorito);
@@ -264,9 +270,11 @@ function pintarTalentos(h, per, clase) {
   const antiguo = J.tieneArbolAntiguo(arbol) && J.puntosGastados(arbol) === 0;
   const pts = (n) => `${n} ${n === 1 ? 'punto' : 'puntos'}`;
   const guardados = h.talentosLibres - h.talentosPorRepartir;
+  // R3-10: cada senda tiene sus grados; si en la tuya no queda nada que subir, los puntos van a la otra.
+  const enOtraSenda = h.talentosPorRepartir > 0 && J.talentosDe(clase.clave, senda).every((t) => J.motivoBloqueo(t.slot, est, arbol, clase.clave, senda));
   $('#talentos-libres').textContent = `${h.talentosPorRepartir > 0
     ? `Tienes ${pts(h.talentosPorRepartir)} de talento para repartir.${guardados > 0 ? ` Guardas ${pts(guardados)} más para cuando se abran otros talentos.` : ''}`
-    : h.talentosLibres > 0 ? `Guardas ${pts(h.talentosLibres)}: ahora no hay ningún talento que puedas subir.` : 'Sin puntos libres.'} Ganas 1 punto cada 3 niveles.${antiguo ? ' Los talentos cambiaron: te devolvimos todos tus puntos para que los repartas de nuevo.' : ''}`;
+    : h.talentosLibres > 0 ? `Guardas ${pts(h.talentosLibres)}: ahora no hay ningún talento que puedas subir.` : 'Sin puntos libres.'}${enOtraSenda ? ' Tu senda ya está completa: cámbiate a la otra para repartirlos.' : ''} Ganas 1 punto cada 3 niveles.${antiguo ? ' Los talentos cambiaron: te devolvimos todos tus puntos para que los repartas de nuevo.' : ''}`;
   // Con el árbol lleno, los puntos que sobran se cambian por monedas (no hay otra cosa que hacer con ellos).
   const canje = $('#talentos-canje');
   if (canje) {
@@ -279,8 +287,8 @@ function pintarTalentos(h, per, clase) {
     toast('Cambio en tu Triunfo romano: ahora se gana con 4 sesiones en la semana o al llegar a tu meta semanal de km.', 6000);
   }
   const fila = (t) => {
-    const g = J.grado(arbol, clase.clave, t.slot);
-    const motivo = J.motivoBloqueo(t.slot, est, arbol, clase.clave);
+    const g = J.grado(arbol, clase.clave, t.slot, Infinity, senda);
+    const motivo = J.motivoBloqueo(t.slot, est, arbol, clase.clave, senda);
     const pips = Array.from({ length: t.max }, (_, i) => `<i class="${i < g ? 'lleno' : ''}"></i>`).join('');
     const accion = motivo
       ? `<span class="${g >= t.max ? 'ok-texto' : 'suave'}">${motivo}</span>`
@@ -378,7 +386,7 @@ function pintarCamino(h, per, clase) {
       <p>Lo repartes en Talentos y senda: XP o metros de ventaja con lo que más remas. ${escaparHtml(despues)}</p>`;
   } else if (sinElegir) {
     caja.innerHTML = `<div class="eti">Nivel ${J.NIVEL_SENDA} · ${escaparHtml(J.nombreRango(J.NIVEL_SENDA, clave))}</div><h3>Elige tu senda</h3>
-      <p>Cambia tus mejoras 3, 4 y la maestría. Puedes cambiar gratis cuando quieras: tus grados se conservan.</p>${tarjetaSendas(clave, senda, h.nivel, true)}`;
+      <p>Cambia tus mejoras 3, 4 y la maestría. Cambiar es gratis; cada senda sube sus propios grados, así que siempre te queda dónde gastar puntos.</p>${tarjetaSendas(clave, senda, h.nivel, true)}`;
   } else if (sig) {
     const falta = J.xpParaNivel(sig.nivel) - h.xp;
     const cuando = enSesiones(falta, h);
@@ -388,6 +396,12 @@ function pintarCamino(h, per, clase) {
       <h3>${sig.nivel === J.NIVEL_SENDA && S ? 'Eliges tu senda' : escaparHtml(sig.titulo)}</h3>
       <p>${escaparHtml([sig.nivel === J.NIVEL_SENDA && S ? J.nombreRango(sig.nivel, clave) : '', resumen, jefe ? `se abre ${jefe.txt.replace(/^Jefe/, 'el jefe')}` : ''].filter(Boolean).join(' · '))}</p>
       ${sig.nivel === J.NIVEL_SENDA && S ? tarjetaSendas(clave, senda, h.nivel) : ''}`;
+  } else if (h.leyenda) {
+    // Estrellas de leyenda (R3-1): el camino sigue después del 90, una estrella cada 5–6 sesiones.
+    const ly = h.leyenda;
+    const cuando = enSesiones(J.xpParaNivel(J.NIVEL_MAX) + ly.premio * J.XP_ESTRELLA - h.xp, h);
+    caja.innerHTML = `<div class="eti">Siguiente hito · ${ly.premio} estrellas${cuando ? ` · ${cuando}` : ''}</div><h3>Leyenda: ${ly.premio} estrellas</h3>
+      <p>Llevas ${ly.estrellas} ${ly.estrellas === 1 ? 'estrella' : 'estrellas'} de leyenda. Cada ${J.ESTRELLAS_PREMIO}, ${J.MONEDAS_LEYENDA} monedas. No dan ventaja: cuentan lo que sigues remando.</p>`;
   } else {
     caja.innerHTML = `<div class="eti">Nivel ${h.nivel}</div><h3>Recorriste todo el camino</h3><p>${miles(h.xp)} XP en total.</p>`;
   }

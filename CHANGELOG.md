@@ -2,6 +2,15 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.151.0 · 2026-11-30
+
+El segundo año del juego (R3-1, R3-10 y R3-13 de la ronda 3). Rige desde el 1 de diciembre; lo de antes no cambia.
+
+- **Estrellas de leyenda después del nivel 90.** Antes, quien remaba 4 días llegaba al 90 en poco más de un año y después no subía nada. Ahora cada 7 000 XP (unas 5 o 6 sesiones) ganas una estrella, y cada 5 estrellas, 150 monedas. No dan ventaja en las carreras. La barra de Héroe, la línea de nivel y el resumen muestran tus estrellas y cuánto falta para la siguiente.
+- **Cada senda sube sus propios grados.** Las mejoras 3, 4 y la maestría tienen grados distintos en cada senda, así que el árbol entero cuesta 30 puntos, los del nivel 90. Antes se llenaba hacia el nivel 54 y sobraban 12 puntos. Lo que ya aprendiste vale para las dos sendas y cambiar de senda sigue siendo gratis. Si tu senda está completa, Héroe te dice que repartas los puntos en la otra.
+- En el resumen, los logros sin monedas ya no muestran «0».
+- Por dentro: una prueba vigila que con 4 días de plan al menos el 15 % de las sesiones del segundo año suban algo.
+
 ## 0.150.0 · 2026-11-30
 
 Los watts arriba mientras remas (etapa R3-3 de la ronda 3).

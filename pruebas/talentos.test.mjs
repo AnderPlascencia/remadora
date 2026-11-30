@@ -28,8 +28,9 @@ assert.deepEqual(xp12('romano', { maestria: 3 }, { sesSemana: 5, kmSemana: 25, m
 assert.deepEqual(xp12('romano', { maestria: 3 }, { sesSemana: 2, kmSemana: 12, metros: 6000, metaSemanaKm: 10 }), [['Triunfo romano', 225]], 'la meta de km llega antes');
 assert.deepEqual(xp12('romano', { maestria: 3 }, { sesSemana: 4, kmSemana: 16, metros: 4000, metaSemanaKm: 10 }), [], 'ya lo cobró al pasar la meta');
 assert.ok(T.CLASES_TALENTO.romano.talentos.maestria.texto(225).includes('4 sesiones'));
-// Puntos sobrantes: los que ya no caben en el árbol completo (cuesta 18).
-assert.equal(T.puntosSobrantes({}, 20), 2);
+// Puntos sobrantes: los que ya no caben en el árbol completo (desde R3-10, las dos sendas: 30). Los grados de antes
+// del cambio valen para las dos sendas, así que un árbol lleno de antes no tiene nada más que comprar.
+assert.equal(T.puntosSobrantes({}, 32), 2);
 assert.equal(T.puntosSobrantes({ m1: [1, 2, 3], m2: [1, 2, 3], m3: [1, 2, 3], m4: [1, 2, 3], maestria: [1, 2, 3] }, 5), 5);
 assert.equal(T.puntosSobrantes({ m1: [1] }, 4), 0);
 // Sin grados no hay nada
