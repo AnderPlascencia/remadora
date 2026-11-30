@@ -1,4 +1,4 @@
-import { test, expect, abrirApp, completarBienvenida, remar, esperarAviso, avanzar, terminar } from './ayuda.mjs';
+import { test, expect, abrirApp, completarBienvenida, remar, esperarAviso, avanzar, terminar, ui } from './ayuda.mjs';
 
 // La voz del navegador se cambia por una que anota lo que diría.
 test.beforeEach(async ({ page }) => {
@@ -23,7 +23,7 @@ test('al empezar la sesión del plan, la voz dice para qué es y cómo sentirla'
 });
 
 test('la cantidad de voz se elige en Ajustes y se guarda', async ({ page }) => {
-  await page.locator('#tab-ajustes').click();
+  await ui(page).tabAjustes.click();
   const seccion = page.locator('details[data-seccion="durante"]');
   if (!(await seccion.getAttribute('open'))) await seccion.locator('summary').click();
   await page.locator('#sel-cantidad-voz').selectOption('datos');
@@ -32,7 +32,7 @@ test('la cantidad de voz se elige en Ajustes y se guarda', async ({ page }) => {
   await expect(page.locator('#sel-cantidad-voz')).toHaveValue('datos');
 });
 
-test('con clase, los ánimos son de tu personaje y al terminar la voz resume el juego', async ({ page }) => {
+test('con clase, los ánimos son de tu personaje y al terminar la voz resume el juego', { tag: '@lento' }, async ({ page }) => {
   await page.evaluate(() => {
     const per = JSON.parse(localStorage.getItem('personaje') || '{}');
     localStorage.setItem('personaje', JSON.stringify({ ...per, clase: 'vikingo', nombre: 'Prueba' }));

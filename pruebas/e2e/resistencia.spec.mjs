@@ -1,11 +1,11 @@
 // Probar resistencia (Ajustes > Diagnóstico) en modo demo: el nivel enviado llega a los paquetes de la consola
 // y la app avisa cuando la consola lo confirma.
-import { test, expect, abrirApp, completarBienvenida, esperarAviso, avanzar } from './ayuda.mjs';
+import { test, expect, abrirApp, completarBienvenida, esperarAviso, avanzar, ui } from './ayuda.mjs';
 
 test('Enviar resistencia la aplica y la consola la confirma', async ({ page }) => {
   await abrirApp(page);
   await completarBienvenida(page);
-  await page.locator('#tab-ajustes').click();
+  await ui(page).tabAjustes.click();
   await page.evaluate(() => { document.querySelector('#vista-ajustes details[data-seccion="conexion"]').open = true; });
   const selector = page.locator('#sel-nivel-prueba');
   await expect(selector.locator('option')).toHaveCount(24);

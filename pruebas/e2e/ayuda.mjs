@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { test as base, expect } from '@playwright/test';
+import { ui, esperarQuieto, SELECTORES } from './pantallas.mjs';
 
 // Cada página falla la prueba si lanza un error de JavaScript o algo que la CSP bloquea. Los avisos (toast) quedan en window.__avisos
 // porque se reemplazan entre sí y duran 3 s. Compartir archivos se apaga para que el respaldo se descargue.
@@ -83,7 +84,7 @@ export async function abrirApp(page, { reloj = true } = {}) {
 
 // Bienvenida con la primera opción de cada pregunta y el modo demo al final.
 export async function completarBienvenida(page, opciones = {}) {
-  const inicio = page.locator('#inicio');
+  const inicio = ui(page).inicio;
   await expect(inicio).toBeVisible();
   // Desde la etapa 20 la bienvenida no pide héroe (se elige en el resumen de la primera sesión). Las pruebas que
   // dan por hecho un héroe lo reciben como antes lo guardaba la bienvenida: la primera clase, sin historial de clases.
@@ -96,13 +97,13 @@ export async function completarBienvenida(page, opciones = {}) {
       const opcion = grupo.locator('button, [role=radio]').first();
       if (await opcion.count()) await opcion.click();
     }
-    if (await page.locator('#inicio-demo').isVisible()) break;
-    await page.locator('#inicio-siguiente').click();
+    if (await ui(page).inicioDemo.isVisible()) break;
+    await ui(page).inicioSiguiente.click();
     await avanzar(page, 500, opciones);
   }
-  await page.locator('#inicio-demo').click();
+  await ui(page).inicioDemo.click();
   await expect(inicio).toBeHidden();
-  await expect(page.locator('#estado')).toHaveText('Modo demo');
+  await expect(ui(page).estado).toHaveText('Modo demo');
 }
 
 export const avisos = (page) => page.evaluate(() => window.__avisos);
@@ -182,13 +183,13 @@ export async function enCurso(page) {
 
 // Empieza la sesión que propone la tarjeta Hoy y rema `ms` en modo demo.
 export async function remar(page, ms, opciones) {
-  await page.locator('#btn-grabar').click();
+  await ui(page).grabar.click();
   await avanzar(page, ms, opciones);
 }
 
 // Terminar pide dos toques.
 export async function terminar(page) {
-  const boton = page.locator('#btn-grabar');
+  const boton = ui(page).grabar;
   await boton.click();
   await expect(boton).toContainText('¿Terminar?');
   await boton.click();
@@ -196,10 +197,10 @@ export async function terminar(page) {
 
 // Ajustes › Respaldo, con la sección abierta.
 export async function abrirRespaldo(page) {
-  await page.locator('#tab-ajustes').click();
+  await ui(page).tabAjustes.click();
   const seccion = page.locator('details[data-seccion="respaldo"]');
   if ((await seccion.getAttribute('open')) === null) await seccion.locator('summary').click();
-  await expect(page.locator('#btn-respaldo')).toBeVisible();
+  await expect(ui(page).respaldo).toBeVisible();
 }
 
 // Restaurar: `archivo` es una ruta o { name, mimeType, buffer }.
@@ -210,7 +211,7 @@ export async function restaurar(page, archivo) {
 // Guarda el respaldo (se descarga) en `ruta` y devuelve su contenido.
 export async function guardarRespaldo(page, ruta) {
   const descarga = page.waitForEvent('download');
-  await page.locator('#btn-respaldo').click();
+  await ui(page).respaldo.click();
   const d = await descarga;
   await d.saveAs(ruta);
   // Va comprimido (.json.gz) desde la etapa 23.
@@ -220,3 +221,6 @@ export async function guardarRespaldo(page, ruta) {
 
 // Ajustes de localStorage indicados, como texto (null si faltan).
 export const leerAjustes = (page, claves) => page.evaluate((cs) => Object.fromEntries(cs.map((k) => [k, localStorage.getItem(k)])), claves);
+
+// Capa de localizadores y espera a que algo deje de moverse (ronda 3, QA-1).
+export { ui, esperarQuieto, SELECTORES };

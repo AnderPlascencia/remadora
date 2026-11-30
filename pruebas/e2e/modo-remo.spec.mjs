@@ -1,4 +1,4 @@
-import { test, expect, abrirApp, completarBienvenida, remar, avanzar, listar } from './ayuda.mjs';
+import { test, expect, abrirApp, completarBienvenida, remar, avanzar, listar, ui } from './ayuda.mjs';
 
 // Lo que no puede faltar ni salirse de la pantalla en el modo remo.
 const IMPRESCINDIBLE = ['#mr-watts', '#mr-split', '#mr-resta', '#mr-terminar', '#mr-pausa', '#mr-vista', '#mr-salir'];
@@ -36,8 +36,8 @@ for (const [nombre, viewport] of [['vertical', { width: 412, height: 915 }], ['h
       await abrirApp(page);
       await completarBienvenida(page);
       await remar(page, 20_000);
-      await page.locator('#btn-modo-remo').click();
-      const mr = page.locator('#modo-remo');
+      await ui(page).abrirModoRemo.click();
+      const mr = ui(page).modoRemo;
       await expect(mr).toBeVisible();
       await avanzar(page, 5_000);
       expect(Number(await page.locator('#mr-watts').textContent())).toBeGreaterThan(0);
@@ -51,7 +51,7 @@ for (const [nombre, viewport] of [['vertical', { width: 412, height: 915 }], ['h
 
       // Cambiar de vista no rompe nada (tampoco en la vista de carrera).
       for (let i = 0; i < 3; i++) {
-        await page.locator('#mr-vista').click(); await avanzar(page, 1_000);
+        await ui(page).mrVista.click(); await avanzar(page, 1_000);
         expect(await fueraDePantalla(page)).toEqual([]);
         expect(await textosCortados(page)).toEqual([]);
       }
@@ -62,7 +62,7 @@ for (const [nombre, viewport] of [['vertical', { width: 412, height: 915 }], ['h
       expect(await textosCortados(page)).toEqual([]);
       await terminar.click();
       await expect(mr).toBeHidden();
-      await expect(page.locator('#hoja-titulo')).toHaveText('¡Sesión terminada!');
+      await expect(ui(page).hojaTitulo).toHaveText('¡Sesión terminada!');
       expect(await listar(page, 'sesiones')).toHaveLength(1);
     });
   });
@@ -72,8 +72,8 @@ test('salir del modo remo vuelve a Entrenar con la sesión en marcha', async ({ 
   await abrirApp(page);
   await completarBienvenida(page);
   await remar(page, 15_000);
-  await page.locator('#btn-modo-remo').click();
-  await page.locator('#mr-salir').click();
-  await expect(page.locator('#modo-remo')).toBeHidden();
-  await expect(page.locator('#btn-grabar')).toContainText('Terminar');
+  await ui(page).abrirModoRemo.click();
+  await ui(page).mrSalir.click();
+  await expect(ui(page).modoRemo).toBeHidden();
+  await expect(ui(page).grabar).toContainText('Terminar');
 });

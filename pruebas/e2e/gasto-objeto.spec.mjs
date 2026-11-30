@@ -1,6 +1,6 @@
 // I-3 (N5 de la ronda 2): si la app se cierra después de guardar la sesión y antes de descontar el objeto usado, el
 // objeto se descuenta al volver a abrirla, una sola vez. Las sesiones de antes (sin `gasto`) no se tocan.
-import { test, expect } from './ayuda.mjs';
+import { test, expect, ui } from './ayuda.mjs';
 
 const personaje = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('personaje') || '{}'));
 
@@ -35,12 +35,12 @@ test('el objeto de una sesión guardada sin descontar se descuenta al abrir, y s
     localStorage.setItem('personaje', JSON.stringify({ clase: 'romano', nombre: '', tiendaVentajas: true, inventario: { estandarte: 2 } }));
   });
   await page.goto('./');
-  await expect(page.locator('#btn-grabar')).toBeVisible();
+  await expect(ui(page).grabar).toBeVisible();
   await expect.poll(async () => (await personaje(page)).inventario?.estandarte).toBe(1);
   expect((await personaje(page)).gastos).toEqual([fecha]);
   // Al volver a abrir no se descuenta otra vez.
   await page.reload();
-  await expect(page.locator('#btn-grabar')).toBeVisible();
+  await expect(ui(page).grabar).toBeVisible();
   await page.waitForTimeout(1000);
   expect((await personaje(page)).inventario.estandarte).toBe(1);
 });

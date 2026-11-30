@@ -1,4 +1,4 @@
-import { test, expect, completarBienvenida, remar, terminar, listar, enCurso, leerEstado, esperarAviso, avanzar } from './ayuda.mjs';
+import { test, expect, completarBienvenida, remar, terminar, listar, enCurso, leerEstado, esperarAviso, avanzar, ui } from './ayuda.mjs';
 
 // Etapa 2: ninguna falla de guardado, de IndexedDB o del temporizador debe perder una sesión.
 // window.__frenado detiene el tic de la sesión (como Chrome con la app en segundo plano) mientras el modo demo
@@ -35,9 +35,9 @@ test('si guardar la sesión falla, la copia se queda y se puede volver a intenta
   expect(copia.fin).toBeTruthy();
 
   // Se ofrece guardarla otra vez, y ahora sí se guarda una sola vez y se borra la copia.
-  await expect(page.locator('#recuperar-dialogo')).toBeVisible();
-  await page.locator('#recuperar-guardar').click();
-  await expect(page.locator('#hoja-titulo')).toBeVisible();
+  await expect(ui(page).recuperarDialogo).toBeVisible();
+  await ui(page).recuperarGuardar.click();
+  await expect(ui(page).hojaTitulo).toBeVisible();
   const sesiones = await listar(page, 'sesiones');
   expect(sesiones).toHaveLength(1);
   expect(sesiones[0].duracion).toBeGreaterThanOrEqual(20);
@@ -58,7 +58,7 @@ test('una copia que ya quedó guardada no se ofrece otra vez', async ({ page }) 
   }), copia);
   await page.reload();
   await page.clock.runFor(1_000);
-  await expect(page.locator('#recuperar-dialogo')).toBeHidden();
+  await expect(ui(page).recuperarDialogo).toBeHidden();
   await expect.poll(() => enCurso(page)).toBeNull();
   expect(await listar(page, 'sesiones')).toHaveLength(1);
 });
@@ -120,7 +120,7 @@ test('una copia de una versión anterior en localStorage se sigue ofreciendo', a
   await remar(page, 30_000);
   await page.reload();
   await page.clock.runFor(1_000);
-  await expect(page.locator('#recuperar-dialogo')).toBeVisible();
+  await expect(ui(page).recuperarDialogo).toBeVisible();
   // Sin sesión activa, la copia pasa de IndexedDB a localStorage, como la dejaba la versión anterior.
   const copia = await enCurso(page);
   await page.evaluate((c) => new Promise((ok) => {
@@ -134,9 +134,9 @@ test('una copia de una versión anterior en localStorage se sigue ofreciendo', a
   }), copia);
   await page.reload();
   await page.clock.runFor(1_000);
-  await expect(page.locator('#recuperar-dialogo')).toBeVisible();
-  await page.locator('#recuperar-guardar').click();
-  await expect(page.locator('#hoja-titulo')).toBeVisible();
+  await expect(ui(page).recuperarDialogo).toBeVisible();
+  await ui(page).recuperarGuardar.click();
+  await expect(ui(page).hojaTitulo).toBeVisible();
   expect(await listar(page, 'sesiones')).toHaveLength(1);
   expect(await enCurso(page)).toBeNull();
 });

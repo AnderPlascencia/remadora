@@ -1,5 +1,5 @@
 // Paisajes de la colección: se compran en Héroe › Tienda, se ven en la carrera 2D y 3D, en vertical y en horizontal.
-import { test, expect, completarBienvenida } from './ayuda.mjs';
+import { test, expect, completarBienvenida, ui } from './ayuda.mjs';
 
 const COLECCION = { canon: 'Cañón del desierto', otono: 'Lago de otoño', cerezos: 'Lago de los cerezos', glaciar: 'Bahía glaciar', mediterraneo: 'Costa mediterránea' };
 
@@ -13,7 +13,7 @@ async function conMonedas(page) {
 }
 
 async function abrirTienda(page) {
-  await page.locator('#tab-heroe').click();
+  await ui(page).tabHeroe.click();
   await page.locator('[data-hp="tienda"]').click();
   await page.locator('[data-tienda="paisajes"]').click();
   await expect(page.locator('#tienda-paisajes')).toBeVisible();
@@ -58,12 +58,12 @@ test('comprar la bahía glaciar la deja puesta y la carrera la pinta en 2D y 3D,
   await abrirTienda(page);
   await expect(page.locator('#tienda-paisajes .objeto.activo')).toContainText('Bahía glaciar');
 
-  await page.locator('#tab-entrenar').click();
+  await ui(page).tabEntrenar.click();
   // Tras recargar, el modo demo se vuelve a encender (como en Ajustes › Modo demo)
   await page.evaluate(() => document.getElementById('btn-demo').click());
-  await expect(page.locator('#estado')).toHaveText('Modo demo');
-  await page.locator('#btn-grabar').click();
-  const carrera = page.locator('#carrera');
+  await expect(ui(page).estado).toHaveText('Modo demo');
+  await ui(page).grabar.click();
+  const carrera = ui(page).carrera;
   await expect(carrera).toBeVisible();
   await carrera.scrollIntoViewIfNeeded();
   // 2D: la costa vista desde arriba

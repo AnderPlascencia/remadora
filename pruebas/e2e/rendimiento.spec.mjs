@@ -1,7 +1,7 @@
 // Presupuesto de rendimiento: lo que pesa la primera carga, cuántos cuadros por segundo da la carrera en cada vista
 // con la CPU 4 veces más lenta (un teléfono de gama media) y que una sesión de 2 h no acumule memoria ni nodos.
 // Los límites tienen margen sobre lo medido en local para que CI no falle por ruido; si uno se rompe, algo empeoró.
-import { test, expect, completarBienvenida, avanzar, enCurso } from './ayuda.mjs';
+import { test, expect, completarBienvenida, avanzar, enCurso, ui } from './ayuda.mjs';
 import { FPS_MAX, DPR_MAX } from '../../src/carrera.js';
 
 // Bytes que de verdad bajan (el servidor de pruebas comprime con gzip como GitHub Pages), en total y por tipo.
@@ -73,8 +73,8 @@ test('la carrera da sus cuadros por segundo en 2D, 3D, realista y modo remo con 
   await contarPintadas(page);
   await page.goto('./');
   await completarBienvenida(page, { reloj: false });
-  await page.locator('#btn-grabar').click();
-  const carrera = page.locator('#carrera');
+  await ui(page).grabar.click();
+  const carrera = ui(page).carrera;
   await expect(carrera).toBeVisible();
   await carrera.scrollIntoViewIfNeeded();
   await page.waitForTimeout(2_000);
@@ -94,8 +94,8 @@ test('la carrera da sus cuadros por segundo en 2D, 3D, realista y modo remo con 
 
   // Modo remo en su vista de carrera: pinta la suya y la de Entrenar, que queda detrás, no gasta nada.
   await page.evaluate(() => localStorage.setItem('vistaRemo', 'carrera'));
-  await page.locator('#btn-modo-remo').click();
-  await expect(page.locator('#modo-remo')).toBeVisible();
+  await ui(page).abrirModoRemo.click();
+  await expect(ui(page).modoRemo).toBeVisible();
   await page.waitForTimeout(2_000);
   await page.evaluate(() => { window.__pintadas = {}; });
   medido.remo = await pintadasPorSegundo(page, 'mr-grafica');
@@ -121,7 +121,7 @@ test('remando con la CPU ×4 no hay tareas largas de más de 200 ms', async ({ p
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await page.evaluate(() => { window.__tareas = []; });
-  await page.locator('#btn-grabar').click();
+  await ui(page).grabar.click();
   await page.waitForTimeout(30_000);
   const tareas = await page.evaluate(() => window.__tareas);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
@@ -132,8 +132,8 @@ test('remando con la CPU ×4 no hay tareas largas de más de 200 ms', async ({ p
 test('la carrera y la gráfica en vivo no pintan a más densidad que su tope', async ({ page }) => {
   await page.goto('./');
   await completarBienvenida(page, { reloj: false });
-  await page.locator('#btn-grabar').click();
-  const carrera = page.locator('#carrera');
+  await ui(page).grabar.click();
+  const carrera = ui(page).carrera;
   await expect(carrera).toBeVisible();
   await carrera.scrollIntoViewIfNeeded();
   const densidad = (sel) => page.evaluate((s) => {
@@ -158,18 +158,18 @@ test('con «Ahorro de batería» y en pausa la carrera 2D baja a 30 cuadros por 
   await contarPintadas(page);
   await page.goto('./');
   await completarBienvenida(page, { reloj: false });
-  await page.locator('#btn-grabar').click();
-  const carrera = page.locator('#carrera');
+  await ui(page).grabar.click();
+  const carrera = ui(page).carrera;
   await expect(carrera).toBeVisible();
   await carrera.scrollIntoViewIfNeeded();
   await page.waitForTimeout(1_000);
   const normal = await pintadasPorSegundo(page, 'carrera');
   // En pausa: 30 como mucho.
-  await page.locator('#btn-pausa').click();
+  await ui(page).pausa.click();
   await page.waitForTimeout(500);
   const enPausa = await pintadasPorSegundo(page, 'carrera');
   expect(enPausa, `en pausa: ${enPausa} cuadros/s`).toBeLessThanOrEqual(30 * 1.1 + 1);
-  await page.locator('#btn-pausa').click();
+  await ui(page).pausa.click();
   // Con el ahorro (Ajustes), también remando, y la densidad queda en 1,5 como mucho.
   await page.evaluate(async () => { const c = await import('./src/carrera.js'); c.fijarAhorro(true); });
   await page.waitForTimeout(500);
@@ -183,7 +183,7 @@ test('con «Ahorro de batería» y en pausa la carrera 2D baja a 30 cuadros por 
 test('«Ahorro de batería» se guarda en Ajustes y se aplica al volver a abrir', async ({ page }) => {
   await page.goto('./');
   await completarBienvenida(page, { reloj: false });
-  await page.locator('#tab-ajustes').click();
+  await ui(page).tabAjustes.click();
   await page.locator('[data-seccion="apariencia"] > summary').click();
   await page.locator('#in-ahorro').check();
   expect(await page.evaluate(() => localStorage.getItem('ahorroBateria'))).toBe('1');
@@ -195,8 +195,8 @@ test('la carrera no se pinta cuando queda fuera de la pantalla', async ({ page }
   await contarPintadas(page);
   await page.goto('./');
   await completarBienvenida(page, { reloj: false });
-  await page.locator('#btn-grabar').click();
-  const carrera = page.locator('#carrera');
+  await ui(page).grabar.click();
+  const carrera = ui(page).carrera;
   await expect(carrera).toBeVisible();
   await carrera.scrollIntoViewIfNeeded();
   expect(await pintadasPorSegundo(page, 'carrera', 1_500)).toBeGreaterThan(10);
@@ -215,14 +215,14 @@ test('la carrera no se pinta cuando queda fuera de la pantalla', async ({ page }
   await expect.poll(() => pintadasPorSegundo(page, 'carrera', 1_000)).toBeGreaterThan(10);
 });
 
-test('2 h simuladas remando: la gráfica en vivo sigue al día y no crecen la memoria, los nodos ni el costo por minuto', async ({ page }) => {
+test('2 h simuladas remando: la gráfica en vivo sigue al día y no crecen la memoria, los nodos ni el costo por minuto', { tag: '@lento' }, async ({ page }) => {
   test.setTimeout(900_000);
   await contarPintadas(page);
   await page.clock.install();
   await page.goto('./');
   await completarBienvenida(page);
   await page.evaluate(() => localStorage.setItem('modoEnt', 'libre'));
-  await page.locator('#btn-grabar').click();
+  await ui(page).grabar.click();
   await avanzar(page, 5_000);
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Performance.enable');

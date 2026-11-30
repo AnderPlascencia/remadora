@@ -1,4 +1,4 @@
-import { test, expect, abrirApp, completarBienvenida, remar, terminar, leerAjustes } from './ayuda.mjs';
+import { test, expect, abrirApp, completarBienvenida, remar, terminar, leerAjustes, ui } from './ayuda.mjs';
 
 // Etapa 13: eliges tus días y tu hora, la app te dice tu próxima cita y la puedes llevar a tu calendario (.ics).
 test('tus días y tu hora: la próxima cita en Hoy, el calendario y el cierre con cita en el resumen', async ({ page }) => {
@@ -6,12 +6,12 @@ test('tus días y tu hora: la próxima cita en Hoy, el calendario y el cierre co
   await completarBienvenida(page);
   // Hoy ya tiene una cita sin tocar nada (los días de serie y las 19:00), dentro del «Más» (UX2-4).
   await page.locator('#hoy-mas > summary').click();
-  await expect(page.locator('#hoy-cita')).toBeVisible();
-  await expect(page.locator('#hoy-cita')).toContainText('Tu próxima cita:');
-  await expect(page.locator('#hoy-cita')).toContainText('19:00');
+  await expect(ui(page).hoyCita).toBeVisible();
+  await expect(ui(page).hoyCita).toContainText('Tu próxima cita:');
+  await expect(ui(page).hoyCita).toContainText('19:00');
 
   // Ajustes: marcar el jueves suma un día; la hora se guarda.
-  await page.locator('#tab-ajustes').click();
+  await ui(page).tabAjustes.click();
   const chips = page.locator('#cita-dias [data-dia]');
   await expect(chips).toHaveCount(7);
   const antes = await page.locator('#cita-dias [aria-pressed="true"]').count();
@@ -40,7 +40,7 @@ test('tus días y tu hora: la próxima cita en Hoy, el calendario y el cierre co
   expect(texto).toMatch(/DTSTART:\d{8}T073000/);
 
   // El resumen de la sesión cierra con «¿Cuándo remas la próxima?», y la cita se puede mover.
-  await page.locator('#tab-entrenar').click();
+  await ui(page).tabEntrenar.click();
   await remar(page, 30_000);
   await terminar(page);
   const cita = page.locator('#cita-resumen');

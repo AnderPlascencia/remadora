@@ -2,6 +2,15 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.147.2 · 2026-11-29
+
+Una red de pruebas para el rediseño (QA-1 de la ronda 3). No cambia nada de lo que ves.
+
+- Las pruebas end to end ya no buscan los botones y pantallas por su `id` en cada archivo: usan nombres («empezar», «hoja del resumen», «pestaña Héroe») que se definen en un solo sitio (`pruebas/e2e/pantallas.mjs`). Cuando el rediseño cambie el marcado, se arregla ahí, y una prueba avisa en un segundo si un `id` desaparece.
+- Las pruebas llevan etiquetas: **@humo** (8 recorridos de lo que no puede fallar: bienvenida, remar y guardar, recuperar una sesión, respaldo, sin conexión, reto, modo remo de pie y en horizontal; `npm run test:humo`, unos 3 min), **@diseno** (medidas y capturas, que cambian a propósito en cada etapa del rediseño) y **@lento** (las de más de un minuto, que ahora van en su propio trabajo del CI y no cargan una de las mitades).
+- Capturas de referencia nuevas: Hoy, Planes, Héroe, Progreso y Ajustes en los temas oscuro, claro y contraste, al tamaño de tu teléfono (360 × 792).
+- Las pruebas que miden dónde queda algo esperan a que termine la animación antes de medir. Una fallaba a veces midiendo el resumen a medio abrir.
+
 ## 0.147.1 · 2026-11-29
 
 `main` otra vez en verde. No cambia nada de lo que ves.

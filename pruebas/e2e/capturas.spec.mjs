@@ -10,7 +10,7 @@
 // - los lienzos animados (la carrera, la gráfica en vivo) tapados, y los avisos (toast, el +1 de un atributo) y el
 //   confeti escondidos.
 import { readFileSync } from 'node:fs';
-import { test, expect, abrirApp, avanzar, completarBienvenida, esperarAviso } from './ayuda.mjs';
+import { test, expect, abrirApp, avanzar, completarBienvenida, esperarAviso, ui } from './ayuda.mjs';
 
 const FUENTES = { 400: 'roboto-latin-400-normal', 500: 'roboto-latin-500-normal', 600: 'roboto-latin-600-normal', 700: 'roboto-latin-700-normal' };
 
@@ -54,7 +54,30 @@ async function captura(page, nombre, opciones = {}) {
   await expect.soft(page).toHaveScreenshot(`${nombre}.png`, { mask: [page.locator('#carrera, #grafica-vivo, #mr-grafica')], maxDiffPixelRatio: 0.01, ...opciones });
 }
 
-test.describe('capturas de referencia', () => {
+// Una sesión fija de 30 min de ayer (la de demostración cambia con la carga de la máquina).
+async function sesionFija(page) {
+  await page.evaluate(() => new Promise((ok, mal) => {
+    const muestras = Array.from({ length: 1800 }, (_, k) => {
+      const w = 150 + Math.round(25 * Math.sin(k / 40));
+      return { t: k + 1, w, spm: 22 + (k % 4), split: Math.round(500 / Math.cbrt(w / 2.8)), dist: Math.round((k + 1) * 4.1), nivel: 8, fc: 118 + Math.round(k / 40) };
+    });
+    const req = indexedDB.open('remadora');
+    req.onerror = () => mal(req.error);
+    req.onsuccess = () => {
+      const t = req.result.transaction(['sesiones', 'muestras'], 'readwrite');
+      const r = t.objectStore('sesiones').put({
+        fecha: Date.parse('2026-11-03T19:30'), uid: '00000000-0000-4000-8000-000000000001', duracion: 1800, distancia: 7380, distFuente: 'watts',
+        kcal: 310, paladas: 692, horaFin: Date.parse('2026-11-03T20:00'), pausas: [], version: '0.0.0', wattsProm: 150, wattsMax: 175, spmProm: 23,
+        splitProm: 128, fcProm: 140, fcMax: 162, entrenamiento: 'Fondo 30 min', enfoque: 'base', tipoPlan: null, tiempoMeta: 1800, delPrograma: false,
+        pctEnRango: null, pctBajo: null, pctAlto: null, bloques: null, ftp: null, rpe: 4, notas: '',
+      });
+      r.onsuccess = () => t.objectStore('muestras').put(muestras, r.result);
+      t.oncomplete = () => { req.result.close(); ok(); };
+    };
+  }));
+}
+
+test.describe('capturas de referencia', { tag: '@diseno' }, () => {
 
   test('las pantallas principales y la imagen compartida en sus tres formatos', async ({ page }) => {
     test.setTimeout(180_000);
@@ -63,47 +86,28 @@ test.describe('capturas de referencia', () => {
     await completarBienvenida(page);
     await esperarAviso(page, /^Tu plan está listo/);
 
-    // Una sesión fija de 30 min de ayer (la de demostración cambia con la carga de la máquina).
-    await page.evaluate(() => new Promise((ok, mal) => {
-      const muestras = Array.from({ length: 1800 }, (_, k) => {
-        const w = 150 + Math.round(25 * Math.sin(k / 40));
-        return { t: k + 1, w, spm: 22 + (k % 4), split: Math.round(500 / Math.cbrt(w / 2.8)), dist: Math.round((k + 1) * 4.1), nivel: 8, fc: 118 + Math.round(k / 40) };
-      });
-      const req = indexedDB.open('remadora');
-      req.onerror = () => mal(req.error);
-      req.onsuccess = () => {
-        const t = req.result.transaction(['sesiones', 'muestras'], 'readwrite');
-        const r = t.objectStore('sesiones').put({
-          fecha: Date.parse('2026-11-03T19:30'), uid: '00000000-0000-4000-8000-000000000001', duracion: 1800, distancia: 7380, distFuente: 'watts',
-          kcal: 310, paladas: 692, horaFin: Date.parse('2026-11-03T20:00'), pausas: [], version: '0.0.0', wattsProm: 150, wattsMax: 175, spmProm: 23,
-          splitProm: 128, fcProm: 140, fcMax: 162, entrenamiento: 'Fondo 30 min', enfoque: 'base', tipoPlan: null, tiempoMeta: 1800, delPrograma: false,
-          pctEnRango: null, pctBajo: null, pctAlto: null, bloques: null, ftp: null, rpe: 4, notas: '',
-        });
-        r.onsuccess = () => t.objectStore('muestras').put(muestras, r.result);
-        t.oncomplete = () => { req.result.close(); ok(); };
-      };
-    }));
+    await sesionFija(page);
     await page.reload();
-    await expect(page.locator('#btn-grabar')).toBeVisible();
+    await expect(ui(page).grabar).toBeVisible();
 
     // Hoy (Entrenar), antes de remar.
-    await page.locator('#tab-entrenar').click();
+    await ui(page).tabEntrenar.click();
     await page.evaluate(() => window.scrollTo(0, 0));
     await captura(page, 'hoy');
 
     // El detalle de la sesión, desde Progreso.
-    await page.locator('#tab-historial').click();
+    await ui(page).tabProgreso.click();
     // Con el reloj simulado la lista sigue «moviéndose» (su animación no avanza): se le manda el toque directo.
     await page.locator('#lista-sesiones li button').first().dispatchEvent('click');
-    await expect(page.locator('#hoja')).toBeVisible();
+    await expect(ui(page).hoja).toBeVisible();
     await page.waitForTimeout(500);
     await captura(page, 'sesion');
 
     // La imagen compartida (QA-C2): 4:5, 9:16 y 1:1.
-    await page.locator('#btn-compartir-img').click();
-    const dlg = page.locator('#compartir-dialogo');
+    await ui(page).compartirImagen.click();
+    const dlg = ui(page).compartirDialogo;
     await expect(dlg).toBeVisible();
-    const img = page.locator('#compartir-img');
+    const img = ui(page).compartirImg;
     const medida = () => img.evaluate((el) => (el.complete && el.naturalWidth ? `${el.naturalWidth}x${el.naturalHeight}` : ''));
     // La hoja con su vista previa y sus botones (Compartir primero y a todo el ancho).
     await expect.poll(medida).toBe('1080x1350');
@@ -135,7 +139,7 @@ test.describe('capturas de referencia', () => {
     await page.keyboard.press('Escape');
     await expect(dlg).toBeHidden();
     await page.keyboard.press('Escape');
-    await expect(page.locator('#hoja')).toBeHidden();
+    await expect(ui(page).hoja).toBeHidden();
 
     // Planes, Héroe, Progreso y Ajustes, cada una desde arriba.
     for (const [tab, nombre] of [['entrenamientos', 'planes'], ['heroe', 'heroe'], ['historial', 'progreso'], ['ajustes', 'ajustes']]) {
@@ -158,11 +162,11 @@ test.describe('capturas de referencia', () => {
     await completarBienvenida(page);
     // Con el plan ya armado, la sesión del día lleva sus 3 bloques.
     await esperarAviso(page, /^Tu plan está listo/);
-    await page.locator('#btn-grabar').click();
+    await ui(page).grabar.click();
     await avanzar(page, 90_000);
     await page.evaluate((v) => localStorage.setItem('vistaRemo', v), vista);
-    await page.locator('#btn-modo-remo').click();
-    await expect(page.locator('#modo-remo')).toBeVisible();
+    await ui(page).abrirModoRemo.click();
+    await expect(ui(page).modoRemo).toBeVisible();
     await avanzar(page, 2_000);
     await expect(page.locator('#mr-resta-etq')).toHaveText(/^Bloque 1\/3 · luego /);
   }
@@ -180,5 +184,29 @@ test.describe('capturas de referencia', () => {
       await modoRemo(page, 'numeros');
       await captura(page, 'modo-remo-horizontal', { mask: [page.locator(EN_VIVO)] });
     });
+  });
+  // Ronda 3 (QA-1): antes del rediseño, las pantallas en los 3 temas y al tamaño del teléfono de Ander (360 × 792),
+  // donde salen los cortes. La etapa de tokens sin cambio visual tiene que dejarlas igual.
+  test.describe('3 temas a 360 × 792', () => {
+    test.use({ viewport: { width: 360, height: 792 }, screen: { width: 360, height: 792 } });
+    for (const tema of ['oscuro', 'claro', 'contraste']) {
+      test(`tema ${tema}: Hoy, Planes, Héroe, Progreso y Ajustes`, async ({ page }) => {
+        test.setTimeout(120_000);
+        await prepararCapturas(page);
+        await abrirApp(page);
+        await page.evaluate((t) => localStorage.setItem('tema', t), tema);
+        await completarBienvenida(page);
+        await esperarAviso(page, /^Tu plan está listo/);
+        await sesionFija(page);
+        await page.reload();
+        await expect(ui(page).grabar).toBeVisible();
+        for (const [tab, nombre] of [['tabEntrenar', 'hoy'], ['tabPlanes', 'planes'], ['tabHeroe', 'heroe'], ['tabProgreso', 'progreso'], ['tabAjustes', 'ajustes']]) {
+          await ui(page)[tab].click();
+          await page.waitForTimeout(500);
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await captura(page, `360-${tema}-${nombre}`);
+        }
+      });
+    }
   });
 });

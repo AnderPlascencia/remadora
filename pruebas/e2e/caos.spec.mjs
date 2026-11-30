@@ -1,4 +1,4 @@
-import { test, expect, abrirApp, completarBienvenida, remar, terminar, listar, enCurso, avanzar } from './ayuda.mjs';
+import { test, expect, abrirApp, completarBienvenida, remar, terminar, listar, enCurso, avanzar, ui } from './ayuda.mjs';
 
 // Etapa 22 (QA-5): pruebas de caos para la promesa central de la app: ninguna sesión se pierde ni se duplica.
 // (Disco lleno, transacción abortada y temporizador frenado ya están en no-perder.spec.mjs.)
@@ -26,7 +26,7 @@ test('el reloj salta 10 min hacia adelante (teléfono suspendido): no se inventa
   expect(despues.t - antes.t).toBeLessThanOrEqual(25);
   expect(despues.dist - antes.dist).toBeLessThan(150);
   await terminar(page);
-  await expect(page.locator('#hoja-titulo')).toHaveText('¡Sesión terminada!');
+  await expect(ui(page).hojaTitulo).toHaveText('¡Sesión terminada!');
   const sesiones = await listar(page, 'sesiones');
   expect(sesiones).toHaveLength(1);
   expect(sesiones[0].duracion).toBeLessThan(120);
@@ -40,7 +40,7 @@ test('el reloj salta 1 h hacia atrás (cambio de horario): la sesión sigue cont
   expect(despues.t).toBeGreaterThanOrEqual(antes.t + 15);
   expect(despues.muestras.map((m) => m.t)).toEqual(despues.muestras.map((_, i) => i + 1));
   await terminar(page);
-  await expect(page.locator('#hoja-titulo')).toHaveText('¡Sesión terminada!');
+  await expect(ui(page).hojaTitulo).toHaveText('¡Sesión terminada!');
   const sesiones = await listar(page, 'sesiones');
   expect(sesiones).toHaveLength(1);
   expect(sesiones[0].duracion).toBeGreaterThanOrEqual(45);
@@ -51,15 +51,15 @@ test('dos pestañas: la otra no ofrece guardar la sesión que se rema aquí, y s
   await otra.clock.install({ time: await ahora(page) });
   await otra.goto('./');
   await otra.clock.runFor(2_000);
-  await expect(otra.locator('#tab-entrenar')).toBeVisible();
-  await expect(otra.locator('#recuperar-dialogo')).toBeHidden();
+  await expect(ui(otra).tabEntrenar).toBeVisible();
+  await expect(ui(otra).recuperarDialogo).toBeHidden();
   // Android cierra la pestaña donde se remaba: la otra ya puede ofrecer guardar lo remado, una sola vez.
   await page.close();
   await otra.reload();
   await otra.clock.runFor(2_000);
-  await expect(otra.locator('#recuperar-dialogo')).toBeVisible();
-  await otra.locator('#recuperar-guardar').click();
-  await expect(otra.locator('#hoja-titulo')).toBeVisible();
+  await expect(ui(otra).recuperarDialogo).toBeVisible();
+  await ui(otra).recuperarGuardar.click();
+  await expect(ui(otra).hojaTitulo).toBeVisible();
   expect(await listar(otra, 'sesiones')).toHaveLength(1);
 });
 
@@ -73,6 +73,6 @@ test('pestaña congelada por Chrome: al volver, la sesión sigue y se guarda ent
   expect(copia.t).toBeGreaterThanOrEqual(38);
   expect(copia.muestras.map((m) => m.t)).toEqual(copia.muestras.map((_, i) => i + 1));
   await terminar(page);
-  await expect(page.locator('#hoja-titulo')).toHaveText('¡Sesión terminada!');
+  await expect(ui(page).hojaTitulo).toHaveText('¡Sesión terminada!');
   expect(await listar(page, 'sesiones')).toHaveLength(1);
 });
