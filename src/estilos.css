@@ -2463,3 +2463,49 @@ html:has(#modo-remo:not([hidden])), html:has(#modo-remo:not([hidden])) body { ov
 .insignias-fila { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 6px; font-size: var(--t-m); }
 .insignias-fila small { font-size: var(--t-s); font-weight: 600; color: var(--texto-suave); }
 .ir-insignias { display: flex; align-items: center; min-height: 48px; margin: 16px 0 0; padding: 0 4px; font-weight: 700; }
+
+/* ---------- Estilo Saga (R3-2 de la ronda 3) ----------
+   Detrás del interruptor Ajustes › Apariencia › «Estilo nuevo: Saga» (data-estilo="saga" en la raíz, apagado por
+   defecto). Azul noche de mar abierto, latón de los remos y títulos en Cinzel, la familia romana del logotipo.
+   Solo cambia tokens, letra y los componentes base (botón principal, títulos de sección, navegación y cabecera);
+   cada pantalla se pasa al estilo en su propia etapa. El alto contraste conserva sus colores: solo cambia la letra.
+   Las fuentes solo se bajan si el estilo está encendido (font-display: swap, sin precarga). */
+@font-face { font-family: 'Cinzel'; font-weight: 700; font-display: swap; src: url(../assets/fuentes/cinzel-700.woff2) format('woff2'); }
+@font-face { font-family: 'Source Sans 3'; font-weight: 400; font-display: swap; src: url(../assets/fuentes/source-sans-3-400.woff2) format('woff2'); }
+@font-face { font-family: 'Source Sans 3'; font-weight: 600; font-display: swap; src: url(../assets/fuentes/source-sans-3-600.woff2) format('woff2'); }
+@font-face { font-family: 'Source Sans 3'; font-weight: 700; font-display: swap; src: url(../assets/fuentes/source-sans-3-700.woff2) format('woff2'); }
+
+:root[data-estilo="saga"] {
+  --titulo: 'Cinzel', Georgia, serif;
+  --texto-letra: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fondo: #0A141C; --panel: #12202B; --panel-2: #1B2C38; --borde: #2A3E4C; --borde-control: #5E7A8B; --rejilla: #18283A;
+  --texto: #EEF1EC; --texto-suave: #C3CDCF; --texto-tenue: #A3B3BA;
+  --primario: #E8A33D; --primario-osc: #B97A22; --primario-claro: #F0BC6A; --sobre-primario: #1A1206;
+  --laton: #C99A4E; --fondo-remo: #071017;
+  --r-medio: 10px; --radio: 10px;
+}
+:root[data-estilo="saga"][data-tema="claro"] {
+  --fondo: #E7EDEF; --panel: #F9FBFB; --panel-2: #DCE5E8; --borde: #BFCDD3; --borde-control: #6F8692; --rejilla: #DCE5E8;
+  --texto: #0F1E28; --texto-suave: #2F434F; --texto-tenue: #3F535E;
+  --primario: #D9912F; --primario-osc: #9A6A24; --primario-claro: #8A5A12; --sobre-primario: #1A1206;
+  --laton: #7A5216; --fondo-remo: #F4F7F8;
+}
+:root[data-estilo="saga"][data-tema="contraste"] { --laton: var(--borde); }
+
+:root[data-estilo="saga"] body, :root[data-estilo="saga"] :is(button, select, input, textarea) { font-family: var(--texto-letra); }
+:root[data-estilo="saga"] .barra { background: color-mix(in srgb, var(--fondo) 92%, transparent); border-bottom-color: color-mix(in srgb, var(--laton) 35%, var(--borde)); }
+:root[data-estilo="saga"] .nav-inferior { background: color-mix(in srgb, var(--fondo) 96%, transparent); border-top-color: color-mix(in srgb, var(--laton) 35%, var(--borde)); }
+:root[data-estilo="saga"] .nav-inferior button.activa::before { background: color-mix(in srgb, var(--laton) 24%, transparent); }
+
+/* Títulos de sección: Cinzel en latón. */
+:root[data-estilo="saga"] main h2 { font-family: var(--titulo); font-weight: 700; color: var(--laton); letter-spacing: .06em; }
+:root[data-estilo="saga"][data-tema="contraste"] main h2 { color: var(--texto); }
+/* Títulos cortos: el nombre de la sesión de hoy y el del héroe. */
+:root[data-estilo="saga"] :is(.hoy-nombre, .heroe-nombre, .fin-caja h3, #hoja-titulo) { font-family: var(--titulo); font-weight: 700; letter-spacing: .01em; }
+
+/* Botón principal de latón con un brillo suave arriba. */
+:root[data-estilo="saga"] .boton.primario:not(:disabled) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--primario) 80%, var(--c-blanco)) 0%, var(--primario) 55%, color-mix(in srgb, var(--primario) 86%, var(--c-negro)) 100%);
+  border-color: var(--primario-osc); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--c-blanco) 35%, transparent);
+}
+:root[data-estilo="saga"][data-tema="contraste"] .boton.primario:not(:disabled) { background: var(--primario); box-shadow: none; }
