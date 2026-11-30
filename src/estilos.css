@@ -2535,3 +2535,38 @@ html:has(#modo-remo:not([hidden])), html:has(#modo-remo:not([hidden])) body { ov
   #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) #en-vivo .metrica:has(#m-spm) { order: 4; }
   #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) #en-vivo :is(.metrica:has(#m-fc), .metrica:has(#m-spm), .metrica:has(#m-dist), .metrica:has(#m-tiempo)) { grid-column: span 3; }
 }
+
+/* ---------- R3-4 (UX3-6, estilo Saga): Héroe en tres pilares con «Qué gano hoy» arriba ----------
+   La cabecera se acorta (retrato de 48 px, el nivel como única cifra grande y la barra hacia el siguiente nivel con
+   las sesiones que faltan); debajo, «Qué gano hoy» con las misiones de hoy y lo de la semana plegado, y las tres
+   pestañas: Tu leyenda, Tu bote y Tu mejora. Sin Saga, Héroe se ve como siempre. */
+.que-gano[hidden] { display: none; }
+:root[data-estilo="saga"] .heroe-tarjeta { padding: 10px 12px; gap: 2px 12px; margin-top: 8px; border: 1px solid color-mix(in srgb, var(--laton) 30%, var(--borde)); }
+:root[data-estilo="saga"] .heroe-tarjeta .heroe-avatar, :root[data-estilo="saga"] .heroe-tarjeta .heroe-avatar > img { width: 48px; height: 48px; }
+:root[data-estilo="saga"] .heroe-tarjeta .heroe-avatar .emblema.mini { width: 18px; height: 18px; }
+:root[data-estilo="saga"] .heroe-tarjeta .heroe-avatar .emblema.mini svg { width: 11px; height: 11px; }
+:root[data-estilo="saga"] .heroe-tarjeta .heroe-nombre { font-size: var(--t-l); line-height: 1.2; }
+:root[data-estilo="saga"] .heroe-nivel b { font-size: 2.25rem; }
+:root[data-estilo="saga"] .heroe-xp-caja .heroe-xp { margin-top: 6px; }
+.que-gano { margin: 10px 0 0; padding: 10px 12px 4px; background: var(--panel); border-radius: var(--radio); border: 1px solid color-mix(in srgb, var(--laton, var(--borde)) 30%, var(--borde)); }
+:root[data-estilo="saga"] main .que-gano > h2 { margin: 0 0 4px; font-size: var(--t-m); }
+.que-gano #mis-hoy > h2 { display: none; }
+.que-gano .lista.misiones { margin: 0; }
+.que-gano-mas { margin: 2px 0 6px; }
+.que-gano-mas > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 700; color: var(--texto); }
+.que-gano-mas > summary .seccion-resumen { margin-left: auto; font-weight: 600; color: var(--texto-suave); font-size: var(--t-s); }
+.que-gano-mas #mis-resto > h2 { font-size: var(--t-s); margin: 10px 0 4px; }
+.heroe-tabs.pilares { grid-template-columns: repeat(3, 1fr); }
+:root[data-estilo="saga"] .heroe-tabs button.activa { box-shadow: inset 0 -3px 0 var(--laton); }
+:root[data-estilo="saga"][data-tema="contraste"] .heroe-tabs button.activa { box-shadow: inset 0 -3px 0 var(--texto); }
+#hp-ficha > #heroe-aguas { display: block; min-height: 44px; margin: 4px 0 8px; font-size: var(--t-s); }
+#hp-camino > #mis-capitulo { margin: 10px 0 14px; }
+:root[data-tema="contraste"] .que-gano { border: 2px solid var(--borde); }
+/* En la tira, cada misión es una fila corta: nombre y premio, y debajo la barra y el avance. Lo que pide cada una
+   se lee en Esta semana y logros, o tocando «Hacer ahora». */
+.que-gano .lista.misiones { gap: 0; }
+.que-gano .misiones li { background: transparent; border-radius: 0; padding: 8px 0; gap: 2px; border-top: 1px solid var(--borde); }
+.que-gano .misiones li:first-child { border-top: 0; }
+.que-gano #mis-hoy .mision-texto { display: none; }
+.que-gano .misiones .progreso { height: 4px; }
+.que-gano .mision-pie .enlace-boton { min-height: 44px; }

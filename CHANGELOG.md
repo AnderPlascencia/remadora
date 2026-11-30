@@ -2,6 +2,15 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.152.0 · 2026-11-30
+
+Héroe en tres pilares con el estilo Saga (etapa R3-4 de la ronda 3). Si no enciendes Saga, Héroe se ve igual.
+
+- **«Qué gano hoy» arriba de todo.** Con Saga, las misiones de hoy van en una tira corta debajo de la cabecera, con un solo «Hacer ahora». Lo de la semana y los logros quedan plegados en «Esta semana y logros», con cuántas te faltan.
+- **Tres pestañas en lugar de cuatro: Tu leyenda, Tu bote y Tu mejora.** Tu leyenda es el Camino, y ahora también trae el capítulo y su jefe. Tu bote es la tienda (su sección de piezas pasa a llamarse «Piezas»). Tu mejora es la Ficha, y ahora también trae tu puesto en la tripulación.
+- **Cabecera más corta**, con el retrato a 48 px y el nivel como única cifra grande.
+- Prueba nueva `heroe-saga.spec.mjs` (@diseno): con Saga se ven la tira y los tres pilares, y al apagarlo vuelven las cuatro pestañas. Además, los tres pilares pasan axe en los temas oscuro, claro y alto contraste.
+
 ## 0.151.0 · 2026-11-30
 
 El segundo año del juego (R3-1, R3-10 y R3-13 de la ronda 3). Rige desde el 1 de diciembre; lo de antes no cambia.
