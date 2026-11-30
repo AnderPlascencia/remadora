@@ -2570,3 +2570,32 @@ html:has(#modo-remo:not([hidden])), html:has(#modo-remo:not([hidden])) body { ov
 .que-gano #mis-hoy .mision-texto { display: none; }
 .que-gano .misiones .progreso { height: 4px; }
 .que-gano .mision-pie .enlace-boton { min-height: 44px; }
+
+/* ---------- R3-5a (UX3-7, UX3-8, UX3-11, estilo Saga): Planes ----------
+   Con Saga, la letra más chica pasa a 14 px en toda la app (antes 13), los tipos de entrenamiento se envuelven en
+   filas en lugar de cortarse a la derecha, y las tarjetas de Planes son todas iguales: sin barra lateral de color,
+   con la dificultad en una pastilla con su punto de color. Entrenar en cada tarjeta es un botón de borde: el único
+   botón lleno de la pantalla es el de la sesión de hoy (en Programa). */
+:root[data-estilo="saga"] { --t-xs: 0.875rem; }
+:root[data-estilo="saga"] .secciones-ent { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; padding-right: 0; }
+:root[data-estilo="saga"] .base-tarjeta, :root[data-estilo="saga"] .base-tarjeta:is(.suave, .mant, .mejora) {
+  box-shadow: none; border: 1px solid color-mix(in srgb, var(--laton) 22%, var(--borde)); padding: 12px 14px;
+}
+:root[data-estilo="saga"][data-tema="contraste"] .base-tarjeta { border: 2px solid var(--borde); }
+:root[data-estilo="saga"] .base-tarjeta .dif {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 8px; border-radius: var(--r-pildora);
+  background: var(--panel-2); color: var(--texto-suave); letter-spacing: .04em;
+}
+:root[data-estilo="saga"] .base-tarjeta .dif::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--texto-tenue); }
+:root[data-estilo="saga"] .base-tarjeta.suave .dif::before { background: var(--c-cielo-400); }
+:root[data-estilo="saga"] .base-tarjeta.mant .dif::before { background: var(--c-amarillo-400); }
+:root[data-estilo="saga"] .base-tarjeta.mejora .dif::before { background: var(--c-naranja-400); }
+:root[data-estilo="saga"][data-tema="claro"] .base-tarjeta .dif { color: var(--texto-suave); }
+:root[data-estilo="saga"] .base-tarjeta .base-acciones .boton.primario:not(:disabled) {
+  background: transparent; box-shadow: none; border: 2px solid var(--laton); color: var(--laton); text-shadow: none;
+}
+:root[data-estilo="saga"][data-tema="contraste"] .base-tarjeta .base-acciones .boton.primario:not(:disabled) { color: var(--texto); border-color: var(--borde); }
+:root[data-estilo="saga"] .mios-cabecera .boton { white-space: nowrap; flex: none; }
+/* Un <small> sin regla propia era «smaller» (13,3 px); con Saga no baja de 14 px. :where() no le suma peso: cualquier
+   regla con clase sigue mandando. */
+:where(:root[data-estilo="saga"] small) { font-size: var(--t-xs); }

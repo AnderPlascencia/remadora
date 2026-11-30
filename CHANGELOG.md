@@ -2,6 +2,16 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.153.0 · 2026-11-30
+
+Planes con el estilo Saga (primera parte de la etapa R3-5 de la ronda 3). Si no enciendes Saga, no cambia nada.
+
+- **Los tipos de entrenamiento se envuelven en dos filas.** Antes la fila se cortaba a la derecha («Fuerza y potencia · Ritmo · Distancia · P…») y no había pista de que se desplazaba.
+- **Las tarjetas de Planes son todas iguales.** Ya no llevan barra lateral de color. La dificultad va en una pastilla con su punto de color (Suave, Media, Exigente).
+- **«Entrenar» en cada tarjeta es un botón de borde**, para que no haya tres botones llenos seguidos.
+- **Con Saga, la letra más chica de la app pasa de 13 a 14 px**, también en los `<small>` sin estilo propio. «+ Nuevo» ya no se parte en dos líneas.
+- `saga.spec.mjs`: con Saga, Planes no corta los tipos, no baja de 14 px y pasa axe en Entrenamientos y Programa con los tres temas.
+
 ## 0.152.0 · 2026-11-30
 
 Héroe en tres pilares con el estilo Saga (etapa R3-4 de la ronda 3). Si no enciendes Saga, Héroe se ve igual.
