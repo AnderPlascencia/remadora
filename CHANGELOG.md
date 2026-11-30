@@ -2,6 +2,15 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.155.0 · 2026-11-30
+
+Ajustes con el estilo Saga y la navegación con letra grande (cierre de la etapa R3-5 de la ronda 3).
+
+- **Con la letra del sistema muy grande, la navegación de abajo ya no se sale de la pantalla.** Antes, al 200 %, «Ajustes» quedaba fuera y no se podía tocar. Ahora las cinco pestañas comparten el ancho. Si la palabra no cabe, queda el icono más grande y la palabra pasa a ser solo para el lector de pantalla. Con la letra normal se ve igual que antes. Vale con Saga y sin Saga.
+- **Ajustes con Saga:** la tarjeta de la tripulación lleva el mismo borde de latón que las de Planes y Progreso. Ajustes ya seguía el estilo, y el perfil solo se abre solo si le faltan datos.
+- `letra.spec.mjs`: la prueba de la letra al 200 % deja de estar en espera. Comprueba que ninguna pantalla se sale a lo ancho y que las cinco pestañas siguen dentro de la pantalla con al menos 44 px.
+- `saga.spec.mjs`: las cinco pestañas con Saga pasan axe también en alto contraste.
+
 ## 0.154.0 · 2026-11-30
 
 Progreso con el estilo Saga (segunda parte de la etapa R3-5 de la ronda 3). Si no enciendes Saga, no cambia nada.

@@ -22,9 +22,9 @@ test('con la letra al 200 %, los textos crecen al doble', { tag: '@diseno' }, as
   for (const k of Object.keys(normal)) expect(grande[k], k).toBeCloseTo(normal[k] * 2, 0);
 });
 
-// Con la letra al 200 %, la navegación de abajo y algunas tarjetas aún se salen a lo ancho: sus medidas están en px.
-// Se arregla con los componentes nuevos (R3-2); entonces se quita el fixme.
-test.fixme('con la letra al 200 %, ninguna pestaña se desborda a lo ancho', { tag: '@diseno' }, async ({ page }) => {
+// Con la letra al 200 %, ninguna pantalla se sale a lo ancho y las cinco pestañas de abajo siguen dentro de la
+// pantalla (R3-5c: si la palabra no cabe, queda el icono y la palabra pasa al lector de pantalla).
+test('con la letra al 200 %, ninguna pestaña se desborda a lo ancho', { tag: '@diseno' }, async ({ page }) => {
   await abrirApp(page);
   await completarBienvenida(page);
   await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
@@ -33,5 +33,10 @@ test.fixme('con la letra al 200 %, ninguna pestaña se desborda a lo ancho', { t
     await avanzar(page, 500);
     const desborde = await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth);
     expect(desborde, `${tab} se desborda ${desborde} px a lo ancho`).toBeLessThanOrEqual(1);
+    const fuera = await page.evaluate(() => [...document.querySelectorAll('.nav-inferior [role=tab]')]
+      .filter((b) => { const r = b.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.width < 44; }).map((b) => b.id));
+    expect(fuera, `pestañas fuera de la pantalla o de menos de 44 px en ${tab}`).toEqual([]);
   }
+  // Sin la palabra a la vista, cada pestaña conserva su nombre accesible.
+  await expect(page.getByRole('tab', { name: 'Ajustes' })).toBeVisible();
 });
