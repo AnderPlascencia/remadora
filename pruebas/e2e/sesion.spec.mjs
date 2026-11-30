@@ -1,20 +1,20 @@
-import { test, expect, abrirApp, completarBienvenida, remar, terminar, listar, enCurso, esperarAviso, avanzar, leerEstado } from './ayuda.mjs';
+import { test, expect, abrirApp, completarBienvenida, remar, terminar, listar, enCurso, esperarAviso, avanzar, leerEstado, ui } from './ayuda.mjs';
 
 test.beforeEach(async ({ page }) => {
   await abrirApp(page);
   await completarBienvenida(page);
   await esperarAviso(page, /^Tu plan está listo/);
   await avanzar(page, 3_000); // la tarjeta Hoy pasa a la sesión del plan
-  await expect(page.locator('#hoy-etq')).toHaveText('Hoy toca');
+  await expect(ui(page).hoyEtiqueta).toHaveText('Hoy toca');
 });
 
-test('una sesión terminada se guarda con sus muestras y abre el resumen', async ({ page }) => {
-  const plan = (await page.locator('#hoy-nombre').textContent()).trim();
+test('una sesión terminada se guarda con sus muestras y abre el resumen', { tag: '@humo' }, async ({ page }) => {
+  const plan = (await ui(page).hoyNombre.textContent()).trim();
   await remar(page, 60_000);
-  await expect(page.locator('#btn-grabar')).toContainText('Terminar');
+  await expect(ui(page).grabar).toContainText('Terminar');
   await terminar(page);
 
-  await expect(page.locator('#hoja-titulo')).toHaveText('¡Sesión terminada!');
+  await expect(ui(page).hojaTitulo).toHaveText('¡Sesión terminada!');
   const [s, ...otras] = await listar(page, 'sesiones');
   expect(otras).toHaveLength(0);
   expect(s.entrenamiento).toBe(plan);
@@ -33,7 +33,7 @@ test('una sesión terminada se guarda con sus muestras y abre el resumen', async
   expect(await enCurso(page)).toBeNull();
 
   await page.reload();
-  await expect(page.locator('#recuperar-dialogo')).toBeHidden();
+  await expect(ui(page).recuperarDialogo).toBeHidden();
   expect(await listar(page, 'sesiones')).toHaveLength(1);
 });
 
@@ -66,7 +66,7 @@ test('si leer el historial falla al terminar, la sesión se guarda igual', async
 test('la sesión guarda su diagnóstico (latencia del dato y Bluetooth) y Ajustes lo muestra', async ({ page }) => {
   await remar(page, 30_000);
   await terminar(page);
-  await expect(page.locator('#hoja-titulo')).toHaveText('¡Sesión terminada!');
+  await expect(ui(page).hojaTitulo).toHaveText('¡Sesión terminada!');
   const [s] = await listar(page, 'sesiones');
   expect(s.diagnostico?.latencia?.n).toBeGreaterThan(10);
   expect(s.diagnostico.latencia.p95).toBeLessThan(1_000);
@@ -88,7 +88,7 @@ test('la sesión guarda lo que gastó de batería si el teléfono no cargó', as
     window.__bat.level = 0.78;
   });
   await terminar(page);
-  await expect(page.locator('#hoja-titulo')).toHaveText('¡Sesión terminada!');
+  await expect(ui(page).hojaTitulo).toHaveText('¡Sesión terminada!');
   const [s] = await listar(page, 'sesiones');
   expect(s.diagnostico?.bateria).toMatchObject({ pct: 2, min: 7 });
   expect(s.diagnostico.bateria.porHora).toBeGreaterThan(15);
@@ -103,7 +103,7 @@ test('una sesión de menos de 10 s no se guarda', async ({ page }) => {
 
 test('el primer toque de Terminar se cancela solo a los 3 s', async ({ page }) => {
   await remar(page, 20_000);
-  const boton = page.locator('#btn-grabar');
+  const boton = ui(page).grabar;
   await boton.click();
   await expect(boton).toContainText('¿Terminar?');
   await avanzar(page, 3_500);
@@ -115,11 +115,11 @@ test('el primer toque de Terminar se cancela solo a los 3 s', async ({ page }) =
 
 test('pausar detiene el reloj de la sesión y seguir lo reanuda', async ({ page }) => {
   await remar(page, 20_000);
-  await page.locator('#btn-pausa').click();
+  await ui(page).pausa.click();
   const t = (await enCurso(page))?.t;
   await avanzar(page, 20_000);
   expect((await enCurso(page)).t).toBe(t);
-  await page.locator('#btn-pausa').click();
+  await ui(page).pausa.click();
   await avanzar(page, 20_000);
   expect((await enCurso(page)).t).toBeGreaterThan(t + 15);
 });

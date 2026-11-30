@@ -1,4 +1,4 @@
-import { test, expect, abrirApp, completarBienvenida, remar, terminar, listar, enCurso, esperarAviso, avanzar } from './ayuda.mjs';
+import { test, expect, abrirApp, completarBienvenida, remar, terminar, listar, enCurso, esperarAviso, avanzar, ui } from './ayuda.mjs';
 
 // Android puede cerrar la app a media sesión: al volver a abrirla se ofrece guardar lo remado.
 test.beforeEach(async ({ page }) => {
@@ -10,13 +10,13 @@ test.beforeEach(async ({ page }) => {
   await page.clock.runFor(1_000);
 });
 
-test('al recargar a media sesión se ofrece guardarla y se guarda una sola vez', async ({ page }) => {
-  const dialogo = page.locator('#recuperar-dialogo');
+test('al recargar a media sesión se ofrece guardarla y se guarda una sola vez', { tag: '@humo' }, async ({ page }) => {
+  const dialogo = ui(page).recuperarDialogo;
   await expect(dialogo).toBeVisible();
   await expect(page.locator('#recuperar-texto')).toContainText(/0:[23]\d y \d+ m\. La app se cerró antes de terminarla\./);
-  await page.locator('#recuperar-guardar').click();
+  await ui(page).recuperarGuardar.click();
   await expect(dialogo).toBeHidden();
-  await expect(page.locator('#hoja-titulo')).toBeVisible();
+  await expect(ui(page).hojaTitulo).toBeVisible();
 
   const sesiones = await listar(page, 'sesiones');
   expect(sesiones).toHaveLength(1);
@@ -30,7 +30,7 @@ test('al recargar a media sesión se ofrece guardarla y se guarda una sola vez',
 });
 
 test('descartar la sesión recuperada no guarda nada', async ({ page }) => {
-  await expect(page.locator('#recuperar-dialogo')).toBeVisible();
+  await expect(ui(page).recuperarDialogo).toBeVisible();
   await page.locator('#recuperar-descartar').click(); // el confirm() lo acepta la prueba
   await esperarAviso(page, /^Sesión descartada$/);
   expect(await listar(page, 'sesiones')).toHaveLength(0);
@@ -50,19 +50,19 @@ test('una copia dañada en el almacenamiento no rompe el arranque', async ({ pag
   }));
   await page.reload();
   await page.clock.runFor(1_000);
-  await expect(page.locator('#recuperar-dialogo')).toBeHidden();
-  await expect(page.locator('#btn-grabar')).toBeVisible();
+  await expect(ui(page).recuperarDialogo).toBeHidden();
+  await expect(ui(page).grabar).toBeVisible();
 });
 
 test('seguir remando suma lo nuevo a la misma sesión', async ({ page }) => {
   const copia = await enCurso(page);
-  await expect(page.locator('#recuperar-dialogo')).toBeVisible();
+  await expect(ui(page).recuperarDialogo).toBeVisible();
   // Tras reabrir la app no hay conexión: en la prueba, el modo demo hace de remadora.
   await page.evaluate(() => document.querySelector('#btn-demo').click());
-  await expect(page.locator('#estado')).toHaveText('Modo demo');
+  await expect(ui(page).estado).toHaveText('Modo demo');
   await page.locator('#recuperar-seguir').click();
-  await expect(page.locator('#recuperar-dialogo')).toBeHidden();
-  await expect(page.locator('#btn-grabar')).toContainText('Terminar');
+  await expect(ui(page).recuperarDialogo).toBeHidden();
+  await expect(ui(page).grabar).toContainText('Terminar');
   await avanzar(page, 20_000);
   const sigue = await enCurso(page);
   expect(sigue.inicio).toBe(copia.inicio);
@@ -72,7 +72,7 @@ test('seguir remando suma lo nuevo a la misma sesión', async ({ page }) => {
   expect(sigue.pausas.some((p) => p.t === copia.t && p.fin != null)).toBe(true);
 
   await terminar(page);
-  await expect(page.locator('#hoja-titulo')).toBeVisible();
+  await expect(ui(page).hojaTitulo).toBeVisible();
   const sesiones = await listar(page, 'sesiones');
   expect(sesiones).toHaveLength(1);
   expect(sesiones[0].fecha).toBe(copia.inicio);

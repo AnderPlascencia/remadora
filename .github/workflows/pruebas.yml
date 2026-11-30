@@ -61,7 +61,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       # Con la cobertura V8 de cada página (I-6): se convierte aquí a lcov, que pesa poco, y la junta el trabajo «cobertura».
-      - run: npx playwright test --shard=1/2
+      - run: npx playwright test --shard=1/2 --grep-invert @lento
         env:
           COBERTURA_E2E: 1
       # Las que pasaron solo al reintentar salen en el resumen del trabajo.
@@ -100,7 +100,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       # Con la cobertura V8 de cada página (I-6): se convierte aquí a lcov, que pesa poco, y la junta el trabajo «cobertura».
-      - run: npx playwright test --shard=2/2
+      - run: npx playwright test --shard=2/2 --grep-invert @lento
         env:
           COBERTURA_E2E: 1
       # Las que pasaron solo al reintentar salen en el resumen del trabajo.
@@ -126,10 +126,50 @@ jobs:
             test-results/
           retention-days: 7
 
+  # Las pruebas de más de ~70 s (@lento: 2 h simuladas, voz, reto, asistente de metas, compartir) en su propio
+  # trabajo: juntas caían en la misma mitad (8 contra 18,6 min) y la cargaban hasta cortar pruebas (ronda 3, F3).
+  e2e-lento:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Con la cobertura V8 de cada página (I-6): se convierte aquí a lcov, que pesa poco, y la junta el trabajo «cobertura».
+      - run: npx playwright test --grep @lento
+        env:
+          COBERTURA_E2E: 1
+      # Las que pasaron solo al reintentar salen en el resumen del trabajo.
+      - run: node tools/e2e-inestables.mjs e2e-resultados.json
+        if: always()
+      # Si una captura de referencia no coincide, dónde (I-5).
+      - run: node tools/diferencias-capturas.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        if: failure()
+      - run: node tools/cobertura-e2e.mjs --salida lcov-e2e-3.info cobertura-e2e
+        if: always() && hashFiles('cobertura-e2e/*.json') != ''
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always() && hashFiles('lcov-e2e-3.info') != ''
+        with:
+          name: cobertura-e2e-3
+          path: lcov-e2e-3.info
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: informe-e2e-3
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
   # Cobertura de unitarias y e2e juntas (I-6, QA-C1): incluye pantallas/, que solo prueban las e2e.
   cobertura:
     runs-on: ubuntu-latest
-    needs: [pruebas, e2e, e2e-2]
+    needs: [pruebas, e2e, e2e-2, e2e-lento]
     if: always()
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -140,7 +180,7 @@ jobs:
         with:
           pattern: cobertura*
           merge-multiple: true
-      - run: node tools/cobertura-e2e.mjs --salida lcov-combinado.info lcov.info lcov-e2e-1.info lcov-e2e-2.info
+      - run: node tools/cobertura-e2e.mjs --salida lcov-combinado.info lcov.info lcov-e2e-1.info lcov-e2e-2.info lcov-e2e-3.info
       - run: node tools/cobertura-resumen.mjs lcov-combinado.info --combinada
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

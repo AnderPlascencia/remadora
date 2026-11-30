@@ -1,4 +1,4 @@
-import { test, expect, abrirApp, completarBienvenida, remar, terminar, listar } from './ayuda.mjs';
+import { test, expect, abrirApp, completarBienvenida, remar, terminar, listar, ui } from './ayuda.mjs';
 
 // La constancia se mide en el teléfono: abrir la app, la bienvenida y la sesión quedan como eventos, y la tarjeta
 // «Tu constancia» de Progreso (con Datos avanzados) los resume.
@@ -10,7 +10,7 @@ test('los eventos del hábito se guardan y la tarjeta «Tu constancia» los mues
   await expect(page.locator('#sel-entrenamiento')).not.toHaveValue('');
   await remar(page, 30_000);
   await terminar(page);
-  await expect(page.locator('#hoja-titulo')).toHaveText('¡Sesión terminada!');
+  await expect(ui(page).hojaTitulo).toHaveText('¡Sesión terminada!');
   await page.keyboard.press('Escape');
   await expect.poll(async () => {
     const estado = await listar(page, 'estado');
@@ -18,7 +18,7 @@ test('los eventos del hábito se guardan y la tarjeta «Tu constancia» los mues
     return ['app', 'bienvenida', 'bienvenidaFin', 'sesionInicio', 'sesionFin'].filter((t) => ev.some((e) => e.tipo === t));
   }).toEqual(['app', 'bienvenida', 'bienvenidaFin', 'sesionInicio', 'sesionFin']);
   await page.evaluate(() => document.documentElement.setAttribute('data-avanzado', ''));
-  await page.locator('#tab-historial').click();
+  await ui(page).tabProgreso.click();
   await page.locator('details[data-seccion="constancia"] summary').click();
   const tabla = page.locator('#tabla-constancia');
   await expect(tabla).toContainText('Sesiones empezadas · dejadas (28 días)');

@@ -1,6 +1,6 @@
 // Sendas del héroe (etapa 4): en Héroe › Talentos se ven las dos sendas de tu clase; antes del nivel 20 se ven
 // pero no se eligen, y con la senda B guardada sus talentos ocupan las mejoras 3, 4 y la maestría.
-import { test, expect, completarBienvenida } from './ayuda.mjs';
+import { test, expect, completarBienvenida, ui } from './ayuda.mjs';
 
 async function abrirTalentos(page, x) {
   await page.evaluate((extra) => {
@@ -8,7 +8,7 @@ async function abrirTalentos(page, x) {
     localStorage.setItem('personaje', JSON.stringify({ ...per, clase: 'vikingo', nombre: 'Prueba', ...extra }));
   }, x);
   await page.reload();
-  await page.locator('#tab-heroe').click();
+  await ui(page).tabHeroe.click();
   // Talentos y Rangos viven ahora en Camino: el árbol está en «Talentos y senda», que se despliega.
   await page.locator('[data-hp="camino"]').click();
   // Se espera a que el Camino esté pintado: la tarjeta del siguiente hito mueve «Talentos y senda» hacia abajo.
@@ -66,7 +66,7 @@ test('la maestría de tu clase se ve en la ficha y cada clase guarda la suya', a
   const per = await page.evaluate(() => JSON.parse(localStorage.getItem('personaje')));
   expect(per.claseHist).toEqual([[0, 'vikingo']]);
   await page.locator('#clases [data-clase="romano"]').click();
-  await page.locator('#btn-crear-heroe').click();
+  await ui(page).crearHeroe.click();
   const despues = await page.evaluate(() => JSON.parse(localStorage.getItem('personaje')));
   expect(despues.claseHist.map(([, c]) => c)).toEqual(['vikingo', 'romano']);
 });
@@ -84,7 +84,7 @@ test('el camino del vikingo: siguiente hito, rangos, piezas y jefes, y la senda 
     localStorage.setItem('personaje', JSON.stringify({ ...per, clase: 'vikingo', nombre: 'Prueba' }));
   });
   await page.reload();
-  await page.locator('#tab-heroe').click();
+  await ui(page).tabHeroe.click();
   // Camino es la primera subpestaña y se abre por defecto.
   await expect(page.locator('#hp-camino')).toBeVisible();
   await expect(page.locator('#camino-siguiente')).toContainText('Siguiente hito · nivel 10');
@@ -109,7 +109,7 @@ test('el camino del vikingo: siguiente hito, rangos, piezas y jefes, y la senda 
     for (let i = 0; i < 18; i++) await db.guardar('sesiones', { fecha: Date.now() - (18 - i) * 1.1e8, duracion: 3600, distancia: 10000, distFuente: 'watts', muestras });
   });
   await page.reload();
-  await page.locator('#tab-heroe').click();
+  await ui(page).tabHeroe.click();
   // El héroe se pinta cuando llega su código y se resumen las sesiones nuevas: se espera a que suba el nivel.
   await expect.poll(async () => Number(await page.locator('#heroe-nivel').textContent())).toBeGreaterThanOrEqual(20);
   await expect(page.locator('#camino-siguiente h3')).toHaveText('Elige tu senda');

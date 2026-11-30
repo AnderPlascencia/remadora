@@ -1,7 +1,7 @@
 // I-2 (INF-R3): el respaldo de 600 sesiones de 30 min no carga el historial entero en memoria. Antes juntaba todas
 // las sesiones con sus muestras: en Chromium de escritorio, 59 MB vivos y un pico de 135 MB (~270 MB medidos en el
 // teléfono). Ahora van de 5 en 5 de la base al gzip: 3 MB vivos y un pico de 14 MB.
-import { test, expect, abrirRespaldo } from './ayuda.mjs';
+import { test, expect, abrirRespaldo, ui } from './ayuda.mjs';
 import { resumir } from '../../src/resumen.js';
 
 const N = 600;
@@ -38,9 +38,9 @@ test('respaldo de 600 sesiones: el pico de memoria queda bajo 30 MB y el archivo
   }, { N, SEG, muestras, res });
   await page.evaluate(() => localStorage.setItem('inicioHecho', '1'));
   await page.goto('./');
-  await expect(page.locator('#btn-grabar')).toBeVisible();
+  await expect(ui(page).grabar).toBeVisible();
   // Progreso avisa cuántas sesiones quedarían sin respaldo.
-  await page.locator('#tab-historial').click();
+  await ui(page).tabProgreso.click();
   await expect(page.locator('#aviso-respaldo')).toContainText(`Aún no guardas un respaldo: tienes ${N} sesiones sin respaldo.`);
   await abrirRespaldo(page);
   await page.waitForTimeout(1500);
@@ -62,7 +62,7 @@ test('respaldo de 600 sesiones: el pico de memoria queda bajo 30 MB y el archivo
     }
   })();
   const descarga = page.waitForEvent('download', { timeout: 180_000 });
-  await page.locator('#btn-respaldo').click();
+  await ui(page).respaldo.click();
   const d = await descarga;
   midiendo = false;
   await medir;
@@ -82,6 +82,6 @@ test('respaldo de 600 sesiones: el pico de memoria queda bajo 30 MB y el archivo
   expect(datos.sesiones.every((s) => s.muestras?.length === SEG)).toBe(true);
   await expect.poll(() => page.evaluate(() => window.__avisos.join(' | '))).toContain(`Respaldo listo: ${N} sesiones`);
   // Con el respaldo al día, el aviso ya no sale.
-  await page.locator('#tab-historial').click();
+  await ui(page).tabProgreso.click();
   await expect(page.locator('#aviso-respaldo')).toBeHidden();
 });
