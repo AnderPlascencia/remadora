@@ -1,6 +1,6 @@
 // Ronda 3, R3-2: el estilo Saga va detrás de un interruptor en Ajustes › Apariencia, apagado por defecto. Encendido,
 // la raíz lleva data-estilo="saga", la letra pasa a Source Sans 3 y los títulos a Cinzel, y las pantallas principales
-// siguen pasando axe (WCAG 2.1 AA) en el tema oscuro y en el claro.
+// siguen pasando axe (WCAG 2.1 AA) en los temas oscuro, claro y alto contraste.
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, abrirApp, completarBienvenida, avanzar, remar, terminar, ui } from './ayuda.mjs';
 
@@ -27,7 +27,7 @@ test('apagado por defecto; encendido cambia la letra y se recuerda al volver a a
   expect(await page.evaluate(() => localStorage.getItem('estiloSaga'))).toBe('1');
 });
 
-for (const tema of ['oscuro', 'claro']) {
+for (const tema of ['oscuro', 'claro', 'contraste']) {
   test(`Saga en tema ${tema}: las pantallas principales pasan axe`, { tag: '@diseno' }, async ({ page }) => {
     test.setTimeout(120_000);
     await abrirApp(page);

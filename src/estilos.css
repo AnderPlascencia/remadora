@@ -2607,8 +2607,22 @@ html:has(#modo-remo:not([hidden])), html:has(#modo-remo:not([hidden])) body { ov
 .solo-saga { display: none; }
 :root[data-estilo="saga"] .solo-saga { display: inline; }
 :root[data-estilo="saga"] .sin-saga { display: none; }
-:root[data-estilo="saga"]:not([data-tema="contraste"]) :is(.resumen-semana, .progreso-heroe, .capacidad, .record) {
+:root[data-estilo="saga"]:not([data-tema="contraste"]) :is(.resumen-semana, .progreso-heroe, .capacidad, .record, .trip-caja) {
   border: 1px solid color-mix(in srgb, var(--laton) 22%, var(--borde));
 }
 :root[data-estilo="saga"] .progreso-heroe .ph-barras-caja small { display: none; }
 :root[data-estilo="saga"] .progreso-heroe .ph-barras { width: 52px; height: 28px; }
+
+/* ---------- R3-5c (UX3-12, WCAG 1.4.4): la navegación de abajo con la letra muy grande ----------
+   Las cinco pestañas comparten el ancho (minmax(0, 1fr): ninguna empuja a la de al lado fuera de la pantalla). Si la
+   palabra no cabe en su columna (letra del sistema al 150–200 %), se queda el icono, más grande, y la palabra pasa a
+   ser solo para el lector de pantalla. Con la letra normal no cambia nada: cada palabra cabe con holgura. */
+/* Solo con la barra abajo: en horizontal la navegación es un riel de una columna (ver el @media de arriba). */
+@media not ((orientation: landscape) and (max-height: 560px)) {
+  .nav-inferior { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+.nav-inferior button { min-width: 0; container-type: inline-size; }
+@container (max-width: 4.6em) {
+  .nav-inferior button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  .nav-inferior button .ico { width: 32px; height: 32px; }
+}
