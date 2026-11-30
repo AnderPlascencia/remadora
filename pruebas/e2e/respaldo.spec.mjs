@@ -1,8 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import {
   test, expect, abrirApp, completarBienvenida, remar, terminar, listar, esperarAviso,
-  abrirRespaldo, restaurar, guardarRespaldo, leerAjustes, contar,
-} from './ayuda.mjs';
+  abrirRespaldo, restaurar, guardarRespaldo, leerAjustes, contar, ui } from './ayuda.mjs';
 import { CLAVES_RESPALDO, aTexto } from '../../src/ajustes-guardados.js';
 
 const DIA = 86_400_000;
@@ -17,7 +16,7 @@ async function conUnaSesion(page) {
   await completarBienvenida(page);
   await remar(page, 30_000);
   await terminar(page);
-  await expect(page.locator('#hoja-titulo')).toHaveText('¡Sesión terminada!');
+  await expect(ui(page).hojaTitulo).toHaveText('¡Sesión terminada!');
   await page.keyboard.press('Escape');
   expect(await listar(page, 'sesiones')).toHaveLength(1);
 }
@@ -32,7 +31,7 @@ async function asentado(p) {
 async function telefonoNuevo(otroTelefono) {
   const p = await otroTelefono();
   await p.goto('./');
-  await p.locator('#inicio-saltar').click();
+  await ui(p).inicioSaltar.click();
   await abrirRespaldo(p);
   return p;
 }
@@ -72,7 +71,7 @@ const DANADAS = (modelo) => [
   { ...modelo, fecha: modelo.fecha - 998 * DIA, muestras: [{ t: 'uno', w: 100 }] },
 ];
 
-test('respaldo de ida y vuelta: lo guardado en un teléfono se restaura en otro sin duplicar', async ({ page, otroTelefono }, info) => {
+test('respaldo de ida y vuelta: lo guardado en un teléfono se restaura en otro sin duplicar', { tag: '@humo' }, async ({ page, otroTelefono }, info) => {
   await conUnaSesion(page);
   const original = await listar(page, 'sesiones');
 
@@ -89,7 +88,7 @@ test('respaldo de ida y vuelta: lo guardado en un teléfono se restaura en otro 
 
   const otro = await telefonoNuevo(otroTelefono);
   await restaurar(otro, archivo);
-  await expect(otro.locator('#toast')).toContainText('Restaurado: 1 sesiones');
+  await expect(ui(otro).toast).toContainText('Restaurado: 1 sesiones');
   await asentado(otro);
   await expect.poll(() => contar(otro, 'sesiones'), { timeout: 30_000 }).toBe(1);
   expect(porFecha(await listar(otro, 'sesiones'))).toEqual(porFecha(original));
@@ -98,7 +97,7 @@ test('respaldo de ida y vuelta: lo guardado en un teléfono se restaura en otro 
   // Restaurar el mismo archivo otra vez no duplica nada.
   await abrirRespaldo(otro);
   await restaurar(otro, archivo);
-  await expect(otro.locator('#toast')).toContainText('Restaurado: 0 sesiones');
+  await expect(ui(otro).toast).toContainText('Restaurado: 0 sesiones');
   expect(await listar(otro, 'sesiones')).toHaveLength(1);
 });
 
@@ -142,7 +141,7 @@ test('10 semanas de historial y tus preferencias pasan completas a otro teléfon
   // Formato 2 en un teléfono nuevo: las 31 sesiones con sus muestras y los mismos ajustes.
   const b = await telefonoNuevo(otroTelefono);
   await restaurar(b, archivo);
-  await expect(b.locator('#toast')).toContainText('Restaurado: 31 sesiones');
+  await expect(ui(b).toast).toContainText('Restaurado: 31 sesiones');
   await expect.poll(() => contar(b, 'sesiones'), { timeout: 30_000 }).toBe(31);
   await asentado(b);
   expect(porFecha(await listar(b, 'sesiones'))).toEqual(porFecha(enA));
@@ -157,7 +156,7 @@ test('10 semanas de historial y tus preferencias pasan completas a otro teléfon
   }));
   const c = await telefonoNuevo(otroTelefono);
   await restaurar(c, viejo);
-  await expect(c.locator('#toast')).toContainText('Restaurado: 31 sesiones');
+  await expect(ui(c).toast).toContainText('Restaurado: 31 sesiones');
   await expect.poll(() => contar(c, 'sesiones'), { timeout: 30_000 }).toBe(31);
   await asentado(c);
   expect(porFecha(await listar(c, 'sesiones'))).toEqual(porFecha(enA));
@@ -186,14 +185,14 @@ test('si restaurar falla a mitad (disco lleno) no queda nada a medias, y al rein
     };
   });
   await restaurar(d, archivo);
-  await expect(d.locator('#toast')).toContainText('No se pudo restaurar el respaldo: no cambió nada');
+  await expect(ui(d).toast).toContainText('No se pudo restaurar el respaldo: no cambió nada');
   expect(await listar(d, 'sesiones')).toHaveLength(0);
   expect(await listar(d, 'muestras')).toHaveLength(0);
   expect(await listar(d, 'entrenamientos')).toHaveLength(0);
 
   await d.evaluate(() => window.__restaurarPut());
   await restaurar(d, archivo);
-  await expect(d.locator('#toast')).toContainText('Restaurado: 31 sesiones');
+  await expect(ui(d).toast).toContainText('Restaurado: 31 sesiones');
   await expect.poll(() => contar(d, 'sesiones'), { timeout: 30_000 }).toBe(31);
 });
 

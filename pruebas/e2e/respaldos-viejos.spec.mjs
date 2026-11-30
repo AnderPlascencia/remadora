@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
-import { test, expect, INICIO_RELOJ, abrirRespaldo, restaurar, contar } from './ayuda.mjs';
+import { test, expect, INICIO_RELOJ, abrirRespaldo, restaurar, contar, ui } from './ayuda.mjs';
 import { RESPALDOS_VIEJOS } from '../datos/respaldos-viejos.mjs';
 
 // Etapa 22 (QA-12): respaldos con el formato de versiones viejas se restauran en la actual con los mismos totales,
@@ -43,7 +43,7 @@ for (const [nombre, armar] of Object.entries(RESPALDOS_VIEJOS)) {
     await writeFile(archivo, JSON.stringify(datos));
     await page.clock.install({ time: INICIO_RELOJ });
     await page.goto('./');
-    await page.locator('#inicio-saltar').click();
+    await ui(page).inicioSaltar.click();
     await abrirRespaldo(page);
     await restaurar(page, archivo);
     const buenas = datos.sesiones.filter((s) => typeof s.duracion === 'number').length;

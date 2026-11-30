@@ -1,6 +1,6 @@
 // QA de la colección de bote (etapa 15): un respaldo de antes de la colección (0.54) conserva velas, vela elegida y
 // monedas al restaurarlo en otro teléfono, y el equipo completo no baja los cuadros por segundo de la carrera.
-import { test, expect, completarBienvenida, abrirRespaldo, guardarRespaldo, restaurar, esperarAviso } from './ayuda.mjs';
+import { test, expect, completarBienvenida, abrirRespaldo, guardarRespaldo, restaurar, esperarAviso, ui } from './ayuda.mjs';
 
 const conPersonaje = (page, extra) => page.evaluate((x) => {
   const per = JSON.parse(localStorage.getItem('personaje') || '{}');
@@ -8,9 +8,9 @@ const conPersonaje = (page, extra) => page.evaluate((x) => {
 }, extra);
 
 async function abrirTienda(page) {
-  await page.locator('#tab-heroe').click();
+  await ui(page).tabHeroe.click();
   await page.locator('[data-hp="tienda"]').click();
-  await expect(page.locator('#tienda-velas')).toBeVisible();
+  await expect(ui(page).tiendaVelas).toBeVisible();
 }
 
 test('un respaldo de 0.54 con velas de color pasa a otro teléfono con sus velas, la elegida y sus monedas', async ({ page, otroTelefono }, info) => {
@@ -31,7 +31,7 @@ test('un respaldo de 0.54 con velas de color pasa a otro teléfono con sus velas
 
   const b = await otroTelefono();
   await b.goto('./');
-  await b.locator('#inicio-saltar').click();
+  await ui(b).inicioSaltar.click();
   await abrirRespaldo(b);
   await restaurar(b, archivo);
   await esperarAviso(b, /^Restaurado/, { reloj: false });
@@ -60,8 +60,8 @@ test('con el equipo legendario completo la carrera da sus cuadros por segundo en
   });
   await page.goto('./');
   await completarBienvenida(page, { reloj: false });
-  await page.locator('#btn-grabar').click();
-  const carrera = page.locator('#carrera');
+  await ui(page).grabar.click();
+  const carrera = ui(page).carrera;
   await expect(carrera).toBeVisible();
   await carrera.scrollIntoViewIfNeeded();
   // La pieza más cara de dibujar de cada tipo (la vela legendaria es animada) en el bote propio.

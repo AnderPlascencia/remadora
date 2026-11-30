@@ -1,7 +1,7 @@
 // Ronda 2, etapa 11: el teléfono en el soporte (792 × 360, el horizontal de Ander).
 // Mientras remas, la cabecera se quita y la barra de acción pasa a una columna a la derecha: el área útil pasa
 // del 58 % al 75 %, Entrenar mide 2,1 pantallas (antes 4) y la página de debajo del modo remo no se desplaza.
-import { test, expect, abrirApp, completarBienvenida, avanzar } from './ayuda.mjs';
+import { test, expect, abrirApp, completarBienvenida, avanzar, ui, esperarQuieto } from './ayuda.mjs';
 
 test.use({ viewport: { width: 792, height: 360 }, screen: { width: 792, height: 360 } });
 
@@ -16,10 +16,10 @@ const medir = (page) => page.evaluate(() => {
   return { util: (ancho * alto) / (innerWidth * innerHeight), pantallas: document.scrollingElement.scrollHeight / innerHeight, barra, cab: !!cab };
 });
 
-test('remando en horizontal: área útil > 60 %, Entrenar ≤ 2,5 pantallas y la barra a un lado', async ({ page }) => {
+test('remando en horizontal: área útil > 60 %, Entrenar ≤ 2,5 pantallas y la barra a un lado', { tag: '@diseno' }, async ({ page }) => {
   await abrirApp(page);
   await completarBienvenida(page);
-  await page.locator('#btn-grabar').click();
+  await ui(page).grabar.click();
   await avanzar(page, 5_000);
   // Con el reto de atributos a la vista (sale a los pocos segundos): la medida es la del caso más largo.
   await expect(page.locator('#atr-vivo')).toBeVisible();
@@ -42,11 +42,11 @@ test('remando en horizontal: área útil > 60 %, Entrenar ≤ 2,5 pantallas y la
   expect(watts.y + watts.height).toBeLessThanOrEqual(360);
 });
 
-test('modo remo: la página de debajo no se desplaza y «Vista» abre las vistas al mantenerlo pulsado', async ({ page }) => {
+test('modo remo: la página de debajo no se desplaza y «Vista» abre las vistas al mantenerlo pulsado', { tag: '@humo' }, async ({ page }) => {
   await abrirApp(page);
   await completarBienvenida(page);
-  await page.locator('#btn-grabar').click();
-  await page.locator('#btn-modo-remo').click();
+  await ui(page).grabar.click();
+  await ui(page).abrirModoRemo.click();
   await avanzar(page, 2_000);
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden');
   const antes = await page.evaluate(() => document.scrollingElement.scrollTop);
@@ -55,10 +55,10 @@ test('modo remo: la página de debajo no se desplaza y «Vista» abre las vistas
   expect(await page.evaluate(() => document.scrollingElement.scrollTop)).toBe(antes);
   // El botón dice la vista que ves.
   await expect(page.locator('#mr-vista .num')).toHaveText('Números');
-  await page.locator('#mr-vista').click();
+  await ui(page).mrVista.click();
   await expect(page.locator('#mr-vista .num')).toHaveText('Uno');
   // Mantener pulsado: las vistas, y un toque lleva directo a la gráfica.
-  const b = await page.locator('#mr-vista').boundingBox();
+  const b = await ui(page).mrVista.boundingBox();
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.down();
   await page.clock.runFor(700);
@@ -68,17 +68,18 @@ test('modo remo: la página de debajo no se desplaza y «Vista» abre las vistas
   await page.locator('#mr-vistas [data-vista="grafica"]').click();
   await expect(page.locator('#mr-vistas')).toBeHidden();
   await expect(page.locator('#mr-vista .num')).toHaveText('Gráfica');
-  await expect(page.locator('#modo-remo')).toHaveClass(/vista-grafica/);
+  await expect(ui(page).modoRemo).toHaveClass(/vista-grafica/);
   // Al salir del modo remo, la página vuelve a desplazarse.
-  await page.locator('#mr-salir').click();
+  await ui(page).mrSalir.click();
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe('hidden');
 });
 
-test('Héroe en horizontal: la tarjeta a la izquierda y las pestañas a la derecha', async ({ page }) => {
+test('Héroe en horizontal: la tarjeta a la izquierda y las pestañas a la derecha', { tag: '@diseno' }, async ({ page }) => {
   await abrirApp(page);
   await completarBienvenida(page);
-  await page.locator('#tab-heroe').click();
+  await ui(page).tabHeroe.click();
   await expect(page.locator('.heroe-tarjeta')).toBeVisible();
+  await esperarQuieto(page.locator('.heroe-tarjeta'));
   const tarjeta = await page.locator('.heroe-tarjeta').boundingBox();
   const tabs = await page.locator('.heroe-tabs').boundingBox();
   expect(tarjeta.x + tarjeta.width).toBeLessThanOrEqual(tabs.x);

@@ -2,7 +2,7 @@
 // mínima de 14 px en el modo remo, que se lee de lejos mientras remas, y de 13 px en el resto.
 // Corre en el Pixel 7 y en el teléfono de Ander (proyecto `cph2653`, 360 × 792), donde aparecen los fallos de ancho.
 import AxeBuilder from '@axe-core/playwright';
-import { test, expect, abrirApp, completarBienvenida, avanzar, remar, terminar } from './ayuda.mjs';
+import { test, expect, abrirApp, completarBienvenida, avanzar, remar, terminar, ui } from './ayuda.mjs';
 
 async function revisar(page, pantalla, { tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'], dentro } = {}) {
   // Sin animaciones: el split se desvanece 0,16 s al cambiar y axe no debe medir el contraste a medio camino.
@@ -51,24 +51,24 @@ for (const tema of ['oscuro', 'claro', 'contraste']) {
     expect(await page.evaluate(() => document.documentElement.dataset.tema || 'oscuro')).toBe(tema);
 
     await revisar(page, 'Entrenar');
-    await page.locator('#btn-grabar').click();
+    await ui(page).grabar.click();
     await avanzar(page, 3_000);
     await revisar(page, 'Entrenar remando');
 
     for (const vista of ['numeros', 'grafica', 'carrera']) {
       await page.evaluate((v) => localStorage.setItem('vistaRemo', v), vista);
-      await page.locator('#btn-modo-remo').click();
-      await expect(page.locator('#modo-remo')).toBeVisible();
+      await ui(page).abrirModoRemo.click();
+      await expect(ui(page).modoRemo).toBeVisible();
       await avanzar(page, 2_000);
       await revisar(page, `modo remo (${vista})`);
       const min = await letraMinima(page, '#modo-remo');
       expect(min.px, `letra más chica del modo remo (${vista}): ${min.texto}`).toBeGreaterThanOrEqual(14);
-      await page.locator('#mr-salir').click();
-      await expect(page.locator('#modo-remo')).toBeHidden();
+      await ui(page).mrSalir.click();
+      await expect(ui(page).modoRemo).toBeHidden();
     }
 
     // Las cuatro subpestañas de Héroe: Tienda y Misiones tienen precios y progreso que se leen para decidir.
-    await page.locator('#tab-heroe').click();
+    await ui(page).tabHeroe.click();
     for (const hp of ['camino', 'misiones', 'tienda', 'ficha']) {
       await page.locator(`[data-hp="${hp}"]`).click();
       await avanzar(page, 500);
@@ -76,7 +76,7 @@ for (const tema of ['oscuro', 'claro', 'contraste']) {
       const min = await letraMinima(page, '#vista-heroe');
       expect(min.px, `letra más chica de Héroe (${hp}): ${min.texto}`).toBeGreaterThanOrEqual(13);
     }
-    await page.locator('#tab-ajustes').click();
+    await ui(page).tabAjustes.click();
     await avanzar(page, 500);
     await revisarTodo(page, 'Ajustes');
   });
@@ -90,20 +90,20 @@ for (const tema of ['oscuro', 'claro', 'contraste']) {
     await page.evaluate((t) => localStorage.setItem('tema', t), tema);
     await page.reload();
     await completarBienvenida(page);
-    await page.locator('#btn-grabar').click();
+    await ui(page).grabar.click();
     await avanzar(page, 3_000);
     const { width, height } = page.viewportSize();
     for (const [w, h, forma] of [[width, height, 'de pie'], [height, width, 'en horizontal']]) {
       await page.setViewportSize({ width: w, height: h });
       for (const vista of ['numeros', 'grafica', 'carrera']) {
         await page.evaluate((v) => localStorage.setItem('vistaRemo', v), vista);
-        await page.locator('#btn-modo-remo').click();
-        await expect(page.locator('#modo-remo')).toBeVisible();
+        await ui(page).abrirModoRemo.click();
+        await expect(ui(page).modoRemo).toBeVisible();
         await avanzar(page, 2_000);
         await revisar(page, `modo remo ${forma} (${vista}) a 7:1`, { tags: ['wcag2aaa'], dentro: '#modo-remo' });
         expect(await tactilesChicos(page), `objetivos táctiles de menos de 44 px en el modo remo ${forma} (${vista})`).toEqual([]);
-        await page.locator('#mr-salir').click();
-        await expect(page.locator('#modo-remo')).toBeHidden();
+        await ui(page).mrSalir.click();
+        await expect(ui(page).modoRemo).toBeHidden();
       }
     }
   });
@@ -115,7 +115,7 @@ for (const tema of ['oscuro', 'claro', 'contraste']) {
     await abrirApp(page);
     await page.evaluate((t) => localStorage.setItem('tema', t), tema);
     await page.reload();
-    const inicio = page.locator('#inicio');
+    const inicio = ui(page).inicio;
     await expect(inicio).toBeVisible();
     for (let paso = 1; paso <= 6; paso++) {
       await revisarTodo(page, `bienvenida, paso ${paso}`);
@@ -123,16 +123,16 @@ for (const tema of ['oscuro', 'claro', 'contraste']) {
         const opcion = grupo.locator('button, [role=radio]').first();
         if (await opcion.count()) await opcion.click();
       }
-      if (await page.locator('#inicio-demo').isVisible()) break;
-      await page.locator('#inicio-siguiente').click();
+      if (await ui(page).inicioDemo.isVisible()) break;
+      await ui(page).inicioSiguiente.click();
       await avanzar(page, 500);
     }
-    await page.locator('#inicio-demo').click();
+    await ui(page).inicioDemo.click();
     await expect(inicio).toBeHidden();
 
     await remar(page, 30_000);
     await terminar(page);
-    await expect(page.locator('#hoja-titulo')).toHaveText('¡Sesión terminada!');
+    await expect(ui(page).hojaTitulo).toHaveText('¡Sesión terminada!');
     await avanzar(page, 1_000);
     await revisarTodo(page, 'resumen de la sesión');
     await page.keyboard.press('Escape');
@@ -140,12 +140,12 @@ for (const tema of ['oscuro', 'claro', 'contraste']) {
     // Con Datos avanzados se ven todas las secciones de Progreso; se abren todas.
     await page.evaluate(() => localStorage.setItem('avanzado', '1'));
     await page.reload();
-    await page.locator('#tab-historial').click();
+    await ui(page).tabProgreso.click();
     for (const d of await page.locator('#vista-historial details.seccion:not([open])').all()) if (await d.isVisible()) await d.locator('summary').first().click();
     await avanzar(page, 500);
     await revisarTodo(page, 'Progreso');
 
-    await page.locator('#tab-entrenamientos').click();
+    await ui(page).tabPlanes.click();
     for (const pt of ['entrenamientos', 'programa']) {
       await page.locator(`.planes-pestanas [data-pt="${pt}"]`).click();
       await avanzar(page, 500);
@@ -162,22 +162,22 @@ test('una hoja abierta deja lo de detrás inerte, se lleva el foco y lo devuelve
   await expect(page.locator('main')).not.toHaveAttribute('inert', '');
   await remar(page, 30_000);
   await terminar(page);
-  await expect(page.locator('#hoja')).toBeVisible();
+  await expect(ui(page).hoja).toBeVisible();
   for (const sel of ['main', 'header.barra', 'nav.nav-inferior']) await expect(page.locator(sel)).toHaveAttribute('inert', '');
   expect(await page.evaluate(() => !!document.activeElement?.closest('#hoja'))).toBe(true);
   await page.keyboard.press('Escape');
-  await expect(page.locator('#hoja')).toBeHidden();
+  await expect(ui(page).hoja).toBeHidden();
   for (const sel of ['main', 'header.barra', 'nav.nav-inferior']) await expect(page.locator(sel)).not.toHaveAttribute('inert', '');
   // En Progreso, la sesión se abre desde su fila: al cerrar la hoja, el foco vuelve a esa fila.
-  await page.locator('#tab-historial').click();
+  await ui(page).tabProgreso.click();
   const historial = page.locator('details[data-seccion="historial"]');
   if (!(await historial.getAttribute('open'))) await historial.locator('summary').click();
   const fila = page.locator('#lista-sesiones .fila-boton').first();
   await fila.focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#hoja')).toBeVisible();
+  await expect(ui(page).hoja).toBeVisible();
   expect(await page.evaluate(() => !!document.activeElement?.closest('#hoja'))).toBe(true);
   await page.keyboard.press('Escape');
-  await expect(page.locator('#hoja')).toBeHidden();
+  await expect(ui(page).hoja).toBeHidden();
   await expect(fila).toBeFocused();
 });

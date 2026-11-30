@@ -1,4 +1,4 @@
-import { test, expect, listar, leerEstado } from './ayuda.mjs';
+import { test, expect, listar, leerEstado, ui } from './ayuda.mjs';
 
 // Quien ya tenía la app (base de datos versión 1) conserva su historial al pasar a la versión actual (4), con
 // las muestras y los RR de cada sesión movidos a su propio almacén y un uid por sesión (I-3).
@@ -21,7 +21,7 @@ test('al actualizar la base de datos se conservan sesiones y entrenamientos', as
   }));
   await page.evaluate(() => localStorage.setItem('inicioHecho', '1'));
   await page.goto('./');
-  await expect(page.locator('#btn-grabar')).toBeVisible();
+  await expect(ui(page).grabar).toBeVisible();
   await expect.poll(() => leerEstado(page, 'versionDatos')).toBe(1);
   const [s] = await listar(page, 'sesiones');
   expect(s.muestras).toHaveLength(60);

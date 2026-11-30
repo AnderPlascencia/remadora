@@ -1,6 +1,6 @@
 // Colección de bote por clase: en Héroe › Tienda se ve la colección de tu clase, lo bloqueado dice qué falta
 // y lo comprado queda puesto en tu bote.
-import { test, expect, completarBienvenida } from './ayuda.mjs';
+import { test, expect, completarBienvenida, ui } from './ayuda.mjs';
 
 async function conClase(page, clase, extra = {}) {
   await page.evaluate(([c, x]) => {
@@ -11,9 +11,9 @@ async function conClase(page, clase, extra = {}) {
 }
 
 async function abrirTienda(page) {
-  await page.locator('#tab-heroe').click();
+  await ui(page).tabHeroe.click();
   await page.locator('[data-hp="tienda"]').click();
-  await expect(page.locator('#tienda-velas')).toBeVisible();
+  await expect(ui(page).tiendaVelas).toBeVisible();
 }
 
 test('la colección del vikingo: lo bloqueado dice qué falta y lo comprado queda en uso', async ({ page }) => {
@@ -44,7 +44,7 @@ test('la colección del vikingo: lo bloqueado dice qué falta y lo comprado qued
   const per = await page.evaluate(() => JSON.parse(localStorage.getItem('personaje')));
   expect(per.piezas).toEqual(['vikingo-taller']);
   expect(per.equipoBote.vikingo.vela).toBe('vikingo-taller');
-  await page.locator('#tienda-velas').screenshot({ path: test.info().outputPath('coleccion.png') });
+  await ui(page).tiendaVelas.screenshot({ path: test.info().outputPath('coleccion.png') });
 });
 
 test('una vela de color comprada antes de la colección sigue puesta', async ({ page }) => {
@@ -84,5 +84,5 @@ test('vencer al jefe del capítulo 1 da la bandera de tu clase', async ({ page }
   await expect(page.locator('#tienda-velas .objeto').filter({ hasText: 'Vela del huracán' }).locator('.bloqueada')).toHaveText('Vence al jefe 3');
   await bandera.locator('[data-pieza]').click();
   await expect(page.locator('#tienda-velas .objeto.activo').filter({ hasText: 'Gallardete de la fragata' })).toHaveCount(1);
-  await page.locator('#tienda-velas').screenshot({ path: test.info().outputPath('premio-jefe.png') });
+  await ui(page).tiendaVelas.screenshot({ path: test.info().outputPath('premio-jefe.png') });
 });
