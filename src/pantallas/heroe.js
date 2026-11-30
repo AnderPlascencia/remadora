@@ -308,9 +308,11 @@ export async function pintarLineaNivel() {
   // Los puntos de talento se anuncian solo aquí, y solo si hay algo que subir con ellos.
   const libres = clase ? h.talentosPorRepartir : 0;
   const linea = $('#linea-nivel');
-  const ses = h.hasta ? enSesiones(h.hasta - h.xp, h) : '';
+  const ly = h.leyenda;
+  const hasta = ly ? ly.hasta : h.hasta;
+  const ses = hasta ? enSesiones(hasta - h.xp, h) : '';
   linea.innerHTML = clase
-    ? `<img src="${srcHeroe(clase.clave, h.nivel, true)}" width="32" height="32" alt=""><span><b>Nivel ${h.nivel}</b>${h.hasta ? ` · faltan ${miles(h.hasta - h.xp)} XP${ses ? ` (${ses})` : ''}` : ''}${libres ? `<small class="nuevo">${libres} ${libres === 1 ? 'punto' : 'puntos'} de talento por repartir</small>` : ''}</span><span aria-hidden="true">›</span>`
+    ? `<img src="${srcHeroe(clase.clave, h.nivel, true)}" width="32" height="32" alt=""><span><b>Nivel ${h.nivel}${ly ? ` · ★ ${ly.estrellas}` : ''}</b>${hasta ? ` · faltan ${miles(hasta - h.xp)} XP${ly ? ' para otra estrella' : ''}${ses ? ` (${ses})` : ''}` : ''}${libres ? `<small class="nuevo">${libres} ${libres === 1 ? 'punto' : 'puntos'} de talento por repartir</small>` : ''}</span><span aria-hidden="true">›</span>`
     : `<span><b>Crea tu héroe</b> para subir de nivel con cada sesión</span><span aria-hidden="true">›</span>`;
   linea.dataset.talentos = libres > 0 ? '1' : '';
   linea.hidden = !!estado.sesion;

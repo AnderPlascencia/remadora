@@ -89,15 +89,20 @@ export async function pintarHeroe() {
   pintarMaestria(h.maestria[clase.clave], clase);
   $('#heroe-monedas').innerHTML = `${icoMoneda}${miles(h.monedas)}`;
   $('#heroe-nivel').textContent = h.nivel;
-  const pct = h.hasta ? (100 * (h.xp - h.desde)) / (h.hasta - h.desde) : 100;
+  // Tras el nivel máximo, la barra va hacia la siguiente estrella de leyenda (R3-1).
+  const ly = h.leyenda;
+  const desde = ly ? ly.desde : h.desde;
+  const hasta = ly ? ly.hasta : h.hasta;
+  const pct = hasta ? (100 * (h.xp - desde)) / (hasta - desde) : 100;
   $('#heroe-xp-barra').style.width = `${pct}%`;
-  const ses = h.hasta ? enSesiones(h.hasta - h.xp, h) : '';
+  const ses = hasta ? enSesiones(hasta - h.xp, h) : '';
   // El texto cuenta lo mismo que la barra (el avance dentro del nivel); el total va aparte.
   // Una línea: cuándo llega el siguiente nivel y el avance que marca la barra. El total de XP está en la guía («?»).
-  $('#heroe-xp-texto').textContent = h.hasta ? `${miles(h.xp - h.desde)} / ${miles(h.hasta - h.desde)} XP${ses ? ` · subes en ${ses}` : ''}` : `${miles(h.xp)} XP · nivel máximo`;
+  $('#heroe-xp-texto').textContent = ly ? `★ ${ly.estrellas} · ${miles(h.xp - desde)} / ${miles(hasta - desde)} XP${ses ? ` · otra estrella en ${ses}` : ''}`
+    : h.hasta ? `${miles(h.xp - h.desde)} / ${miles(h.hasta - h.desde)} XP${ses ? ` · subes en ${ses}` : ''}` : `${miles(h.xp)} XP · nivel máximo`;
   $('.heroe-xp').setAttribute('aria-valuenow', String(Math.round(pct)));
   // Al bajar, la tarjeta grande se va y queda una línea pegada arriba con las pestañas: retrato, nombre, nivel y XP.
-  $('#heroe-mini').innerHTML = `<img src="${srcHeroe(clase.clave, h.nivel, true)}" width="28" height="28" alt=""><b>${per.nombre || clase.nombre}</b><span class="mini-nivel">Nivel ${h.nivel}</span><span class="mini-xp"><span style="width:${pct}%"></span></span>`;
+  $('#heroe-mini').innerHTML = `<img src="${srcHeroe(clase.clave, h.nivel, true)}" width="28" height="28" alt=""><b>${per.nombre || clase.nombre}</b><span class="mini-nivel">Nivel ${h.nivel}${ly ? ` · ★ ${ly.estrellas}` : ''}</span><span class="mini-xp"><span style="width:${pct}%"></span></span>`;
   vigilarCabecera();
   pintarAvisosHeroe(h, sesiones);
   for (const b of document.querySelectorAll('.heroe-tabs button')) {
@@ -388,6 +393,12 @@ function pintarCamino(h, per, clase) {
       <h3>${sig.nivel === J.NIVEL_SENDA && S ? 'Eliges tu senda' : escaparHtml(sig.titulo)}</h3>
       <p>${escaparHtml([sig.nivel === J.NIVEL_SENDA && S ? J.nombreRango(sig.nivel, clave) : '', resumen, jefe ? `se abre ${jefe.txt.replace(/^Jefe/, 'el jefe')}` : ''].filter(Boolean).join(' · '))}</p>
       ${sig.nivel === J.NIVEL_SENDA && S ? tarjetaSendas(clave, senda, h.nivel) : ''}`;
+  } else if (h.leyenda) {
+    // Estrellas de leyenda (R3-1): el camino sigue después del 90, una estrella cada 5–6 sesiones.
+    const ly = h.leyenda;
+    const cuando = enSesiones(J.xpParaNivel(J.NIVEL_MAX) + ly.premio * J.XP_ESTRELLA - h.xp, h);
+    caja.innerHTML = `<div class="eti">Siguiente hito · ${ly.premio} estrellas${cuando ? ` · ${cuando}` : ''}</div><h3>Leyenda: ${ly.premio} estrellas</h3>
+      <p>Llevas ${ly.estrellas} ${ly.estrellas === 1 ? 'estrella' : 'estrellas'} de leyenda. Cada ${J.ESTRELLAS_PREMIO}, ${J.MONEDAS_LEYENDA} monedas. No dan ventaja: cuentan lo que sigues remando.</p>`;
   } else {
     caja.innerHTML = `<div class="eti">Nivel ${h.nivel}</div><h3>Recorriste todo el camino</h3><p>${miles(h.xp)} XP en total.</p>`;
   }
