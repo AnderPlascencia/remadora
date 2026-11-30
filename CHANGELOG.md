@@ -2,6 +2,13 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.148.0 · 2026-11-29
+
+Base del rediseño (etapas R3-0 y R3-1 de la ronda 3). Solo cambia una línea de Progreso: el resto se ve igual.
+
+- **En Progreso, «Tus insignias (3 ganadas) están en Héroe › Ficha ›» se lee de corrido.** Antes el contador partía la frase en tres columnas.
+- **La letra sigue el tamaño que eliges en el navegador.** Los tamaños de letra pasan de px a rem: con la letra al 200 %, los textos crecen al doble. Una prueba nueva (`letra.spec.mjs`) lo comprueba. Las cifras grandes del modo remo siguen ajustándose al alto de la pantalla. Con la letra muy grande, la navegación de abajo y algunas tarjetas aún se salen a lo ancho; se arregla con los componentes del estilo nuevo (R3-2).
+- **Ninguna regla de estilos lleva ya un color escrito a mano.** Los 198 colores sueltos de `estilos.css` pasan a 58 colores primitivos (`--c-*`) y las transparencias a `color-mix`. Los temas siguen definiéndose en sus bloques `:root`. Es la base para aplicar el estilo Saga cambiando solo tokens. Comparado con capturas de página completa en los tres temas, solo cambian la línea de insignias y ±4 de color en un degradado de Héroe.
 ## 0.147.2 · 2026-11-29
 
 Una red de pruebas para el rediseño (QA-1 de la ronda 3). No cambia nada de lo que ves.
