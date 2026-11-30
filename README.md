@@ -137,11 +137,14 @@ En `src/` junto a `app.js` y `estado.js`: `navegacion.js` (cambio de pestaña y 
 
 La versión vive solo en `src/version.js`. `src/app.js` registra `sw.js?v=<versión>`, así que cada versión nueva instala un service worker nuevo con su propia caché, y `CHANGELOG.md` empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`). Al cambiar algo: sube la versión en `src/version.js` y añade su entrada arriba en `CHANGELOG.md`.
 
-Para publicar:
+Cómo se publica:
 
-1. `npm run test:todo` en verde.
-2. `npm run publicar` arma la carpeta `publicar/` (no se sube al repo) con solo lo que carga el teléfono: `index.html`, `manifest.webmanifest`, `sw.js`, `src/` y `assets/`. Deja fuera `assets/characters/` (fuentes de arte), `tools/`, `docs/`, `.claude/` y `pruebas/`.
-3. Sube el contenido de `publicar/` al hosting con HTTPS (por ejemplo, GitHub Pages). Nada se publica ni se despliega solo: es un paso a mano y lo decide Ander.
+1. Cada PR pasa por «Pruebas» (`.github/workflows/pruebas.yml`): unitarias en cuatro zonas horarias, tipos, e2e y cobertura.
+2. Al fusionar en `main`, «Pruebas» corre otra vez sobre ese commit. Solo si termina en verde, «Publicar» (`.github/workflows/publicar.yml`) arma `publicar/` con `npm run publicar` y la sube a GitHub Pages. Si «Pruebas» sale en rojo, no se publica nada y el teléfono sigue con la versión anterior.
+3. `publicar/` lleva solo lo que carga el teléfono: `index.html`, `manifest.webmanifest`, `sw.js`, `huellas.json`, `src/` y `assets/`. Deja fuera `assets/characters/` (fuentes de arte), `tools/`, `docs/`, `.claude/` y `pruebas/`.
+4. Para volver a publicar `main` a mano: Actions › Publicar › Run workflow.
+
+Requisito: en Settings › Pages, «Source» tiene que estar en «GitHub Actions». Con «Deploy from a branch», Pages publica `main` sola en cada push, sin esperar a las pruebas.
 
 Las fuentes de arte nuevas (`.blend`, `.psd`, `.kra`, `.exr`, `.fbx`, `.glb`, `.wav`, `assets/characters/_source/`…) van por Git LFS según `.gitattributes`: instala Git LFS una vez (`git lfs install`) y haz `git add` como siempre. Lo que ya estaba en el historial se queda como estaba; no se reescribe.
 

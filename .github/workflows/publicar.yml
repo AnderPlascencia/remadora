@@ -1,0 +1,46 @@
+name: Publicar
+
+# Publica en GitHub Pages solo lo que pasó las pruebas (ronda 3, INF-R1): corre cuando «Pruebas» termina en verde con un
+# push a main, sobre ese mismo commit, y sube solo la carpeta de `npm run publicar` (sin assets/characters, tools, docs
+# ni pruebas). Para que funcione, Settings › Pages › Source tiene que estar en «GitHub Actions»; con «Deploy from a
+# branch» Pages seguiría publicando main sola en cada push. A mano (Actions › Publicar › Run workflow) publica main.
+on:
+  workflow_run:
+    workflows: [Pruebas]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Una publicación a la vez; si llegan dos seguidas, gana la última.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # El commit que probó «Pruebas», no el último de main (podría haber llegado otro sin probar).
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      # Sin dependencias: tools/publicar.mjs solo usa node:fs. Desde Actions, Pages sirve la carpeta tal cual (sin Jekyll).
+      - run: node tools/publicar.mjs publicar
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: publicar
+      - id: despliegue
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
