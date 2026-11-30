@@ -232,10 +232,10 @@ test('2 h simuladas remando: la gráfica en vivo sigue al día y no crecen la me
     return { heap: m.JSHeapUsedSize, nodos: m.Nodes, oyentes: m.JSEventListeners };
   };
 
-  // Se mira la gráfica en vivo, al final de Entrenar: la carrera queda arriba, fuera de la pantalla, como al bajar en
-  // el teléfono (si no, el reloj simulado pinta 432 000 cuadros de carrera y la prueba tarda demasiado).
-  await page.locator('#grafica-vivo').scrollIntoViewIfNeeded();
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  // Se mira la gráfica en vivo con la carrera fuera de la pantalla (si no, el reloj simulado pinta 432 000 cuadros de
+  // carrera y la prueba tarda demasiado). Desde R3-3, en vertical la carrera va debajo de los números y de la barra
+  // de acción: con la gráfica pegada al borde de abajo, la carrera queda justo debajo, fuera de la vista.
+  await page.locator('#grafica-vivo').evaluate((e) => e.scrollIntoView({ block: 'end' }));
   await avanzar(page, 1_000);
   await page.evaluate(() => { window.__pintadas = {}; });
   await avanzar(page, 1_000);

@@ -2,6 +2,15 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.150.0 · 2026-11-30
+
+Los watts arriba mientras remas (etapa R3-3 de la ronda 3).
+
+- **Con el teléfono en vertical y la sesión en marcha, los watts van arriba del todo y en grande.** Antes empezaban a más de una pantalla de distancia, debajo de la carrera; ahora quedan justo debajo del bloque actual (en el Pixel 7, del px 1.016 al 358). Después vienen el split, el pulso, los golpes, la distancia y el tiempo, y la barra de acción.
+- La carrera baja después de la barra de acción, y sigue a un toque en el modo remo (vista Carrera). Las gráficas van al final.
+- En horizontal, antes de empezar y con la remadora conectada sin sesión, Entrenar se ve igual que antes.
+- `rendimiento.spec.mjs`: la prueba de 2 h mira la gráfica en vivo pegándola al borde de abajo, para que la carrera quede fuera de la vista con el orden nuevo.
+
 ## 0.149.0 · 2026-11-30
 
 Estilo Saga, detrás de un interruptor (etapa R3-2 de la ronda 3). Si no lo enciendes, no cambia nada.

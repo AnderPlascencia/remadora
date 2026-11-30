@@ -2428,20 +2428,20 @@ html:has(#modo-remo:not([hidden])), html:has(#modo-remo:not([hidden])) body { ov
   /* Mientras remas: sin cabecera, y a la izquierda la carrera, el bloque y el plan (o «Hoy toca» antes de empezar);
      a la derecha, los números. */
   body:has(#vista-entrenar.activa #preparar[hidden]) > header.barra { display: none; }
-  #vista-entrenar.activa:has(#en-vivo:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 14px; row-gap: 0; align-items: start; align-content: start; }
-  #vista-entrenar.activa:has(#en-vivo:not([hidden])) > * { grid-column: 1; min-width: 0; }
-  #vista-entrenar.activa:has(#en-vivo:not([hidden])) > #en-vivo { grid-column: 2; grid-row: 1 / span 12; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 14px; row-gap: 0; align-items: start; align-content: start; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) > * { grid-column: 1; min-width: 0; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) > #en-vivo { grid-column: 2; grid-row: 1 / span 12; }
   #vista-entrenar.activa:has(#preparar[hidden]) > .resumen-sesion { margin-top: 8px; }
   #vista-entrenar.activa:has(#preparar[hidden]) .grafica.carrera { height: min(240px, calc(100vh - 130px)); }
-  #vista-entrenar.activa:has(#en-vivo:not([hidden])) #en-vivo .metricas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-  :root #vista-entrenar.activa:has(#en-vivo:not([hidden])) #en-vivo .metrica { grid-column: span 1; padding: 6px 10px 8px; }
-  #vista-entrenar.activa:has(#en-vivo:not([hidden])) #en-vivo .metrica .valor { font-size: 1.875rem; }
-  #vista-entrenar.activa:has(#en-vivo:not([hidden])) #en-vivo .metrica.destacada .valor { font-size: 2.5rem; }
-  #vista-entrenar.activa:has(#en-vivo:not([hidden])) #en-vivo > h2 { margin-top: 14px; }
-  #vista-entrenar.activa:has(#en-vivo:not([hidden])) #grafica-vivo { height: 150px; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) #en-vivo .metricas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  :root #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) #en-vivo .metrica { grid-column: span 1; padding: 6px 10px 8px; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) #en-vivo .metrica .valor { font-size: 1.875rem; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) #en-vivo .metrica.destacada .valor { font-size: 2.5rem; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) #en-vivo > h2 { margin-top: 14px; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) #grafica-vivo { height: 150px; }
   /* El reto de atributos en la columna de los números: los puntos van debajo para que el texto no quede en 68 px. */
-  #vista-entrenar.activa:has(#en-vivo:not([hidden])) #en-vivo .atr-reto { flex-wrap: wrap; row-gap: 4px; }
-  #vista-entrenar.activa:has(#en-vivo:not([hidden])) #en-vivo .atr-reto .cond-pts { flex-basis: 100%; max-width: none; text-align: left; padding-left: 52px; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) #en-vivo .atr-reto { flex-wrap: wrap; row-gap: 4px; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) #en-vivo .atr-reto .cond-pts { flex-basis: 100%; max-width: none; text-align: left; padding-left: 52px; }
   /* Antes de remar: «Hoy toca» a la izquierda y las opciones a la derecha. */
   #vista-entrenar.activa:has(#en-vivo[hidden]) #preparar:has(> :is(#otra-cosa, #recomendacion, #opciones-carrera):not([hidden])) { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 20px; align-items: start; }
   #vista-entrenar.activa:has(#en-vivo[hidden]) #preparar > * { grid-column: 2; min-width: 0; }
@@ -2509,3 +2509,29 @@ html:has(#modo-remo:not([hidden])), html:has(#modo-remo:not([hidden])) body { ov
   border-color: var(--primario-osc); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--c-blanco) 35%, transparent);
 }
 :root[data-estilo="saga"][data-tema="contraste"] .boton.primario:not(:disabled) { background: var(--primario); box-shadow: none; }
+
+/* ---------- R3-3 (UX3-1): los watts arriba mientras remas en vertical ----------
+   Antes los watts empezaban a 1,2 pantallas de distancia, debajo de la carrera. Ahora, en vertical y remando:
+   el bloque con su reloj y su indicación, los watts en grande, split y pulso, golpes y distancia, y la barra de
+   acción. La carrera baja después de la barra (y sigue en el modo remo, vista Carrera, a un toque); la gráfica
+   del plan y la de los últimos 5 minutos, al final. En horizontal no cambia nada: ahí los números ya van arriba, a la derecha.
+   «Remando» = con sesión en marcha (se ve #resumen-sesion); con la remadora conectada y sin sesión, Entrenar queda igual. */
+@media (orientation: portrait) {
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) { display: flex; flex-direction: column; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) > * { order: 5; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) > :is(#aviso-bt, .resumen-sesion, #pausa-aviso) { order: 0; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) > #bloque-actual { order: 1; margin-top: 4px; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) > #en-vivo { order: 2; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) > .barra-accion { order: 3; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) > #rival { order: 4; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) > #carrera { order: 4; margin-top: 8px; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) #en-vivo .metricas { margin-top: 4px; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) #en-vivo .metrica { order: 5; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) #en-vivo .metrica:has(#m-watts) { order: 1; grid-column: 1 / -1; align-items: baseline; justify-content: space-between; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) #en-vivo .metrica:has(#m-watts) .valor { font-size: clamp(4.5rem, 24vw, 7rem); line-height: .95; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) #en-vivo .metrica:has(#m-split) { order: 2; grid-column: span 3; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) #en-vivo .metrica:has(#m-split) .valor { font-size: var(--t-2xl); }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) #en-vivo .metrica:has(#m-fc) { order: 3; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) #en-vivo .metrica:has(#m-spm) { order: 4; }
+  #vista-entrenar.activa:has(#resumen-sesion:not([hidden])) #en-vivo :is(.metrica:has(#m-fc), .metrica:has(#m-spm), .metrica:has(#m-dist), .metrica:has(#m-tiempo)) { grid-column: span 3; }
+}
