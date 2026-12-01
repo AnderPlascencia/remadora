@@ -1,5 +1,5 @@
 // Ronda 2, etapa 8: Héroe más corto. Cabecera pegajosa al bajar, nombre por clase, consejo que se va solo,
-// Misiones y Ficha en dos pantallas o menos del Pixel 7.
+// Tu mejora (la Ficha) en dos pantallas o menos del Pixel 7.
 import { test, expect, abrirApp, completarBienvenida, avanzar, ui } from './ayuda.mjs';
 
 test('sin nombre, el título es la clase y abajo solo el rango; el ejemplo de nombre es de la clase', async ({ page }) => {
@@ -15,29 +15,31 @@ test('sin nombre, el título es la clase y abajo solo el rango; el ejemplo de no
   await expect(page.locator('#heroe-clase')).toContainText('Polizón');
 });
 
-test('Misiones y Ficha caben en dos pantallas; al bajar queda la línea del héroe sobre las pestañas', async ({ page }) => {
+test('Tu mejora cabe en dos pantallas; al bajar queda la línea del héroe sobre las pestañas', async ({ page }) => {
   // Con las reglas de ahora (el capítulo se abre solo por nivel, desde el 26 de noviembre).
+  // Desde 0.156.0 (estilo Saga por defecto) Héroe va en tres pilares: las misiones de hoy están en «Qué gano hoy», arriba
+  // de los tres, y la semana y los logros plegados debajo.
   await page.clock.install({ time: new Date('2026-11-27T12:00:00') });
   await page.goto('./');
   await completarBienvenida(page);
   await ui(page).tabHeroe.click();
   await avanzar(page, 800);
   const alto = page.viewportSize().height;
-  for (const hp of ['misiones', 'ficha']) {
-    await page.locator(`#tab-hp-${hp}`).click();
-    await avanzar(page, 500);
-    // El consejo de la pestaña sale las primeras veces: se quita para medir la pestaña de siempre.
-    await page.evaluate(() => document.querySelectorAll('.consejo').forEach((x) => x.remove()));
-    const h = await page.evaluate(() => document.scrollingElement.scrollHeight);
-    expect(h, hp).toBeLessThanOrEqual(alto * 2);
-  }
-  await page.locator('#tab-hp-misiones').click();
+  await page.locator('#tab-hp-ficha').click();
+  await avanzar(page, 500);
+  // El consejo de la pestaña sale las primeras veces: se quita para medir la pestaña de siempre.
+  await page.evaluate(() => document.querySelectorAll('.consejo').forEach((x) => x.remove()));
+  const h = await page.evaluate(() => document.scrollingElement.scrollHeight);
+  console.log('Tu mejora mide', (h / alto).toFixed(2), 'pantallas');
+  expect(h, 'Tu mejora').toBeLessThanOrEqual(alto * 2);
+  await page.locator('#tab-hp-camino').click();
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(ui(page).heroeMini).toBeHidden();
   await page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight));
   await expect(page.locator('.heroe-pegajosa')).toHaveClass(/compacta/);
   await expect(ui(page).heroeMini).toBeVisible();
   await expect(ui(page).heroeMini).toContainText('Nivel');
+  // Un solo «Hacer ahora» entre las misiones de hoy y las de la semana.
   await expect(page.locator('#mis-diarias .enlace-boton, #mis-semanales .enlace-boton')).toHaveCount(1);
 });
 

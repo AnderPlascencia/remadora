@@ -67,9 +67,11 @@ for (const tema of ['oscuro', 'claro', 'contraste']) {
       await expect(ui(page).modoRemo).toBeHidden();
     }
 
-    // Las cuatro subpestañas de Héroe: Tienda y Misiones tienen precios y progreso que se leen para decidir.
+    // Los tres pilares de Héroe, con «Qué gano hoy» abierto arriba: la tienda y las misiones tienen precios y
+    // progreso que se leen para decidir.
     await ui(page).tabHeroe.click();
-    for (const hp of ['camino', 'misiones', 'tienda', 'ficha']) {
+    await page.locator('#que-gano-mas > summary').click();
+    for (const hp of ['camino', 'tienda', 'ficha']) {
       await page.locator(`[data-hp="${hp}"]`).click();
       await avanzar(page, 500);
       await revisarTodo(page, `Héroe (${hp})`);

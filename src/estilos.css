@@ -2626,3 +2626,7 @@ html:has(#modo-remo:not([hidden])), html:has(#modo-remo:not([hidden])) body { ov
   .nav-inferior button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
   .nav-inferior button .ico { width: 32px; height: 32px; }
 }
+
+/* Source Sans 3 tiene los rasgos más altos que la letra del sistema: con interlineado 1,2 el nombre del bloque del modo
+   remo se pasaba 2 px de su caja y quedaba cortado. */
+:root[data-estilo="saga"] .mr-nombre { line-height: 1.3; }

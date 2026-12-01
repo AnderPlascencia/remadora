@@ -7,7 +7,7 @@ import * as J from '../juego.js';
 import * as Pf from '../perfil.js';
 import { $, ajustes, citaGuardada, fcMaxima, ftp, miles, perfil, toast } from '../ui.js';
 import { estado } from '../estado.js';
-import { irA } from '../navegacion.js';
+import { irA, vistaActiva } from '../navegacion.js';
 import { aplicarEdad, ofrecerFtpInicial, pintarClasificacion, pintarPerfil, rellenarPerfil, selVariante } from './ajustes.js';
 import { asistente, guardarFtp } from './preparar.js';
 import { agregarLog } from '../registro.js';
@@ -187,6 +187,8 @@ async function terminarInicio({ saltar = false } = {}) {
   ajustes.escribir('inicioHecho', '1');
   if (!repetir) { estado.primerDia = true; actualizarBotones(); }
   cerrarInicio();
+  // Entrenar se abre ya: armar el plan tarda, y si en ese rato tocas otra pestaña no hay que devolverte a Entrenar.
+  irA('entrenar');
   const per = leerPersonaje();
   if (inicio.clase && (inicio.clase !== per.clase || $('#inicio-nombre').value.trim() !== (per.nombre || ''))) guardarPersonaje({ clase: inicio.clase, nombre: $('#inicio-nombre').value.trim() });
   await guardarPerfilInicio();
@@ -202,7 +204,8 @@ async function terminarInicio({ saltar = false } = {}) {
     estado.elegirLoDeHoy = true;
     texto = `Tu plan está listo: ${programa.dias.length} sesiones en 6 semanas${ctx.minutosMax ? `, de hasta ${ctx.minutosMax} min` : ''}`;
   }
-  irA('entrenar');
+  // Con el plan ya guardado, Entrenar se vuelve a pintar (si sigues ahí) para mostrar lo de hoy.
+  if (vistaActiva('entrenar')) irA('entrenar');
   await llenarSelectorEntrenamientos();
   pintarLineaNivel();
   pintarPerfil();

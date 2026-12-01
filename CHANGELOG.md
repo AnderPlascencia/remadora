@@ -2,6 +2,21 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.156.0 · 2026-12-01
+
+El estilo Saga viene encendido por defecto (Ander lo eligió el 30 de noviembre).
+
+- **Saga es ahora el estilo normal:** azul noche, latón, Source Sans 3 para el texto y Cinzel en los títulos. Héroe va en tres pilares con «Qué gano hoy» arriba.
+- **Para volver al estilo anterior**, se apaga en Ajustes › Apariencia › «Estilo Saga». Quien lo apague lo mantiene apagado.
+- **Al terminar la bienvenida, Entrenar se abre enseguida.** Antes se abría cuando terminaba de armarse el plan, así que si tocabas otra pestaña en ese rato te devolvía a Entrenar. Era también lo que hacía fallar de vez en cuando varias pruebas con la suite cargada.
+- En el modo remo, el nombre del bloque tiene un poco más de interlineado. Con Source Sans 3 se pasaba 2 px de su caja y se veía cortado.
+- **Pruebas:**
+  - Las capturas de referencia se renuevan.
+  - `saga.spec`, `heroe-saga`, `heroe-corto`, `sendas` y `accesibilidad` parten de Saga encendido.
+  - `heroe-corto` mide Tu mejora en lugar de Misiones y Ficha: 1,71 pantallas.
+- **Peso de la primera carga:** las cuatro letras de Saga (unos 62 KB) entran en ella. Sube de 486 a 546 KB en local (561 KB en el CI, que baja también los dos pesos de Barlow Condensed) y de 69 a 73 archivos. El tope pasa a 575 KB y 75 archivos, y las letras tienen un tope propio de 100 KB. Todas usan `font-display: swap` y ninguna se precarga.
+  - **Deuda:** con 546 de 560 KB queda poco margen. Lo siguiente es cargar Cinzel (solo títulos) después del primer pintado, o recortarla a las letras que usan los títulos.
+
 ## 0.155.0 · 2026-11-30
 
 Ajustes con el estilo Saga y la navegación con letra grande (cierre de la etapa R3-5 de la ronda 3).
