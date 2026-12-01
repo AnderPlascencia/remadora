@@ -44,7 +44,7 @@ export const AJUSTES = {
   vistaCarrera: A('texto', '2d', true),
   variante: A('texto', 'generica', true),
   tema: A('texto', 'oscuro', true),
-  estiloSaga: A('si', false, true), // Ajustes › Apariencia: el estilo nuevo de la ronda 3 (data-estilo="saga"), en pruebas
+  estiloSaga: A('si', true, true), // Ajustes › Apariencia: el estilo de la ronda 3 (data-estilo="saga"), encendido por defecto desde 0.156.0
   guiado: A('texto', '0-0', true),
   ritmoObjetivo: A('texto', '', true),
   inicioHecho: A('si', false, true),

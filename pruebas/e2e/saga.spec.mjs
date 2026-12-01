@@ -1,30 +1,33 @@
-// Ronda 3, R3-2: el estilo Saga va detrás de un interruptor en Ajustes › Apariencia, apagado por defecto. Encendido,
-// la raíz lleva data-estilo="saga", la letra pasa a Source Sans 3 y los títulos a Cinzel, y las pantallas principales
+// Ronda 3, R3-2: el estilo Saga va detrás de un interruptor en Ajustes › Apariencia, encendido por defecto desde 0.156.0.
+// Encendido, la raíz lleva data-estilo="saga", la letra es Source Sans 3 y los títulos Cinzel, y las pantallas principales
 // siguen pasando axe (WCAG 2.1 AA) en los temas oscuro, claro y alto contraste.
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, abrirApp, completarBienvenida, avanzar, remar, terminar, ui } from './ayuda.mjs';
 
-const encender = async (page) => {
+const interruptorSaga = async (page) => {
   // Con la suite cargada, la bienvenida aún puede volver a Entrenar justo después del primer toque.
   await expect(async () => {
     await ui(page).tabAjustes.click();
     await expect(page.locator('#vista-ajustes')).toHaveClass(/activa/, { timeout: 1_000 });
   }).toPass();
   await page.locator('details[data-seccion="apariencia"], details:has(#in-saga)').first().evaluate((d) => { d.open = true; });
-  await page.locator('#in-saga').check();
+  return page.locator('#in-saga');
 };
 
-test('apagado por defecto; encendido cambia la letra y se recuerda al volver a abrir', { tag: '@diseno' }, async ({ page }) => {
+test('encendido por defecto; al apagarlo vuelve la letra de antes y se recuerda al volver a abrir', { tag: '@diseno' }, async ({ page }) => {
   await abrirApp(page);
   await completarBienvenida(page);
-  expect(await page.evaluate(() => document.documentElement.dataset.estilo)).toBeUndefined();
-  await encender(page);
   expect(await page.evaluate(() => document.documentElement.dataset.estilo)).toBe('saga');
   expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/Source Sans 3/);
+  const saga = await interruptorSaga(page);
+  await expect(saga).toBeChecked();
+  await saga.uncheck();
+  expect(await page.evaluate(() => document.documentElement.dataset.estilo)).toBeUndefined();
+  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).not.toMatch(/Source Sans 3/);
   await page.reload();
-  await expect(page.locator('#in-saga')).toBeChecked();
-  expect(await page.evaluate(() => document.documentElement.dataset.estilo)).toBe('saga');
-  expect(await page.evaluate(() => localStorage.getItem('estiloSaga'))).toBe('1');
+  await expect(page.locator('#in-saga')).not.toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.dataset.estilo)).toBeUndefined();
+  expect(await page.evaluate(() => localStorage.getItem('estiloSaga'))).toBe('0');
 });
 
 for (const tema of ['oscuro', 'claro', 'contraste']) {

@@ -99,7 +99,7 @@ export function arrancarAjustes1() {
   selVistaRemo.addEventListener('change', () => ajustes.escribir('vistaRemo', selVistaRemo.value));
   selTema.value = ajustes.leer('tema', 'oscuro');
   selTema.addEventListener('change', () => { ajustes.escribir('tema', selTema.value); aplicarTema(); dibujarVivo(); });
-  interruptor('#in-saga', 'estiloSaga', false, () => { aplicarTema(); dibujarVivo(); });
+  interruptor('#in-saga', 'estiloSaga', true, () => { aplicarTema(); dibujarVivo(); });
   aplicarTema();
   selGuiado.value = ajustes.leer('guiado', '0-0');
   selGuiado.addEventListener('change', () => ajustes.escribir('guiado', selGuiado.value));
@@ -254,7 +254,7 @@ function aplicarTema() {
   if (tema === 'oscuro') delete document.documentElement.dataset.tema;
   else document.documentElement.dataset.tema = tema;
   // Estilo Saga (R3-2): apagado por defecto mientras se pasa pantalla por pantalla.
-  if (ajustes.si('estiloSaga', false)) document.documentElement.dataset.estilo = 'saga';
+  if (ajustes.si('estiloSaga', true)) document.documentElement.dataset.estilo = 'saga';
   else delete document.documentElement.dataset.estilo;
   olvidarTokens();
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color('--fondo') || '#0B1217');

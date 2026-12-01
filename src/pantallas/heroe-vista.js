@@ -126,7 +126,7 @@ export async function pintarHeroe() {
 // Tu leyenda (el Camino) y la tripulación a Tu mejora (la Ficha). Sin Saga todo vuelve a su sitio de siempre.
 const PILARES = { camino: 'Tu leyenda', tienda: 'Tu bote', ficha: 'Tu mejora' };
 function estructuraSaga() {
-  const saga = ajustes.si('estiloSaga', false);
+  const saga = ajustes.si('estiloSaga', true);
   const raiz = $('#que-gano');
   if (saga && vh.seccion === 'misiones') vh.seccion = 'camino';
   if (raiz.dataset.saga === String(saga)) return saga;

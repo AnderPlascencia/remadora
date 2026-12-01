@@ -49,8 +49,9 @@ test('la saga del vikingo: el primer capítulo tiene su propio jefe', async ({ p
   await page.goto('./');
   await completarBienvenida(page, { reloj: false });
   await abrirTalentos(page, {});
-  await page.locator('[data-hp="misiones"]').click();
-  await expect(page.locator('#mis-capitulo')).toContainText('El despertar');
+  // Desde 0.156.0 (estilo Saga por defecto) el capítulo y su jefe van en Tu leyenda (el Camino).
+  await page.locator('[data-hp="camino"]').click();
+  await expect(page.locator('#hp-camino #mis-capitulo')).toContainText('El despertar');
   await expect(page.locator('#mis-capitulo')).toContainText('draugr');
 });
 
