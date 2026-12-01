@@ -8,14 +8,15 @@ import { FPS_MAX, DPR_MAX } from '../../src/carrera.js';
 // Antes se medía sin comprimir: 1,10 MB el 2026-11-04 (0.52.0) y 1,26 MB el 2026-11-11 (0.69.0), con el tope en
 // 1,30 MB y un 1 % de margen. Comprimido, el 2026-11-21 (0.74.0): 436 KB.
 // En 0.156.0 el estilo Saga pasa a venir encendido y sus cuatro letras (Cinzel 700 y Source Sans 3 400, 600 y 700,
-// unos 62 KB en woff2) entran en la primera carga: de 486 a 546 KB y de 69 a 73 archivos. El tope sube a 560 KB y
-// 75 archivos, y las letras tienen su propio tope (77 KB con Barlow Condensed).
-const BYTES_MAX = 560_000;
+// unos 62 KB en woff2) entran en la primera carga: de 486 a 546 KB y de 69 a 73 archivos en local, y 561 KB en el CI,
+// que además baja los dos pesos de Barlow Condensed (92 KB de letras). El tope sube a 575 KB y 75 archivos, y las
+// letras tienen el suyo (100 KB). Deuda: cargar Cinzel (solo títulos) después del primer pintado.
+const BYTES_MAX = 575_000;
 // JS: de vuelta a 380 KB (2026-11-23, 0.106.0) al cargar Héroe y Progreso al abrirlos: 359,6 KB. Solo la
 // infraestructura cambia este tope. En 0.126.0 había vuelto a 377,7 KB; en 0.126.4 la bienvenida y el detalle de la
 // sesión salen de la primera carga: 371,0 KB la primera vez (con bienvenida) y unos 366 KB después.
 // En 0.145.0 (I-4) guardar la sesión terminada (sesion-fin.js) también sale: de 372,4 a 368,4 KB.
-const BYTES_MAX_TIPO = { js: 372_000, css: 45_000, html: 30_000, woff2: 85_000 };
+const BYTES_MAX_TIPO = { js: 372_000, css: 45_000, html: 30_000, woff2: 100_000 };
 const ARCHIVOS_MAX = 75;
 // Cuadros pintados por segundo, con CPU ×4. En local, solo: 2D 36, 3D 21, realista 13, modo remo 20; con otra prueba
 // en paralelo (como en CI) cae a la mitad o menos y salta mucho. El mínimo atrapa lo que se vuelve varias veces más
@@ -50,7 +51,7 @@ async function pintadasPorSegundo(page, id, ms = 4_000) {
   return page.evaluate(([i, s]) => (window.__pintadas[i] || 0) / s, [id, ms / 1000]);
 }
 
-test('la primera carga pesa menos de 560 KB comprimida y no baja videos', async ({ page, context }) => {
+test('la primera carga pesa menos de 575 KB comprimida y no baja videos', async ({ page, context }) => {
   const archivos = [];
   context.on('requestfinished', async (r) => archivos.push({ url: r.url(), bytes: (await r.sizes()).responseBodySize }));
   await page.goto('./');

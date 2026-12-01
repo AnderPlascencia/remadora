@@ -14,7 +14,7 @@ El estilo Saga viene encendido por defecto (Ander lo eligió el 30 de noviembre)
   - Las capturas de referencia se renuevan.
   - `saga.spec`, `heroe-saga`, `heroe-corto`, `sendas` y `accesibilidad` parten de Saga encendido.
   - `heroe-corto` mide Tu mejora en lugar de Misiones y Ficha: 1,71 pantallas.
-- **Peso de la primera carga:** las cuatro letras de Saga (unos 62 KB) entran en ella. Sube de 486 a 546 KB y de 69 a 73 archivos. El tope pasa a 560 KB y 75 archivos, y las letras tienen un tope propio de 85 KB. Todas usan `font-display: swap` y ninguna se precarga.
+- **Peso de la primera carga:** las cuatro letras de Saga (unos 62 KB) entran en ella. Sube de 486 a 546 KB en local (561 KB en el CI, que baja también los dos pesos de Barlow Condensed) y de 69 a 73 archivos. El tope pasa a 575 KB y 75 archivos, y las letras tienen un tope propio de 100 KB. Todas usan `font-display: swap` y ninguna se precarga.
   - **Deuda:** con 546 de 560 KB queda poco margen. Lo siguiente es cargar Cinzel (solo títulos) después del primer pintado, o recortarla a las letras que usan los títulos.
 
 ## 0.155.0 · 2026-11-30
