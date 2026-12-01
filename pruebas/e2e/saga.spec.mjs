@@ -123,3 +123,17 @@ for (const tema of ['oscuro', 'claro', 'contraste']) {
     expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`), 'axe en Progreso').toEqual([]);
   });
 }
+
+// UX3-3: mientras remas, Entrenar no enseña premios («Lo que llevas hoy» y sus puntos van al resumen); el reto de
+// atributo sigue, sin el borde dorado.
+test('con Saga, mientras remas Entrenar enseña el reto pero no los puntos que llevas', { tag: '@diseno' }, async ({ page }) => {
+  await abrirApp(page);
+  await completarBienvenida(page);
+  await ui(page).grabar.click();
+  await avanzar(page, 60_000);
+  await expect(page.locator('#atr-vivo')).not.toHaveAttribute('hidden', '');
+  await expect(page.locator('#atr-reto')).toBeVisible();
+  await expect(page.locator('#atr-vivo-chips')).toBeHidden();
+  await expect(page.locator('#atr-vivo > .etq')).toBeHidden();
+  expect(await page.locator('#atr-reto').evaluate((e) => getComputedStyle(e).borderTopStyle)).not.toBe('dashed');
+});
