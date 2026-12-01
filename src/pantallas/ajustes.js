@@ -7,12 +7,11 @@ import * as H from '../historial.js';
 import * as Ent from '../entrenamientos.js';
 import * as E from '../estadisticas.js';
 import { configurarCantidad, configurarVoz, hablar } from '../voz.js';
-import { confeti } from '../efectos.js';
 import * as J from '../juego.js';
 import * as Pf from '../perfil.js';
 import { VERSION } from '../version.js';
 import { olvidarTokens } from '../grafica.js';
-import { $, COLOR_ZONA, ajustes, citaGuardada, color, descargar, fcRef, ftp, ico, perfil, toast } from '../ui.js';
+import { $, COLOR_ZONA, ajustes, citaGuardada, color, descargar, fcRef, ftp, ico, perfil, toast, vibrar } from '../ui.js';
 import * as Ci from '../cita.js';
 import * as P from '../programa.js';
 import { TEXTO_FUENTE_FC, cambioZona2, fcMaxDeHistorial, fcMaxEfectiva, rangoZona2 } from '../pulso.js';
@@ -290,7 +289,7 @@ export function pintarClasificacion(sesiones = null) {
   $('#heroe-aguas').setAttribute('aria-label', `Tu puesto en la tripulación: ${c.nombre}. Ver qué significa`);
   const vista = Number(ajustes.leer('clasificacionVista', '-1'));
   if (c.indice > vista) {
-    if (vista >= 0) { toast(`¡Ascenso en la tripulación: ${c.nombre}!`); confeti(1800); }
+    if (vista >= 0) { toast(`¡Ascenso en la tripulación: ${c.nombre}!`); vibrar(40); }
     ajustes.escribir('clasificacionVista', String(c.indice));
   }
 }

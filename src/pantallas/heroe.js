@@ -6,7 +6,6 @@ import * as db from '../db.js';
 import { hablar } from '../voz.js';
 import { anotar } from '../habito.js';
 import { fraseGrabadaAlAzar } from '../voces-clase.js';
-import { confeti } from '../efectos.js';
 import * as J from '../juego.js';
 import * as O from '../objetos.js';
 import * as V from '../ventajas.js';
@@ -77,7 +76,7 @@ export function arrancarHeroe() {
     guardarPersonaje({ clase: vh.claseElegida, nombre: $('#heroe-nombre').value.trim(), claseHist: J.conClaseNueva(leerPersonaje(), vh.claseElegida) });
     aplicarEquipo();
     precargarRecursos();
-    confeti();
+    vibrar(40); // R3-7: crear tu héroe es un hito (nivel 2); el confeti queda para lo épico.
     pintarHeroe();
   });
   $('#btn-cambiar-clase').addEventListener('click', () => {
@@ -170,7 +169,6 @@ export function arrancarHeroe() {
       if (!cambios) return;
       guardarPersonaje(cambios);
       precargarRecursos();
-      confeti();
       toast(`¡${PAISAJES[id].nombre} es tuyo! Ya lo verás en tu próxima carrera.`);
     }
     usarPaisaje(id);
@@ -200,7 +198,6 @@ export function arrancarHeroe() {
       if (!cambios) return;
       // Las velas de color se compran y se estrenan en el bote de tu clase.
       guardarPersonaje(CB.PIEZAS[id] ? cambios : { ...cambios, ...CB.equipar(per, clase, 'vela', id) });
-      confeti();
       toast(`¡${x.nombre}: ${CB.PIEZAS[id]?.tipo === 'palas' ? 'son tuyas' : 'ya es tuyo'}! Lo verás en tu próxima carrera.`);
     }
     vibrar(60);
@@ -234,7 +231,7 @@ export function arrancarHeroe() {
     const c = J.claseDe(b.dataset.claseRapida);
     guardarPersonaje({ clase: c.clave });
     aplicarEquipo();
-    confeti();
+    vibrar(40);
     b.closest('.xp-heroe').outerHTML = `<p class="aviso exito">¡Listo! Tu ${c.nombre} ya tiene esta experiencia. Ponle nombre en la pestaña Héroe.</p>`;
     pintarLineaNivel();
   });

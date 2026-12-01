@@ -7,7 +7,6 @@ import * as E from '../estadisticas.js';
 import { hablar, tiempoHablado } from '../voz.js';
 import * as G from '../guion-voz.js';
 import * as VJ from '../voz-juego.js';
-import { confeti } from '../efectos.js';
 import * as J from '../juego.js';
 import * as V from '../ventajas.js';
 import { $, ajustes, formatoMeta, ftp, miles, pitido, VIBRA, vibrar } from '../ui.js';
@@ -245,7 +244,6 @@ function mostrarFin() {
   $('#fin-texto').textContent = partes.join(' · ');
   $('#fin-dialogo').hidden = false;
   $('#fin-terminar').focus();
-  if (estado.sesion.rival && carreraActual().tono === 'adelante') confeti();
 }
 export function cerrarFin() { $('#fin-dialogo').hidden = true; }
 

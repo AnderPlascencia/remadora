@@ -2,6 +2,17 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.158.0 · 2026-12-01
+
+Cuatro niveles de celebración (R3-7 de la ronda 3, etapa 1). Antes, un jefe, un cofre y una diaria se celebraban igual, con el mismo confeti. Ahora cada premio tiene su nivel, y el resumen lo presenta según ese nivel.
+
+- **Constante** (XP, monedas, misiones, descansos, una estrella suelta): la línea de XP de siempre.
+- **Hito** (subir de nivel, cofre, logro, maestría, escalera de fuerza, ganarle a tu yo pasado, cada 5 estrellas): una tarjeta corta debajo de la XP y una vibración breve.
+- **Momento** (subir de rango, la hazaña de tu clase, una mejora real): una tarjeta grande arriba del resumen, con el retrato de tu rango nuevo o la pieza que ganas.
+- **Épico** (jefe vencido, Legendario, nivel 90): una pantalla encima del resumen, con la pieza ganada, voz y confeti, que se cierra con «Seguir».
+- **El confeti solo sale con lo épico.** Crear tu héroe, comprar un paisaje o una pieza, armar un plan, subir en la tripulación o ganar una carrera ya no lo lanzan: dan un aviso y una vibración corta. Con el movimiento reducido no hay confeti ni animaciones grandes.
+- La primera carga ya no baja el código del confeti.
+
 ## 0.157.0 · 2026-12-01
 
 Remar sin premios en pantalla (UX3-3 de la ronda 3).

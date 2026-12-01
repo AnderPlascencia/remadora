@@ -2637,3 +2637,44 @@ html:has(#modo-remo:not([hidden])), html:has(#modo-remo:not([hidden])) body { ov
    discontinuo dorado, y solo se resalta cuando pide atención. */
 :root[data-estilo="saga"] .atr-vivo > .etq, :root[data-estilo="saga"] #atr-vivo-chips { display: none; }
 :root[data-estilo="saga"] .atr-reto:not(.atencion) { border: 1px solid var(--borde); background: var(--panel); }
+
+/* ---------- R3-7 (hilo de recompensas): cuatro niveles de celebración ----------
+   1 · constante: la línea de XP de siempre. 2 · hito: tarjetas cortas debajo de la XP (.celebra-hitos).
+   3 · momento: tarjeta grande arriba del resumen con el retrato o la pieza (.celebra-momento).
+   4 · épico: pantalla encima del resumen (.celebra-epica), la única con confeti. Con Saga usan el latón y Cinzel solo
+   en el título de la pantalla épica. Sin movimiento reducido, solo cambia el estado: sin animaciones grandes. */
+.celebra-momento { --c-borde: var(--laton, var(--acento)); position: relative; overflow: hidden; display: flex; gap: 12px; align-items: center; margin: 0 0 12px; padding: 12px 14px;
+  border: 1px solid var(--c-borde); border-radius: var(--r-medio); background: linear-gradient(135deg, color-mix(in srgb, var(--c-borde) 16%, var(--panel)), var(--panel) 70%); }
+.celebra-momento.nivel-4 { border-width: 2px; }
+.celebra-momento::after { content: ''; position: absolute; inset: -40%; background: linear-gradient(115deg, transparent 40%, color-mix(in srgb, var(--texto) 18%, transparent) 50%, transparent 60%);
+  transform: translateX(-100%); animation: brillo 1.1s .4s ease-out both; pointer-events: none; }
+.celebra-momento .celebra-imagen { flex: none; width: 64px; height: 64px; }
+.celebra-imagen { display: grid; place-items: center; border-radius: var(--r-medio); background: var(--panel-2, var(--fondo)); overflow: hidden; }
+.celebra-imagen img { width: 100%; height: 100%; object-fit: cover; }
+.celebra-imagen .ico { width: 55%; height: 55%; color: var(--laton, var(--moneda)); }
+.celebra-momento b { display: block; font-size: var(--t-l); font-weight: 800; line-height: 1.2; }
+.celebra-momento span, .celebra-momento small { display: block; font-size: var(--t-s); }
+.celebra-momento small { color: var(--texto-tenue); margin-top: 2px; }
+.celebra-eti { margin: 0 0 2px; font-size: var(--t-s); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--laton, var(--acento)); }
+.celebra-hitos { list-style: none; margin: 10px 0 4px; padding: 0; display: grid; gap: 6px; }
+.celebra-hitos li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r-chico); border: 1px solid color-mix(in srgb, var(--laton, var(--acento)) 40%, var(--borde));
+  background: var(--fondo); font-size: var(--t-s); color: var(--texto); animation: pop .45s calc(.6s + var(--i, 0) * .12s) cubic-bezier(.2, 1.3, .4, 1) both; }
+.celebra-hitos li > span:nth-child(2) { flex: 1; }
+.celebra-hitos li b { font-weight: 800; }
+.celebra-hitos .ico { width: 18px; height: 18px; flex: none; color: var(--laton, var(--moneda)); }
+.celebra-hitos .monedas { white-space: nowrap; font-weight: 700; color: var(--moneda); }
+.celebra-epica { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--fondo) 94%, transparent); animation: entra-vista .3s ease-out both; }
+.celebra-epica-caja { width: min(100%, 380px); text-align: center; padding: 24px 20px 20px; border-radius: var(--r-medio); background: var(--panel);
+  border: 2px solid var(--laton, var(--acento)); box-shadow: 0 0 0 6px color-mix(in srgb, var(--laton, var(--acento)) 14%, transparent), 0 24px 60px rgb(0 0 0 / .45); }
+.celebra-epica .celebra-imagen { width: 132px; height: 132px; margin: 0 auto 12px; animation: latido .7s .15s cubic-bezier(.2, 1.3, .4, 1) both; }
+.celebra-epica h2 { margin: 0 0 6px; font-size: var(--t-2xl); line-height: 1.15; color: var(--texto); }
+:root[data-estilo="saga"] .celebra-epica h2 { font-family: var(--titulo); color: var(--laton); letter-spacing: .02em; }
+.celebra-epica p { margin: 0 0 8px; font-size: var(--t-m); color: var(--texto-suave); }
+.celebra-epica .celebra-premio { font-weight: 700; color: var(--moneda); }
+.celebra-epica .boton { width: 100%; min-height: 48px; margin-top: 8px; }
+:root[data-tema="contraste"] :is(.celebra-momento, .celebra-hitos li, .celebra-epica-caja) { border: 2px solid var(--borde); background: var(--panel); box-shadow: none; }
+:root[data-tema="contraste"] :is(.celebra-eti, .celebra-epica h2) { color: var(--texto); }
+@media (prefers-reduced-motion: reduce) {
+  .celebra-momento::after { display: none; }
+  :is(.celebra-hitos li, .celebra-epica, .celebra-epica .celebra-imagen) { animation: none; }
+}

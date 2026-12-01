@@ -4,7 +4,6 @@ import { dibujar, dibujarBarras, dibujarPerfil } from '../grafica.js';
 import * as H from '../historial.js';
 import * as Ent from '../entrenamientos.js';
 import * as E from '../estadisticas.js';
-import { confeti } from '../efectos.js';
 import * as V from '../ventajas.js';
 import * as Cap from '../capacidades.js';
 import {
@@ -176,9 +175,9 @@ export function abrirSesion(s, { resumen = false, previas = [], ftpAuto = null }
   const medallas = resumen ? E.insignias([...previas, s], semanaPlan([...previas, s])).filter((x) => x.ganada && !antes.has(x.clave)) : [];
   $('#hoja-records').insertAdjacentHTML('beforeend', medallas.map((x) => `<div class="record nuevo"><div class="etq">${ico('i-trofeo')}Nueva insignia</div>
     <div class="valor">${x.nombre}</div><div class="sub">${x.detalle}</div></div>`).join(''));
-  const gano = !s.carreraSinTerminar && (s.rivales || (s.rival ? [s.rival] : [])).some((r) => r.diferencia > 0);
   pintarPodio(s);
-  const subio = pintarXpSesion(s, previas, resumen);
+  // El resumen celebra según el nivel de lo ganado (R3-7): el confeti solo sale con lo épico, dentro de resumen-xp.js.
+  pintarXpSesion(s, previas, resumen);
   // Compártelo en el momento justo (etapa 21): tras un hito, el botón sale arriba; las sesiones normales no insisten.
   $('#hoja-hito').hidden = true;
   if (resumen) {
@@ -189,7 +188,6 @@ export function abrirSesion(s, { resumen = false, previas = [], ftpAuto = null }
     }).catch(() => { /* sin hito */ });
   }
   pintarAtrSesion(s, previas, resumen);
-  if (resumen && (recs.length || medallas.length || gano || subio)) setTimeout(confeti, 250);
 
   const hojaFtp = $('#hoja-ftp');
   // Sin prueba, el FTP solo se propone subir con la mediana de tus 3 mejores sesiones de los últimos 90 días

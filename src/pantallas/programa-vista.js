@@ -5,7 +5,6 @@ import * as H from '../historial.js';
 import * as Ent from '../entrenamientos.js';
 import * as E from '../estadisticas.js';
 import * as P from '../programa.js';
-import { confeti } from '../efectos.js';
 import * as B from '../base.js';
 import { $, COLOR_ZONA, citaGuardada, escaparHtml, ico, miles, perfil, toast } from '../ui.js';
 import { PREGUNTAS_PREVIAS, ZONAS_DOLOR } from '../pulso.js';
@@ -37,7 +36,6 @@ function escuchar() {
     await guardarEntrenamientosDePlan(entrenamientos);
     guardarPrograma(programa);
     estado.elegirLoDeHoy = true;
-    confeti(1500);
     toast(`Plan creado: ${programa.dias.length} sesiones en ${asistente.semanas} semanas`);
     pintarEntrenamientos();
     llenarSelectorEntrenamientos();
