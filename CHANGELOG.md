@@ -2,6 +2,11 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.159.0 · 2026-12-01
+
+- Celebración, etapa 2: lo grande del resumen (subir de rango, jefe, Legendario, nivel 90) va arriba de todo, antes de «¿Qué tan duro se sintió?». Ya no hay que bajar para verlo.
+- El cofre de medio rango (niveles 15, 25 … 85) es un cofre: sale cerrado arriba del resumen y se abre con un toque, con sus 100 monedas. Con movimiento reducido solo cambia de cerrado a abierto.
+
 ## 0.158.0 · 2026-12-01
 
 Cuatro niveles de celebración (R3-7 de la ronda 3, etapa 1). Antes, un jefe, un cofre y una diaria se celebraban igual, con el mismo confeti. Ahora cada premio tiene su nivel, y el resumen lo presenta según ese nivel.
