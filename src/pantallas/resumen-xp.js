@@ -4,8 +4,10 @@ import * as J from '../juego.js';
 import * as GA from '../ganarte.js';
 import * as O from '../objetos.js';
 import * as CB from '../coleccion-bote.js';
+import * as C from '../celebracion.js';
+import { confeti } from '../efectos.js';
 import { hablar } from '../voz.js';
-import { $, contarHasta, escaparHtml, ico, miles, sinMovimiento } from '../ui.js';
+import { $, contarHasta, escaparHtml, ico, miles, sinMovimiento, vibrar } from '../ui.js';
 import { enSesiones, icoMoneda, juegoConSesion, leerPersonaje, nombreAtributo, srcHeroe } from './heroe.js';
 
 // ⚖ Ganarte a ti mismo: tu yo pasado y el reto tienen su propia línea en el resumen, fuera de «Cómo la ganaste».
@@ -26,7 +28,38 @@ function lineasGanarte(s, logros) {
   return filas.map((f) => `<p class="xp-ganarte">${ico('i-trofeo')}<span>${f}</span></p>`).join('');
 }
 
-// XP, monedas y logros que dio la sesión, en la hoja de resumen. Devuelve true si subiste de nivel o venciste a un jefe.
+// R3-7: imagen de una celebración grande. La pieza ganada si la hay; si no, el retrato del rango nuevo.
+function imagenCelebracion(c, clase, nivel) {
+  const pieza = c.pieza && CB.PIEZAS[c.pieza];
+  if (pieza?.imagen) return `<img src="${pieza.imagen}" alt="${escaparHtml(pieza.nombre)}" width="96" height="96">`;
+  if (clase && ['rango', 'legendario', 'nivel-max'].includes(c.clave)) return `<img src="${srcHeroe(clase.clave, nivel, true)}" alt="" width="96" height="96">`;
+  return ico('i-trofeo');
+}
+// Nivel 4 (épico): una pantalla encima del resumen, con confeti, que se cierra con «Seguir». Una por sesión.
+export function mostrarEpica(c, clase, nivel) {
+  document.querySelector('.celebra-epica')?.remove();
+  const capa = document.createElement('div');
+  capa.className = 'celebra-epica';
+  capa.setAttribute('role', 'dialog');
+  capa.setAttribute('aria-modal', 'true');
+  capa.setAttribute('aria-labelledby', 'celebra-epica-titulo');
+  capa.innerHTML = `<div class="celebra-epica-caja"><div class="celebra-imagen">${imagenCelebracion(c, clase, nivel)}</div>
+    <p class="celebra-eti">${c.clave === 'jefe' ? 'Capítulo cerrado' : 'Hazaña épica'}</p>
+    <h2 id="celebra-epica-titulo">${escaparHtml(c.titulo)}</h2><p>${escaparHtml(c.texto)}</p>
+    ${c.pieza && CB.PIEZAS[c.pieza] ? `<p class="celebra-premio">${escaparHtml(CB.PIEZAS[c.pieza].nombre)} para tu bote</p>` : ''}
+    <button type="button" class="boton primario" data-celebra-seguir>Seguir</button></div>`;
+  const cerrar = () => { capa.remove(); document.removeEventListener('keydown', tecla); };
+  const tecla = (e) => { if (e.key === 'Escape') cerrar(); };
+  capa.addEventListener('click', (e) => { if (e.target === capa || e.target.closest('[data-celebra-seguir]')) cerrar(); });
+  document.addEventListener('keydown', tecla);
+  document.body.append(capa);
+  capa.querySelector('[data-celebra-seguir]').focus();
+  vibrar(C.VIBRACION[C.EPICO]);
+  confeti();
+}
+
+// XP, monedas y logros que dio la sesión, en la hoja de resumen. Devuelve el nivel de celebración más alto de la sesión
+// (1 a 4, R3-7); 0 si la sesión no tiene XP.
 export function pintarXpSesion(s, previas, resumen) {
   const caja = $('#hoja-xp');
   const per = leerPersonaje();
@@ -34,7 +67,7 @@ export function pintarXpSesion(s, previas, resumen) {
   const h = juegoConSesion(previas, s, per);
   const g = h.porSesion.get(s.fecha);
   caja.hidden = !g;
-  if (!g) return false;
+  if (!g) return 0;
   const logros = h.logros.filter((l) => l.fecha === s.fecha);
   const monedas = g.monedas + logros.reduce((a, l) => a + l.monedas, 0);
   const subio = resumen && g.nivelDespues > g.nivelAntes;
@@ -46,12 +79,21 @@ export function pintarXpSesion(s, previas, resumen) {
   const hasta = ly ? ly.hasta : h.hasta;
   const ses = hasta ? enSesiones(hasta - h.xp, h) : '';
   const estrellas = logros.filter((l) => l.tipo === 'estrella' || l.tipo === 'leyenda').length;
-  // Vencer a un jefe es un hito: tarjeta propia con su insignia, antes que todo lo demás.
-  const jefe = g.jefe ? `<div class="jefe-vencido" role="status">${ico('i-trofeo')}<div><b>¡Jefe vencido!</b><span>${escaparHtml(g.jefe.nombre)} cae y terminas el capítulo ${g.jefe.capitulo} de ${J.CAPITULOS.length}.</span><small>Insignia ${escaparHtml(O.objeto(g.jefe.objeto)?.nombre || '')}${g.jefe.pieza ? ` y ${escaparHtml(CB.PIEZAS[g.jefe.pieza].nombre)} para tu bote` : ''}</small></div></div>` : '';
+  // R3-7: lo que se celebra en esta sesión, por niveles. Arriba, lo más grande (momento o épico) en una tarjeta con su
+  // imagen; debajo de la XP, los hitos en tarjetas. Lo de nivel 1 sigue en la línea de XP y en «Cómo la ganaste».
+  const cel = resumen ? C.celebracionesDeSesion(g, logros, per.clase) : [];
+  const grande = cel.find((c) => c.nivel >= C.MOMENTO);
+  const hitos = cel.filter((c) => c !== grande && c.nivel >= C.HITO);
+  const tarjetaGrande = grande ? `<div class="celebra-momento nivel-${grande.nivel}" role="status"><div class="celebra-imagen">${imagenCelebracion(grande, clase, g.nivelDespues)}</div>
+    <div><p class="celebra-eti">${grande.nivel === C.EPICO ? 'Épico' : 'Momento'}</p><b>${escaparHtml(grande.titulo)}</b><span>${escaparHtml(grande.texto)}</span>${grande.clave === 'jefe' ? `<small>Insignia ${escaparHtml(O.objeto(g.jefe.objeto)?.nombre || '')}${g.jefe.pieza ? ` y ${escaparHtml(CB.PIEZAS[g.jefe.pieza].nombre)} para tu bote` : ''}</small>` : ''}</div></div>` : '';
+  const tarjetasHito = hitos.length ? `<ul class="celebra-hitos" aria-label="Hitos de esta sesión">${hitos.map((c, i) => `<li style="--i:${i}">${ico(c.clave === 'nivel' ? 'i-check' : 'i-trofeo')}<span><b>${escaparHtml(c.titulo)}</b> ${escaparHtml(c.texto)}</span>${c.monedas ? `<span class="monedas">${icoMoneda}${c.monedas}</span>` : ''}</li>`).join('')}</ul>` : '';
+  // Vencer a un jefe es un hito: tarjeta propia con su insignia, antes que todo lo demás (fuera del resumen recién remado).
+  const jefe = g.jefe && !grande ? `<div class="jefe-vencido" role="status">${ico('i-trofeo')}<div><b>¡Jefe vencido!</b><span>${escaparHtml(g.jefe.nombre)} cae y terminas el capítulo ${g.jefe.capitulo} de ${J.CAPITULOS.length}.</span><small>Insignia ${escaparHtml(O.objeto(g.jefe.objeto)?.nombre || '')}${g.jefe.pieza ? ` y ${escaparHtml(CB.PIEZAS[g.jefe.pieza].nombre)} para tu bote` : ''}</small></div></div>` : '';
   // Sin héroe (la bienvenida ya no lo pide, etapa 20): elegirlo es lo primero del resumen, con la XP ya ganada.
   const eleccion = clase ? '' : `<div class="xp-heroe"><p><b>Elige tu héroe</b> y se queda con esta experiencia:</p><div class="clases-mini">${J.CLASES.map((c) => `<button type="button" data-clase-rapida="${c.clave}"><img src="${srcHeroe(c.clave, 1, true)}" width="48" height="48" alt=""><span>${c.nombre}</span></button>`).join('')}</div></div>`;
-  caja.innerHTML = `${jefe}${eleccion}<span class="xp-total">+${miles(g.xp + g.xpExtra)} XP</span> <span class="monedas grande">${icoMoneda}+${miles(monedas)}</span>
-    ${subio ? `<span class="subio">¡${clase ? clase.nombre : 'Tu héroe'} sube a nivel ${g.nivelDespues}!${ascenso ? ` Ahora es ${J.nombreRango(g.nivelDespues, per.clase)}.` : ''}</span>` : ''}
+  caja.innerHTML = `${tarjetaGrande}${jefe}${eleccion}<span class="xp-total">+${miles(g.xp + g.xpExtra)} XP</span> <span class="monedas grande">${icoMoneda}+${miles(monedas)}</span>
+    ${tarjetasHito}
+    ${subio && !cel.length ? `<span class="subio">¡${clase ? clase.nombre : 'Tu héroe'} sube a nivel ${g.nivelDespues}!${ascenso ? ` Ahora es ${J.nombreRango(g.nivelDespues, per.clase)}.` : ''}</span>` : ''}
     ${estrellas ? `<span class="subio">★ ${estrellas === 1 ? 'Nueva estrella de leyenda' : `${estrellas} estrellas de leyenda`}: llevas ${ly?.estrellas ?? estrellas}.</span>` : ''}
     ${puntos > 0 && clase && h.talentosPorRepartir > 0 ? `<span class="subio-talento">+${puntos} ${puntos === 1 ? 'punto' : 'puntos'} de talento <button type="button" class="boton chico primario" data-ir-talentos>Repartir</button></span>` : ''}
     <div class="progreso heroe-xp" role="progressbar" aria-label="${ly ? 'Experiencia hacia la siguiente estrella' : 'Experiencia hacia el siguiente nivel'}"><div style="width:${hasta ? (100 * (h.xp - desde)) / (hasta - desde) : 100}%"></div></div>
@@ -73,6 +115,9 @@ export function pintarXpSesion(s, previas, resumen) {
   }
   if (subio) hablar(ascenso ? `Subiste a nivel ${g.nivelDespues}. Ahora eres ${J.nombreRango(g.nivelDespues, per.clase)}` : `Subiste a nivel ${g.nivelDespues}`);
   if (resumen && logros.some((l) => l.tipo === 'jefe')) hablar('¡Jefe vencido!');
-  return subio || logros.some((l) => ['jefe', 'hazana', 'mejora', 'hito', 'leyenda'].includes(l.tipo));
+  const nivel = C.nivelMaximo(cel);
+  if (resumen && nivel === C.EPICO) setTimeout(() => mostrarEpica(cel[0], clase, g.nivelDespues), 300);
+  else if (resumen && nivel >= C.HITO) vibrar(C.VIBRACION[nivel]);
+  return nivel;
 }
 
