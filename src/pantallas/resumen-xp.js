@@ -58,6 +58,34 @@ export function mostrarEpica(c, clase, nivel) {
   confeti();
 }
 
+// R3-8: un cofre dibujado con la tapa aparte, para que se abra. Mismo trazo que los iconos.
+const SVG_COFRE = `<svg class="cofre-dibujo" viewBox="0 0 64 56" aria-hidden="true">
+  <g class="cofre-caja"><rect x="8" y="24" width="48" height="28" rx="3"/><path d="M8 34h48M28 34v7h8v-7"/></g>
+  <g class="cofre-tapa"><path d="M8 24v-6a14 10 0 0 1 14-10h20a14 10 0 0 1 14 10v6Z"/><path d="M22 8v16M42 8v16"/></g></svg>`;
+
+function tarjetaCofre(c) {
+  const dos = c.texto.indexOf(':');
+  const detalle = dos >= 0 ? c.texto.slice(dos + 1).trim() : c.texto;
+  return `<div class="celebra-cofre" data-cofre data-monedas="${c.monedas || 0}">
+    <button type="button" class="cofre-boton" aria-expanded="false">${SVG_COFRE}<span class="cofre-texto"><b>Cofre de medio rango</b><span>${escaparHtml(detalle.charAt(0).toUpperCase() + detalle.slice(1))}.</span><span class="cofre-pide">Tócalo para abrirlo</span></span></button>
+    <p class="cofre-premio" role="status" hidden><span class="monedas grande">${icoMoneda}<span class="cofre-cifra">+${miles(c.monedas || 0)}</span></span> monedas para tu bolsa</p></div>`;
+}
+
+function prepararCofre(caja) {
+  const boton = caja.querySelector('.cofre-boton');
+  boton.addEventListener('click', () => {
+    if (caja.classList.contains('abierto')) return;
+    caja.classList.add('abierto');
+    boton.setAttribute('aria-expanded', 'true');
+    boton.querySelector('.cofre-pide').textContent = 'Abierto';
+    const premio = caja.querySelector('.cofre-premio');
+    premio.hidden = false;
+    const n = Number(caja.dataset.monedas) || 0;
+    if (!sinMovimiento()) contarHasta(premio.querySelector('.cofre-cifra'), n, (v) => `+${miles(v)}`);
+    vibrar(C.VIBRACION[C.HITO]);
+  }, { once: true });
+}
+
 // XP, monedas y logros que dio la sesión, en la hoja de resumen. Devuelve el nivel de celebración más alto de la sesión
 // (1 a 4, R3-7); 0 si la sesión no tiene XP.
 export function pintarXpSesion(s, previas, resumen) {
@@ -67,6 +95,8 @@ export function pintarXpSesion(s, previas, resumen) {
   const h = juegoConSesion(previas, s, per);
   const g = h.porSesion.get(s.fecha);
   caja.hidden = !g;
+  $('#hoja-celebra').hidden = true;
+  $('#hoja-celebra').innerHTML = '';
   if (!g) return 0;
   const logros = h.logros.filter((l) => l.fecha === s.fecha);
   const monedas = g.monedas + logros.reduce((a, l) => a + l.monedas, 0);
@@ -83,7 +113,9 @@ export function pintarXpSesion(s, previas, resumen) {
   // imagen; debajo de la XP, los hitos en tarjetas. Lo de nivel 1 sigue en la línea de XP y en «Cómo la ganaste».
   const cel = resumen ? C.celebracionesDeSesion(g, logros, per.clase) : [];
   const grande = cel.find((c) => c.nivel >= C.MOMENTO);
-  const hitos = cel.filter((c) => c !== grande && c.nivel >= C.HITO);
+  // R3-8: el cofre de medio rango no es una fila más: es un cofre cerrado arriba del resumen que se abre con un toque.
+  const cofres = cel.filter((c) => c.clave === 'hito');
+  const hitos = cel.filter((c) => c !== grande && c.nivel >= C.HITO && c.clave !== 'hito');
   const tarjetaGrande = grande ? `<div class="celebra-momento nivel-${grande.nivel}" role="status"><div class="celebra-imagen">${imagenCelebracion(grande, clase, g.nivelDespues)}</div>
     <div><p class="celebra-eti">${grande.nivel === C.EPICO ? 'Épico' : 'Momento'}</p><b>${escaparHtml(grande.titulo)}</b><span>${escaparHtml(grande.texto)}</span>${grande.clave === 'jefe' ? `<small>Insignia ${escaparHtml(O.objeto(g.jefe.objeto)?.nombre || '')}${g.jefe.pieza ? ` y ${escaparHtml(CB.PIEZAS[g.jefe.pieza].nombre)} para tu bote` : ''}</small>` : ''}</div></div>` : '';
   const tarjetasHito = hitos.length ? `<ul class="celebra-hitos" aria-label="Hitos de esta sesión">${hitos.map((c, i) => `<li style="--i:${i}">${ico(c.clave === 'nivel' ? 'i-check' : 'i-trofeo')}<span><b>${escaparHtml(c.titulo)}</b> ${escaparHtml(c.texto)}</span>${c.monedas ? `<span class="monedas">${icoMoneda}${c.monedas}</span>` : ''}</li>`).join('')}</ul>` : '';
@@ -91,7 +123,12 @@ export function pintarXpSesion(s, previas, resumen) {
   const jefe = g.jefe && !grande ? `<div class="jefe-vencido" role="status">${ico('i-trofeo')}<div><b>¡Jefe vencido!</b><span>${escaparHtml(g.jefe.nombre)} cae y terminas el capítulo ${g.jefe.capitulo} de ${J.CAPITULOS.length}.</span><small>Insignia ${escaparHtml(O.objeto(g.jefe.objeto)?.nombre || '')}${g.jefe.pieza ? ` y ${escaparHtml(CB.PIEZAS[g.jefe.pieza].nombre)} para tu bote` : ''}</small></div></div>` : '';
   // Sin héroe (la bienvenida ya no lo pide, etapa 20): elegirlo es lo primero del resumen, con la XP ya ganada.
   const eleccion = clase ? '' : `<div class="xp-heroe"><p><b>Elige tu héroe</b> y se queda con esta experiencia:</p><div class="clases-mini">${J.CLASES.map((c) => `<button type="button" data-clase-rapida="${c.clave}"><img src="${srcHeroe(c.clave, 1, true)}" width="48" height="48" alt=""><span>${c.nombre}</span></button>`).join('')}</div></div>`;
-  caja.innerHTML = `${tarjetaGrande}${jefe}${eleccion}<span class="xp-total">+${miles(g.xp + g.xpExtra)} XP</span> <span class="monedas grande">${icoMoneda}+${miles(monedas)}</span>
+  // Lo grande (momento o épico) y los cofres van arriba de todo el resumen, no debajo del esfuerzo (R3-7, etapa 2).
+  const arriba = $('#hoja-celebra');
+  arriba.innerHTML = `${tarjetaGrande}${cofres.map(tarjetaCofre).join('')}`;
+  arriba.hidden = !arriba.innerHTML;
+  arriba.querySelectorAll('[data-cofre]').forEach(prepararCofre);
+  caja.innerHTML = `${jefe}${eleccion}<span class="xp-total">+${miles(g.xp + g.xpExtra)} XP</span> <span class="monedas grande">${icoMoneda}+${miles(monedas)}</span>
     ${tarjetasHito}
     ${subio && !cel.length ? `<span class="subio">¡${clase ? clase.nombre : 'Tu héroe'} sube a nivel ${g.nivelDespues}!${ascenso ? ` Ahora es ${J.nombreRango(g.nivelDespues, per.clase)}.` : ''}</span>` : ''}
     ${estrellas ? `<span class="subio">★ ${estrellas === 1 ? 'Nueva estrella de leyenda' : `${estrellas} estrellas de leyenda`}: llevas ${ly?.estrellas ?? estrellas}.</span>` : ''}

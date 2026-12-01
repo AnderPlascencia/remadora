@@ -1,5 +1,6 @@
-// R3-7: niveles de celebración en el resumen. Subir de rango es un «momento» (tarjeta grande arriba, sin confeti);
-// lo épico (jefe, Legendario, nivel 90) abre una pantalla encima del resumen que se cierra con «Seguir».
+// R3-7: niveles de celebración en el resumen. Subir de rango es un «momento» (tarjeta grande arriba de todo, sin
+// confeti); lo épico (jefe, Legendario, nivel 90) abre una pantalla encima del resumen que se cierra con «Seguir».
+// R3-8: el cofre de medio rango se ve cerrado arriba del resumen y se abre con un toque.
 import { test, expect, completarBienvenida } from './ayuda.mjs';
 
 test('subir de rango: tarjeta de momento con el retrato, sin confeti; lo épico, pantalla propia', async ({ page }) => {
@@ -28,8 +29,10 @@ test('subir de rango: tarjeta de momento con el retrato, sin confeti; lo épico,
     const D = await import('./src/pantallas/detalle.js');
     D.abrirSesion(window.__cruce.s, { resumen: true, previas: window.__cruce.previas });
   });
-  const momento = page.locator('#hoja-xp .celebra-momento');
+  const momento = page.locator('#hoja-celebra .celebra-momento');
   await expect(momento).toBeVisible();
+  // Arriba de todo: antes de «¿Qué tan duro se sintió?».
+  expect(await page.evaluate(() => !!(document.querySelector('#hoja-celebra').compareDocumentPosition(document.querySelector('#hoja-esfuerzo')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   await expect(momento).toContainText('Momento');
   await expect(momento).toContainText('subes de rango');
   await expect(momento.locator('img')).toHaveAttribute('src', /vikingo_aprendiz_retrato/);
@@ -53,4 +56,53 @@ test('subir de rango: tarjeta de momento con el retrato, sin confeti; lo épico,
   await page.screenshot({ path: test.info().outputPath('epica.png') });
   await epica.locator('[data-celebra-seguir]').click();
   await expect(epica).toHaveCount(0);
+});
+
+test('el cofre de medio rango se ve cerrado y se abre con un toque', async ({ page }) => {
+  await page.goto('./');
+  await completarBienvenida(page, { reloj: false });
+  // Sesiones largas: las viejas antes de HITOS_DESDE dejan el nivel cerca del 15; las de estos días lo cruzan.
+  const hay = await page.evaluate(async () => {
+    const db = await import('./src/db.js');
+    const H = await import('./src/historial.js');
+    const J = await import('./src/juego.js');
+    const per = JSON.parse(localStorage.getItem('personaje') || '{}');
+    localStorage.setItem('personaje', JSON.stringify({ ...per, clase: 'vikingo', nombre: 'Prueba' }));
+    const muestras = Array.from({ length: 361 }, (_, k) => ({ t: k * 10, dist: k * 28, watts: 180, spm: 24 }));
+    const desde = new Date(`${J.HITOS_DESDE}T12:00`).getTime();
+    const fechas = [new Date('2026-10-01T19:00').getTime(), new Date('2026-10-03T19:00').getTime()];
+    for (let f = desde; f < Date.now() - 36e5; f += 0.45e8) fechas.push(f);
+    for (const fecha of fechas) await db.guardar('sesiones', { fecha, duracion: 3600, distancia: 10000, distFuente: 'watts', muestras });
+    const guardadas = (await db.listar('sesiones')).sort((a, b) => a.fecha - b.fecha);
+    const h = H.estadoJuegoDe(guardadas, { per: JSON.parse(localStorage.getItem('personaje')) });
+    const cofre = h.logros.find((l) => l.tipo === 'hito');
+    if (!cofre) return { niveles: guardadas.map((s) => h.porSesion.get(s.fecha)?.nivelDespues) };
+    const i = guardadas.findIndex((s) => s.fecha === cofre.fecha);
+    window.__cofre = { s: guardadas[i], previas: guardadas.slice(0, i) };
+    return { ok: true };
+  });
+  expect(hay.ok, JSON.stringify(hay)).toBe(true);
+  await page.waitForFunction(() => { const b = document.getElementById('bienvenida'); return !b || getComputedStyle(b).visibility === 'hidden' || b.hidden; }, null, { timeout: 8000 });
+  await page.evaluate(async () => {
+    const D = await import('./src/pantallas/detalle.js');
+    D.abrirSesion(window.__cofre.s, { resumen: true, previas: window.__cofre.previas });
+  });
+  const cofre = page.locator('#hoja-celebra .celebra-cofre');
+  await expect(cofre).toBeVisible();
+  await expect(cofre).toContainText('Cofre de medio rango');
+  await expect(cofre).toContainText('Tócalo para abrirlo');
+  await expect(cofre.locator('.cofre-premio')).toBeHidden();
+  // Ya no es una fila más debajo de la XP.
+  await expect(page.locator('#hoja-xp .celebra-hitos')).not.toContainText('Cofre');
+  const boton = cofre.locator('.cofre-boton');
+  expect((await boton.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await expect(boton).toHaveAttribute('aria-expanded', 'false');
+  await page.locator('#hoja').screenshot({ path: test.info().outputPath('cofre-cerrado.png') });
+  await boton.click();
+  await expect(cofre).toHaveClass(/abierto/);
+  await expect(boton).toHaveAttribute('aria-expanded', 'true');
+  await expect(cofre.locator('.cofre-premio')).toBeVisible();
+  await expect(cofre.locator('.cofre-cifra')).toHaveText('+100');
+  await page.waitForTimeout(600);
+  await page.locator('#hoja').screenshot({ path: test.info().outputPath('cofre-abierto.png') });
 });
