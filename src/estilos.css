@@ -2630,3 +2630,10 @@ html:has(#modo-remo:not([hidden])), html:has(#modo-remo:not([hidden])) body { ov
 /* Source Sans 3 tiene los rasgos más altos que la letra del sistema: con interlineado 1,2 el nombre del bloque del modo
    remo se pasaba 2 px de su caja y quedaba cortado. */
 :root[data-estilo="saga"] .mr-nombre { line-height: 1.3; }
+
+/* ---------- UX3-3 (estilo Saga): mientras remas, sin premios en Entrenar ----------
+   El hilo de recompensas pide que no salten premios durante la sesión: «Lo que llevas hoy» y sus puntos por atributo
+   se quedan para el resumen. El reto de atributo sigue (dice qué hacer ahora), con un borde neutro en lugar del
+   discontinuo dorado, y solo se resalta cuando pide atención. */
+:root[data-estilo="saga"] .atr-vivo > .etq, :root[data-estilo="saga"] #atr-vivo-chips { display: none; }
+:root[data-estilo="saga"] .atr-reto:not(.atencion) { border: 1px solid var(--borde); background: var(--panel); }

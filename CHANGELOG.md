@@ -2,6 +2,15 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.157.0 · 2026-12-01
+
+Remar sin premios en pantalla (UX3-3 de la ronda 3).
+
+- **Mientras remas, Entrenar ya no enseña «Lo que llevas hoy» ni sus puntos por atributo.** Los ves en el resumen al terminar, como pidió el hilo de recompensas: ningún premio salta durante la sesión.
+- **El reto de atributo sigue**, porque dice qué hacer ahora. Ya no lleva el borde discontinuo dorado, y solo se resalta cuando pide atención.
+- Es parte del estilo Saga. Si lo apagas, Entrenar se ve como antes.
+- Los botones de esfuerzo (UX3-2) ya caben en una línea desde que van en dos filas (3 + 2); se comprobó también con la letra de Saga.
+
 ## 0.156.0 · 2026-12-01
 
 El estilo Saga viene encendido por defecto (Ander lo eligió el 30 de noviembre).
