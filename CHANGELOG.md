@@ -2,6 +2,17 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.160.0 · 2026-12-05
+
+Diseño responsivo y la marca de la pestaña elegida en el menú.
+
+- **En un teléfono de 360 px (como el de Ander) el menú de abajo había perdido las palabras** y solo enseñaba iconos, aunque «Entrenar» o «Progreso» cabían de sobra. Ahora se mide cada palabra: se ven siempre que caben y, solo si no caben (letra del sistema muy grande), se quedan los iconos.
+- **La píldora de la pestaña elegida va centrada en su icono.** Antes estaba fija a 8 px del borde y se descolocaba con el icono grande, en el riel lateral del horizontal y con la letra grande.
+- En horizontal con la letra grande, las palabras del riel se salían por los lados y se montaban sobre el icono de abajo: ahora el riel se queda con los iconos.
+- **Tableta en horizontal y escritorio (desde 1000 px de ancho): el menú pasa a un riel a la izquierda**, como en el teléfono en horizontal. Antes cada pestaña medía hasta 384 px de ancho y la marca quedaba lejos del contenido.
+- Si algún enlace pidiera una pantalla que no existe, la app va a Entrenar en lugar de dejar el menú sin ninguna pestaña marcada.
+- Pruebas nuevas: la marca va en una sola pestaña, la de la pantalla que se ve, al tocar, con el teclado, por enlaces, con Atrás, al recargar y al girar; y de 360 a 1920 px ninguna pantalla se desborda.
+
 ## 0.159.0 · 2026-12-01
 
 - Celebración, etapa 2: lo grande del resumen (subir de rango, jefe, Legendario, nivel 90) va arriba de todo, antes de «¿Qué tan duro se sintió?». Ya no hay que bajar para verlo.

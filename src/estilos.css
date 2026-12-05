@@ -1058,7 +1058,6 @@ details.seccion[open] { padding-bottom: 8px; }
 .sub-ajustes { font-size: var(--t-s); color: var(--texto-suave); margin: 8px 0 4px; }
 .heroe-xp-fila { display: flex; align-items: center; gap: 6px; }
 .nav-inferior button { position: relative; }
-.nav-inferior button[data-aviso]:not([data-aviso=""])::after { content: ''; position: absolute; top: 8px; left: calc(50% + 8px); width: 10px; height: 10px; border-radius: 50%; background: var(--primario); box-shadow: 0 0 0 2px var(--fondo); }
 .hoja-detalle { margin: 8px 0; border-top: 1px solid var(--borde); }
 .hoja-detalle > summary { color: var(--primario-claro); font-weight: 700; }
 .xp-heroe p { margin: 10px 0 6px; font-weight: 600; color: var(--texto); }
@@ -1213,9 +1212,10 @@ h1, h2, h3, .titulo, .tm-nombre, #heroe-titulo, .lista b, .podio b { overflow-wr
 /* Navegación inferior estilo Android: píldora detrás del icono activo */
 .nav-inferior { --nav-alto: 68px; }
 .nav-inferior button { gap: 4px; font-size: var(--t-xs); position: relative; }
-.nav-inferior button .ico { width: 24px; height: 24px; padding: 0; box-sizing: content-box; }
-.nav-inferior button::before { content: ''; position: absolute; top: 8px; left: 50%; width: 56px; height: 30px; margin-left: -28px; border-radius: var(--r-pildora); background: transparent; transition: background-color .2s; }
-.nav-inferior button.activa::before { background: color-mix(in srgb, var(--primario) 22%, transparent); }
+/* La píldora es el fondo del icono: siempre centrada en él (abajo, en el riel y con letra grande). */
+.nav-inferior { --pildora: color-mix(in srgb, var(--primario) 22%, transparent); }
+.nav-inferior button .ico { width: 24px; height: 24px; padding: 3px 16px; box-sizing: content-box; border-radius: var(--r-pildora); background: transparent no-repeat center / 100% 100%; }
+.nav-inferior button.activa .ico { background-image: linear-gradient(var(--pildora), var(--pildora)); }
 .nav-inferior button > * { position: relative; }
 .nav-inferior button.activa { color: var(--texto); }
 .nav-inferior button.activa .ico { color: var(--primario-claro); }
@@ -1273,7 +1273,6 @@ body:has(#modo-remo:not([hidden])) .toast { top: auto; bottom: calc(96px + env(s
     padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left);
     border-top: 0; border-right: 1px solid var(--borde);
   }
-  .nav-inferior button::before { top: 4px; }
   .barra-accion { bottom: 0; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
   .barra-accion .boton.grande { min-height: 52px; }
   .toast { bottom: auto; top: calc(8px + env(safe-area-inset-top)); left: calc(50% + var(--riel) / 2); }
@@ -1361,9 +1360,9 @@ body:has(#modo-remo:not([hidden])) .toast { top: auto; bottom: calc(96px + env(s
 
 /* 5. Cambio de pestaña: la pantalla entra y la píldora crece */
 .vista.activa { animation: entra-vista .2s ease-out; }
-.nav-inferior button.activa::before { animation: pildora .25s cubic-bezier(.2, .8, .2, 1); }
+.nav-inferior button.activa .ico { animation: pildora .25s cubic-bezier(.2, .8, .2, 1); }
 @keyframes entra-vista { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes pildora { from { transform: scaleX(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pildora { from { background-size: 40% 100%; } to { background-size: 100% 100%; } }
 
 /* 6. Números que no saltan: el split se desvanece al cambiar */
 .cambia { animation: cambia .16s ease-out; }
@@ -2495,7 +2494,7 @@ html:has(#modo-remo:not([hidden])), html:has(#modo-remo:not([hidden])) body { ov
 :root[data-estilo="saga"] body, :root[data-estilo="saga"] :is(button, select, input, textarea) { font-family: var(--texto-letra); }
 :root[data-estilo="saga"] .barra { background: color-mix(in srgb, var(--fondo) 92%, transparent); border-bottom-color: color-mix(in srgb, var(--laton) 35%, var(--borde)); }
 :root[data-estilo="saga"] .nav-inferior { background: color-mix(in srgb, var(--fondo) 96%, transparent); border-top-color: color-mix(in srgb, var(--laton) 35%, var(--borde)); }
-:root[data-estilo="saga"] .nav-inferior button.activa::before { background: color-mix(in srgb, var(--laton) 24%, transparent); }
+:root[data-estilo="saga"] .nav-inferior { --pildora: color-mix(in srgb, var(--laton) 24%, transparent); }
 
 /* Títulos de sección: Cinzel en latón. */
 :root[data-estilo="saga"] main h2 { font-family: var(--titulo); font-weight: 700; color: var(--laton); letter-spacing: .06em; }
@@ -2614,18 +2613,16 @@ html:has(#modo-remo:not([hidden])), html:has(#modo-remo:not([hidden])) body { ov
 :root[data-estilo="saga"] .progreso-heroe .ph-barras { width: 52px; height: 28px; }
 
 /* ---------- R3-5c (UX3-12, WCAG 1.4.4): la navegación de abajo con la letra muy grande ----------
-   Las cinco pestañas comparten el ancho (minmax(0, 1fr): ninguna empuja a la de al lado fuera de la pantalla). Si la
-   palabra no cabe en su columna (letra del sistema al 150–200 %), se queda el icono, más grande, y la palabra pasa a
-   ser solo para el lector de pantalla. Con la letra normal no cambia nada: cada palabra cabe con holgura. */
+   Las cinco pestañas comparten el ancho. Si una palabra no cabe, navegacion.js pone .solo-iconos: iconos más grandes
+   y las palabras solo para el lector de pantalla. */
 /* Solo con la barra abajo: en horizontal la navegación es un riel de una columna (ver el @media de arriba). */
 @media not ((orientation: landscape) and (max-height: 560px)) {
   .nav-inferior { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
-.nav-inferior button { min-width: 0; container-type: inline-size; }
-@container (max-width: 4.6em) {
-  .nav-inferior button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-  .nav-inferior button .ico { width: 32px; height: 32px; }
-}
+.nav-inferior button { min-width: 0; }
+.nav-inferior button > span { white-space: nowrap; }
+.nav-inferior.solo-iconos button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.nav-inferior.solo-iconos button .ico { width: 32px; height: 32px; }
 
 /* Source Sans 3 tiene los rasgos más altos que la letra del sistema: con interlineado 1,2 el nombre del bloque del modo
    remo se pasaba 2 px de su caja y quedaba cortado. */
@@ -2699,4 +2696,19 @@ html:has(#modo-remo:not([hidden])), html:has(#modo-remo:not([hidden])) body { ov
   .celebra-momento::after { display: none; }
   :is(.celebra-hitos li, .celebra-epica, .celebra-epica .celebra-imagen, .celebra-cofre .cofre-dibujo, .cofre-premio) { animation: none; }
   .cofre-tapa { transition: none; }
+}
+
+/* Desde 1000 px de ancho (tableta en horizontal, escritorio) el menú es un riel a la izquierda. */
+@media (min-width: 1000px) and (min-height: 561px) {
+  :root { --nav: 0px; --riel-ancho: calc(96px + env(safe-area-inset-left)); }
+  body { padding-left: var(--riel-ancho); }
+  .nav-inferior {
+    top: 0; bottom: 0; right: auto; width: var(--riel-ancho); height: auto;
+    grid-template-columns: 1fr; grid-auto-rows: 72px; align-content: center; gap: 8px;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border-top: 0; border-right: 1px solid var(--borde);
+  }
+  :root[data-estilo="saga"] .nav-inferior { border-right-color: color-mix(in srgb, var(--laton) 35%, var(--borde)); }
+  .toast { left: calc(50% + var(--riel-ancho) / 2); max-width: calc(100vw - var(--riel-ancho) - 32px); }
+  .hoja-fondo { padding-left: var(--riel-ancho); }
 }
