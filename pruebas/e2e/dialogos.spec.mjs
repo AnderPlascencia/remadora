@@ -17,7 +17,7 @@ async function vozConDuracion(page) {
         clearTimeout(this._t);
         this._t = setTimeout(() => { this.speaking = false; u.onend?.(); }, Math.max(600, u.text.length * 65));
       },
-      cancel() { this.speaking = false; clearTimeout(this._t); },
+      cancel() { if (this.speaking) window.__voz.at(-1).cortada = true; this.speaking = false; clearTimeout(this._t); },
       getVoices: () => [], addEventListener() {}, removeEventListener() {},
     };
     Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
@@ -62,8 +62,10 @@ test('fin de sesión: la primera frase es «Sesión terminada» y no se repite n
   await avanzar(page, 4_000);
   const fin = (await voz(page)).slice(antes).map((x) => x.texto);
   expect(fin[0]).toMatch(/^Sesión terminada\. /);
-  // Hoy: cierre + juego (la etapa 1 deja 3: cierre, juego y la pregunta de esfuerzo al final).
+  // Etapa 1: 3 frases como mucho (cierre, juego y, lo último, la pregunta de esfuerzo), sin XP.
   expect(fin.length).toBeLessThanOrEqual(3);
+  expect(fin.at(-1)).toMatch(/^(¿Qué tan duro se sintió\?|Según tu pulso, .*¿Cómo lo sentiste tú\?)$/);
+  expect(fin.join(' ')).not.toMatch(/de experiencia/);
   expect(new Set(fin).size, 'una frase repetida al terminar').toBe(fin.length);
   const nivel = fin.join(' ').match(/(Subiste a|Subes al) nivel/g) || [];
   expect(nivel.length, 'el nivel se dice una vez como mucho').toBeLessThanOrEqual(2);
@@ -87,10 +89,15 @@ test('fondo del plan: orden del arranque, textos y presupuesto de voz', { tag: '
     expect(t).not.toMatch(/\(/);
     expect(t).not.toMatch(/unos 1 minuto/);
   }
-  // Presupuesto: hoy, 25 frases en 20 min (QA midió 66 en 39 min, sin contar 8 min de calentamiento). La etapa 1 lo baja a ~25 en 40 min.
-  expect(textos.length, textos.join('\n')).toBeLessThanOrEqual(32);
-  // El fantasma, como mucho una vez por minuto.
-  expect(textos.filter((t) => /de tu fantasma/.test(t)).length).toBeLessThanOrEqual(12);
+  // Etapa 1: en un fondo el fantasma es un marcapasos: ni voz de rivales, ni puesto, ni «Salida fuerte».
+  expect(textos.filter((t) => RIVAL.test(t) || /Salida fuerte|¡Salida!/.test(t)), textos.join('\n')).toEqual([]);
+  // La consigna del bloque se oye entera, con la salida en la misma frase (C-13).
+  const consigna = dichas.find((x) => x.texto.startsWith('Fin del calentamiento.'));
+  expect(consigna?.texto).toMatch(/^Fin del calentamiento\. Fondo/);
+  expect(consigna.cortada).toBeFalsy();
+  expect(dichas.find((x) => x.texto.startsWith('Comienza')).cortada).toBeFalsy();
+  // Presupuesto: QA midió 29 frases en un fondo de 20 min (13 del fantasma). La etapa 1 lo deja en ~1 por minuto.
+  expect(textos.length, textos.join('\n')).toBeLessThanOrEqual(20);
 });
 
 test('prueba 500 m: el sprint final son los últimos 100 m, no la mitad', { tag: '@lento' }, async ({ page }) => {

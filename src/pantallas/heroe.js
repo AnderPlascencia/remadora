@@ -483,7 +483,6 @@ const vaciar = (...cajas) => { for (const c of cajas) { c.hidden = true; c.repla
 export async function pintarAtrSesion(s, previas, resumen) {
   const caja = $('#hoja-atr');
   estado.atrAbierta = { s, previas, resumen };
-  // F1 (diálogos, dic-2026): lo de la sesión anterior no se ve mientras se calcula esta (hay esperas abajo).
   vaciar(caja, $('#hoja-proxima'));
   const mia = (caja.dataset.para = String(s.fecha));
   const per = leerPersonaje();
@@ -528,7 +527,6 @@ export async function pintarAtrSesion(s, previas, resumen) {
 // Podio de la carrera contra fantasmas: puesto, tiempo (o diferencia) y XP de cada fantasma vencido.
 export async function pintarPodio(s) {
   const caja = $('#hoja-podio');
-  // F1 (diálogos, dic-2026): el podio de la carrera anterior no se ve mientras llega el retrato de esta.
   vaciar(caja);
   const mia = (caja.dataset.para = String(s.fecha));
   const rivales = s.rivales || (s.rival ? [s.rival] : []);

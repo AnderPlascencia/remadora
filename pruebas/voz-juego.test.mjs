@@ -57,7 +57,7 @@ assert.equal(VJ.rivalATiro({ dist: 1700, meta: 2000, dif: -45 }), '');
 assert.equal(VJ.rivalATiro({ dist: 1700, meta: 2000, dif: 10 }), '');
 assert.equal(VJ.rivalATiro({ dist: 1700, meta: 0, dif: -12 }), '');
 
-// Resumen final: misión nueva, jefe, hito de hazaña cruzado y XP.
+// Resumen final (etapa 1): una frase, lo más grande primero, como mucho 2 cosas y sin XP. Con jefe, solo su nombre.
 {
   const antes = { diarias: [{ id: 'plan', nombre: 'Fiel al plan', hecha: false }], semanales: [], hazanas: [{ id: 'clase-polinesio', nombre: 'Navegante del océano', meta: 750, valor: 180, hecha: false }] };
   const despues = {
@@ -65,8 +65,12 @@ assert.equal(VJ.rivalATiro({ dist: 1700, meta: 0, dif: -12 }), '');
     hazanas: [{ id: 'clase-polinesio', nombre: 'Navegante del océano', meta: 750, valor: 190, hecha: false }],
     porSesion: new Map([[5, { xp: 230, xpExtra: 110, jefe: { nombre: 'La Serpiente del río' }, nivelAntes: 7, nivelDespues: 8 }]]),
   };
-  assert.equal(VJ.resumenJuego(antes, despues, 5, 'polinesio'),
-    'Misión cumplida: Fiel al plan. Venciste a la Serpiente del río. Navegante del océano: vas al 25 por ciento. Ganaste 340 de experiencia. Subes al nivel 8');
+  assert.equal(VJ.resumenJuego(antes, despues, 5, 'polinesio'), 'Jefe vencido: la Serpiente del río');
+  const sinJefe = { ...despues, porSesion: new Map([[5, { xp: 230, xpExtra: 110, nivelAntes: 7, nivelDespues: 8 }]]) };
+  assert.equal(VJ.resumenJuego(antes, sinJefe, 5, 'polinesio'), 'Subes al nivel 8. Navegante del océano: vas al 25 por ciento');
+  const rango = VJ.resumenJuego({ ...antes, rango: { numero: 1 } }, { ...sinJefe, rango: { numero: 2, nombre: 'Remero de bahía' } }, 5, null);
+  assert.equal(rango, 'Subes de rango: ahora eres Remero de bahía. Misión cumplida: Fiel al plan');
+  assert.doesNotMatch(VJ.resumenJuego(antes, sinJefe, 5, null), /experiencia/);
   assert.equal(VJ.resumenJuego(antes, { ...antes, porSesion: new Map() }, 5, 'polinesio'), '');
 }
 

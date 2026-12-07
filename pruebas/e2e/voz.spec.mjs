@@ -47,5 +47,8 @@ test('con clase, los ánimos son de tu personaje y al terminar la voz resume el 
   expect(dichas.filter((t) => genericos.includes(t))).toEqual([]);
   const fin = dichas.findIndex((t) => t.startsWith('Sesión terminada'));
   expect(fin).toBeGreaterThan(-1);
-  expect(dichas.slice(fin + 1).join(' ')).toMatch(/Ganaste \d+ de experiencia/);
+  // Etapa 1: tras el cierre, como mucho una frase de juego (sin XP) y la pregunta de esfuerzo al final.
+  const tras = dichas.slice(fin + 1);
+  expect(tras.join(' ')).not.toMatch(/de experiencia/);
+  expect(tras.at(-1)).toMatch(/se sintió|lo sentiste/);
 });

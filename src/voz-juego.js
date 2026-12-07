@@ -126,17 +126,17 @@ export function rivalATiro({ dist, meta, dif }) {
 
 // ---------- Al terminar ----------
 
-// Resumen de juego tras guardar. antes y despues: estadoJuego() sin y con la sesión; fecha: la de la sesión.
-// Dice misiones cumplidas, jefe vencido, hito de hazaña de clase y la XP (solo aquí). '' si no hay nada.
+// Frase de juego del final: jefe > rango > nivel > hazaña > misión, máx. 2 y sin XP; con jefe, solo su nombre.
+export const MAX_PARTES_JUEGO = 2;
 export function resumenJuego(antes, despues, fecha, clase = null) {
   if (!antes || !despues) return '';
-  const partes = [];
-  const hechasAntes = new Set([...(antes.diarias || []), ...(antes.semanales || [])].filter((m) => m.hecha).map((m) => m.id));
-  const nuevas = [...(despues.diarias || []), ...(despues.semanales || [])].filter((m) => m.hecha && !hechasAntes.has(m.id));
-  if (nuevas.length === 1) partes.push(`Misión cumplida: ${nuevas[0].nombre}`);
-  else if (nuevas.length > 1) partes.push(`${nuevas.length} misiones cumplidas`);
   const ses = despues.porSesion?.get?.(fecha);
-  if (ses?.jefe) partes.push(`Venciste ${conArticulo(ses.jefe.nombre)}`);
+  if (ses?.jefe) return `Jefe vencido: ${minusculaArticulo(ses.jefe.nombre)}`;
+  const partes = [];
+  const subeNivel = ses && ses.nivelDespues > ses.nivelAntes;
+  const rango = antes.rango && despues.rango && despues.rango.numero > antes.rango.numero ? despues.rango.nombre : '';
+  if (rango) partes.push(`Subes de rango: ahora eres ${rango}`);
+  else if (subeNivel) partes.push(`Subes al nivel ${ses.nivelDespues}`);
   if (clase) {
     const id = `clase-${clase}`;
     const a = (antes.hazanas || []).find((h) => h.id === id);
@@ -147,10 +147,10 @@ export function resumenJuego(antes, despues, fecha, clase = null) {
       if (cruzado) partes.push(textoHito(d.nombre, d.hecha ? 100 : cruzado));
     }
   }
-  if (ses) {
-    const xp = Math.round((ses.xp || 0) + (ses.xpExtra || 0));
-    if (xp > 0) partes.push(`Ganaste ${xp} de experiencia`);
-    if (ses.nivelDespues > ses.nivelAntes) partes.push(`Subes al nivel ${ses.nivelDespues}`);
-  }
-  return partes.join('. ');
+  const hechasAntes = new Set([...(antes.diarias || []), ...(antes.semanales || [])].filter((m) => m.hecha).map((m) => m.id));
+  const nuevas = [...(despues.diarias || []), ...(despues.semanales || [])].filter((m) => m.hecha && !hechasAntes.has(m.id));
+  if (nuevas.length === 1) partes.push(`Misión cumplida: ${nuevas[0].nombre}`);
+  else if (nuevas.length > 1) partes.push(`${nuevas.length} misiones cumplidas`);
+  return partes.slice(0, MAX_PARTES_JUEGO).join('. ');
 }
+const minusculaArticulo = (n) => n.replace(/^(El|La|Los|Las) /, (a) => a.toLowerCase());

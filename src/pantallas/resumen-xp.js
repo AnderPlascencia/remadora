@@ -6,7 +6,6 @@ import * as O from '../objetos.js';
 import * as CB from '../coleccion-bote.js';
 import * as C from '../celebracion.js';
 import { confeti } from '../efectos.js';
-import { hablar } from '../voz.js';
 import { $, contarHasta, escaparHtml, ico, miles, sinMovimiento, vibrar } from '../ui.js';
 import { enSesiones, icoMoneda, juegoConSesion, leerPersonaje, nombreAtributo, srcHeroe } from './heroe.js';
 
@@ -150,8 +149,6 @@ export function pintarXpSesion(s, previas, resumen) {
     const antes = subio || estrellas || !hasta ? 0 : Math.max(0, (100 * (h.xp - total - desde)) / (hasta - desde));
     if (!sinMovimiento()) { barra.style.transition = 'none'; barra.style.width = `${antes}%`; void barra.offsetWidth; barra.style.transition = 'width 1.1s cubic-bezier(.2, .8, .2, 1)'; requestAnimationFrame(() => { barra.style.width = final; }); }
   }
-  if (subio) hablar(ascenso ? `Subiste a nivel ${g.nivelDespues}. Ahora eres ${J.nombreRango(g.nivelDespues, per.clase)}` : `Subiste a nivel ${g.nivelDespues}`);
-  if (resumen && logros.some((l) => l.tipo === 'jefe')) hablar('¡Jefe vencido!');
   const nivel = C.nivelMaximo(cel);
   if (resumen && nivel === C.EPICO) setTimeout(() => mostrarEpica(cel[0], clase, g.nivelDespues), 300);
   else if (resumen && nivel >= C.HITO) vibrar(C.VIBRACION[nivel]);

@@ -156,9 +156,7 @@ export function carreraActual() {
   const difs = rs.map((r) => {
     if (cierre != null) return E.distanciaEn(estado.sesion.muestras, cierre) + extra - E.distanciaEn(r.muestras, cierre);
     const tr = meta != null ? F.tiempoA(r, meta) : null;
-    // F6 (diálogos, dic-2026): un fantasma que ya llegó a la meta se queda parado en ella; si se mira dónde está
-    // ahora, todos los que llegaron empatan a la misma distancia y el puesto nombraba al primero de la lista, no al
-    // que va justo delante. Se cuenta como al cruzar tú: dónde ibas cuando llegó él.
+    // F6: un fantasma que ya llegó cuenta como en la meta (dónde ibas cuando llegó él).
     if (tm == null) return tr != null && tr <= t ? E.distanciaEn(estado.sesion.muestras, tr) + extra - meta : miDist - E.distanciaEn(r.muestras, t);
     return tr != null && tr < tm ? E.distanciaEn(estado.sesion.muestras, tr) + extra - meta : meta + extra - E.distanciaEn(r.muestras, tm);
   });
@@ -521,7 +519,7 @@ export function vigilarTipoSesion(t) {
     const w = actual.watts;
     estado.sesion.wBal = Math.min(wPrima, w > cp ? estado.sesion.wBal - (w - cp) : estado.sesion.wBal + ((wPrima - estado.sesion.wBal) * (cp - w)) / wPrima);
     const pct = (100 * estado.sesion.wBal) / wPrima;
-    if (pct < 20 && !estado.sesion.avisoBateria) { estado.sesion.avisoBateria = true; hablar('Batería anaeróbica al 20 por ciento. Dosifica', { clave: 'bateria', cadaSeg: 60 }); }
+    if (pct < 20 && !estado.sesion.avisoBateria) { estado.sesion.avisoBateria = true; hablar('Batería anaeróbica al 20 por ciento. Dosifica', { clave: 'bateria', cadaSeg: 60, capa: 2 }); }
     if (pct > 60) estado.sesion.avisoBateria = false;
   }
   // Al minuto 5: si el pulso va 5 lpm o más por encima de lo normal a los mismos watts, hoy los rangos bajan un 5 %.

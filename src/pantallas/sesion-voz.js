@@ -40,34 +40,73 @@ export function vigilarAdelantos(t) {
       if (l > 0) {
         eventoCarrera('adelanto', `¡Adelantaste a ${nombre}!`);
         V.alAdelantar(estado.sesion.ventaja, t);
-        hablar(`Adelantaste a ${nombre}`, { clave: `adelanto-${i}`, cadaSeg: 8 });
-        vibrar([60, 40, 60]);
+        estado.sesion.adelantoVoz = { i, l, texto: `Adelantaste a ${nombre}` };
       } else {
         eventoCarrera('te-pasan', `${nombre} te adelantó`);
-        hablar(`${nombre} te adelantó`, { clave: `adelanto-${i}`, cadaSeg: 8 });
-        vibrar(250);
+        estado.sesion.adelantoVoz = { i, l, texto: `${nombre} te adelantó` };
       }
     });
   }
   estado.sesion.lados = lados;
 }
 
-// Sprint final (C-15): en el último 20 % de la meta, como mucho 250 m (100 m en una 500 m), suena un tambor cada
-// segundo (doble en el último 40 % del sprint). Antes eran siempre 250 m: en una 500 m sonaba a la mitad (F7).
+// Sprint final: último 20 % de la meta, hasta 250 m; tambor cada segundo (doble al final).
 export const metrosSprint = (meta) => Math.min(250, Math.round(meta * 0.2));
 export function tamborSprint() {
   const meta = estado.entrenamientoActivo?.objetivo?.metrica === 'distancia' ? estado.entrenamientoActivo.objetivo.valor : null;
-  if (!meta || estado.sesion.tiempoMeta != null) return;
+  if (!meta || estado.sesion.tiempoMeta != null || modoRival() !== 'carrera') return;
   const falta = meta - estado.sesion.dist;
   const sprint = metrosSprint(meta);
   if (falta > sprint || falta <= 0) return;
   if (!estado.sesion.sprintAvisado) {
     estado.sesion.sprintAvisado = true;
-    hablar(`¡Sprint final! Últimos ${sprint} metros`, { urgente: true });
+    hablar(`¡Sprint final! Últimos ${sprint} metros`);
     vibrar([80, 60, 80, 60, 80]);
   }
   pitido(98, 0.14);
   if (falta <= sprint * 0.4) setTimeout(() => pitido(98, 0.12), 480);
+}
+
+// Voz de los rivales (etapa 1): 'carrera' (metas de distancia y pruebas no suaves): 1 aviso por minuto, capa 2;
+// 'juego' (intervalos, libre): fuera del trabajo, capa 3; 'nada' (fondo, técnica, recuperación).
+export const SUAVES_SIN_CARRERA = new Set(['fondo', 'tecnica', 'recuperacion']);
+export function modoRival() {
+  const s = estado.sesion;
+  if (!s?.rivales?.length || SUAVES_SIN_CARRERA.has(s.guion)) return 'nada';
+  const ent = estado.entrenamientoActivo;
+  return ent?.objetivo?.metrica === 'distancia' || s.guion === 'prueba' ? 'carrera' : 'juego';
+}
+function textoRival(t) {
+  const s = estado.sesion;
+  const varios = s.rivales.length > 1;
+  const pend = s.adelantoVoz && s.lados?.[s.adelantoVoz.i] === s.adelantoVoz.l ? s.adelantoVoz.texto : '';
+  if (varios) {
+    const pos = posicionHablada();
+    return pend ? `${pend}${pos.match(/^\. Vas \d+º de \d+/)?.[0] || ''}` : pos.replace(/^\. /, '');
+  }
+  const dif = Math.round(s.dist + V.metrosVentaja(s.ventaja) - E.distanciaEn(s.rival.muestras, t));
+  if (pend) return pend;
+  return Math.abs(dif) >= 5 ? `Vas ${Math.abs(dif)} metros ${dif > 0 ? 'adelante' : 'atrás'} de tu fantasma` : '';
+}
+export function avisoRival(t) {
+  const s = estado.sesion;
+  const modo = modoRival();
+  if (modo === 'nada') { s.adelantoVoz = ''; return; }
+  if (modo === 'carrera') {
+    const meta = estado.entrenamientoActivo?.objetivo?.metrica === 'distancia' ? estado.entrenamientoActivo.objetivo.valor : 0;
+    if (s.rival && !s.aTiroDicho) {
+      const dif = Math.round(s.dist + V.metrosVentaja(s.ventaja) - E.distanciaEn(s.rival.muestras, t));
+      const aTiro = VJ.rivalATiro({ dist: s.dist, meta, dif });
+      if (aTiro && hablarJuego(aTiro, t)) { s.aTiroDicho = true; return; }
+    }
+    if (s.puestoDichoEn != null && t - s.puestoDichoEn < 45) { s.adelantoVoz = ''; return; }
+    const texto = textoRival(t);
+    if (texto && hablar(texto, { clave: 'rival', cadaSeg: 50, capa: G.CAPA.correccion })) { s.adelantoVoz = ''; s.rivalDichoEn = t; }
+    return;
+  }
+  if (G.esTrabajo(bloqueEnCurso())) return;
+  const texto = textoRival(t);
+  if (texto && hablarJuego(texto, t)) s.adelantoVoz = '';
 }
 
 export const corto = (nombre = '') => nombre.replace(/^Fantasma /, '').split(' (')[0];
@@ -83,7 +122,10 @@ export function coachRitmo(t) {
     estado.sesion.n500 = n;
     estado.sesion.t500 = t;
     const cada = G.parcialCada(estado.sesion.guion, bloqueEnCurso());
-    if (cada && (n * 500) % cada === 0) hablar(`${n * 500} metros. Parcial ${splitHablado(seg)}${posicionHablada()}`, { clave: 'parcial', cadaSeg: 20 });
+    if (cada && (n * 500) % cada === 0) {
+      const pos = modoRival() === 'carrera' && !(estado.sesion.rivalDichoEn != null && t - estado.sesion.rivalDichoEn < 30) ? posicionHablada() : '';
+      if (hablar(`${n * 500} metros. Parcial ${splitHablado(seg)}${pos}`, { clave: 'parcial', cadaSeg: 20 }) && pos) estado.sesion.puestoDichoEn = t;
+    }
   }
   if (t % 240 === 0 && estado.sesion.fueraSeguidos === 0) {
     const animo = animoDelEntrenador();
@@ -91,7 +133,7 @@ export function coachRitmo(t) {
   }
   avisosDeJuego(t);
   // En intervalos los descansos bajan el ritmo a propósito: ahí manda el aviso de rango.
-  if (estado.sesion.plan || t < 60 || estado.sesion.dist < 100) return;
+  if (estado.sesion.plan || t < 60 || estado.sesion.dist < 100 || estado.sesion.tiempoMeta != null) return;
   const ref = estado.sesion.ritmo || (t * 500) / estado.sesion.dist;
   const v = velocidadReciente();
   const reciente = v > 0 ? 500 / v : Infinity;
@@ -120,7 +162,6 @@ export function silencioDuro() {
 function posicionHablada() {
   const s = estado.sesion;
   if (s.rivales.length < 2 || (s.salida && !s.salida.hecha)) return '';
-  // F8: «1 metro» (no «1 metros») y sin la clase entre paréntesis, que la voz leía («Tess Marlow (Pirata)»).
   return `. ${carreraActual().texto.replace(/ · /g, '. ').replace(/(\d+) m /g, (_, n) => `${n} ${n === '1' ? 'metro' : 'metros'} `).replace(/\s*\([^)]*\)/g, '')}`;
 }
 
@@ -231,7 +272,7 @@ export function avanceObjetivo(t) {
     estado.sesion.tiempoMeta = E.instanteMeta(t, previo, estado.sesion.avance.at(-1)?.[1] ?? p.hecho, p.meta);
     pitido(1046, 0.4);
     vibrar([200, 100, 200, 100, 400]);
-    hablar(`¡Meta cumplida! en ${tiempoHablado(t)}. ¿Sigues o terminas?`, { urgente: true });
+    hablar(`¡Meta cumplida! en ${tiempoHablado(t)}`);
     mostrarFin();
   } else if (!p.completo && p.fraccion >= 0.5 && !estado.sesion.mitadAvisada) {
     estado.sesion.mitadAvisada = true;
@@ -290,7 +331,7 @@ export function avanceBloque(t) {
       vibrar([200, 100, 200]);
       const pct = estado.sesion.segConMeta ? Math.round((100 * estado.sesion.segEnRango) / estado.sesion.segConMeta) : null;
       const guion = estado.sesion.guion;
-      hablar(`${G.cierre(guion, { pctRango: pct, series: estado.sesion.series, cadenciaPct: guion === 'tecnica' ? pct : null })}. ¿Sigues o terminas?`, { urgente: true });
+      hablar(G.cierre(guion, { pctRango: pct, series: estado.sesion.series, cadenciaPct: guion === 'tecnica' ? pct : null }));
       mostrarFin();
     }
     return;
@@ -350,9 +391,10 @@ function anunciarBloque(i, b, anterior) {
   const nombre = (b.nombre || 'Intervalo').replace(/\s*\d+\s*\/\s*\d+\s*/g, ' ').trim();
   const extra = serie ? `. ${G.inicioSerie(s.guion, serie)}` : '';
   const consejo = b.consejo || (s.guion === 'tecnica' && G.esTrabajo(b) ? G.focoTecnica(serie ? serie.n - 1 : i) : '');
-  // F8: tras el punto, la meta empieza en mayúscula («Calentamiento. Ritmo libre…»).
   const meta = metaHablada(b);
-  hablar(`${nombre}${extra}. ${meta.charAt(0).toUpperCase()}${meta.slice(1)}, ${cantidadHablada(b)}${consejo ? `. ${consejo}` : ''}`, { urgente: true });
+  // C-13: en cola, con la salida en la misma frase.
+  const sal = s.salida && i === s.salida.n ? `Fin del calentamiento. ${modoRival() === 'carrera' ? '¡Salida! ' : ''}` : '';
+  hablar(`${sal}${nombre}${extra}. ${meta.charAt(0).toUpperCase()}${meta.slice(1)}, ${cantidadHablada(b)}${consejo ? `. ${consejo}` : ''}`);
   const previa = anterior >= 0 ? s.plan[anterior] : null;
   const hecha = s.series.at(-1);
   if (previa && G.esTrabajo(previa) && !G.esTrabajo(b) && hecha) {

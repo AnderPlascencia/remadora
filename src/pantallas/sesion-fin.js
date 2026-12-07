@@ -20,7 +20,7 @@ import { agregarLog, guardarRegistroSesion } from '../registro.js';
 import { resumenDiagnostico } from '../diagnostico.js';
 import { pintarLineaNivel } from './heroe.js';
 import { delProgramaHoy, pintarHoy, revisarPlanAuto } from './programa.js';
-import { decirResumenJuego } from './sesion-voz.js';
+import { decirResumenJuego, SUAVES_SIN_CARRERA } from './sesion-voz.js';
 import * as XC from '../xp-carga.js';
 import { actual, fcFresca, remadora } from './sesion.js';
 import { borrarSesionEnCurso, ofrecerRecuperar } from './sesion-guardar.js';
@@ -128,6 +128,7 @@ export async function guardarSesionTerminada(s, ent, { recuperada = false } = {}
     // Campo propio (ronda 2, E1): antes pisaba `intensidad`, que es el factor de intensidad (IF) de la sesión.
     if (V.usoIntensidad(s.ventaja)) registro.usoIntensidad = true;
     registro.rival = resumen(s.rival);
+    if (SUAVES_SIN_CARRERA.has(s.guion)) registro.marcapasos = true;
     if (s.rivales.length > 1) registro.rivales = s.rivales.map(resumen);
     // Terminar antes de completar el entrenamiento no gana la carrera: se guarda la diferencia, pero no cuenta como victoria.
     // En Remo libre no hay meta: cuenta si remaste al menos 5 minutos.
@@ -148,7 +149,6 @@ export async function guardarSesionTerminada(s, ent, { recuperada = false } = {}
   // I-3 (N5): con pulso, el esfuerzo según el pulso (rpePulso) va en el mismo registro, no en una escritura aparte
   // después de guardar. Es una sugerencia: el tuyo (rpe) lo marcas en el resumen, y es el que usa la adaptación.
   const fcEsf = fcParaEsfuerzo();
-  // F9: una meta de distancia cumplida (prueba de 500 m, 1000 m…) puede durar menos de 5 min: cuenta el pico de pulso.
   const porPulso = E.esfuerzoPorPulso(m, { ...fcRef(), max: fcEsf }, { corta: s.tiempoMeta != null && ent?.objetivo?.metrica === 'distancia' });
   const fcTrabajo = E.pulsoTrabajoPct(m, registro.bloques, fcEsf);
   if (fcTrabajo != null) registro.fcPctTrabajo = fcTrabajo;
@@ -201,9 +201,13 @@ export async function guardarSesionTerminada(s, ent, { recuperada = false } = {}
     const pred = Pr.registrarPredicciones(registro, previas);
     if (pred.length) { registro.predicciones = pred; await H.actualizar(registro.id, { predicciones: pred }); }
   } catch (e) { agregarLog(`predicciones: ${e?.message || e}`); }
-  if (!recuperada) hablar(`Sesión terminada. ${(registro.distancia / 1000).toFixed(1).replace('.', ' punto ')} kilómetros${recs.length ? `. ${recs.length === 1 ? 'Nuevo récord' : `${recs.length} récords nuevos`}` : ''}${porPulso ? `. Según tu pulso, un esfuerzo de ${porPulso.rpe} de 10. ¿Cómo lo sentiste tú?` : '. ¿Qué tan duro se sintió?'}`);
+  // Cierre en 3 frases: lo hecho, el juego y, al final, el esfuerzo.
+  if (!recuperada) hablar(`Sesión terminada. ${(registro.distancia / 1000).toFixed(1).replace('.', ' punto ')} kilómetros${recs.length ? `. ${recs.length === 1 ? 'Nuevo récord' : `${recs.length} récords nuevos`}` : ''}`);
   abrirSesion(registro, { resumen: true, previas, ftpAuto });
-  if (!recuperada) setTimeout(() => decirResumenJuego(registro, previas), 0);
+  if (!recuperada) {
+    const esfuerzo = porPulso ? `Según tu pulso, un esfuerzo de ${porPulso.rpe} de 10. ¿Cómo lo sentiste tú?` : '¿Qué tan duro se sintió?';
+    setTimeout(() => { decirResumenJuego(registro, previas); hablar(esfuerzo, { clave: 'esfuerzo-fin' }); }, 0);
+  }
   await revisarPlanAuto();
   pintarHoy();
   pintarLineaNivel();

@@ -2,6 +2,19 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.162.0 · 2026-12-07
+
+Diálogos, etapa 1: menos voz y en su sitio. En un fondo de 20 min la voz baja de 29 frases a 13.
+
+- **Fin de sesión en 3 frases**: lo hecho («Sesión terminada. 4 punto 7 kilómetros»), una sola frase de juego y, lo último que se oye, «¿Qué tan duro se sintió?». La frase de juego dice lo más grande (jefe, rango, nivel, hazaña de tu clase, misión), como mucho 2 cosas y sin XP (la XP está en la hoja). Con un jefe vencido solo dice su nombre: «Jefe vencido: el draugr del muelle». Antes el nivel y el jefe se decían dos veces.
+- «¿Sigues o terminas?» ya no se dice al acabar el plan o la meta: está en pantalla.
+- **Rivales**: en metas de distancia y pruebas, como mucho un aviso por minuto que junta el adelanto y el puesto («Adelantaste a Kenji. Vas 2º de 4»), y calla si el parcial acaba de decir el puesto. Los adelantos ya no vibran ni hablan cada uno. En intervalos y remo libre, los rivales solo hablan fuera del trabajo, como aviso de juego.
+- **Fondo, técnica y recuperación sin carrera**: el fantasma sigue en la pista como marcapasos, pero no habla, no hay puesto ni tambor de sprint, y la salida no dice «Salida fuerte 20 paladas». Ganarle no da XP ni misiones; ir en tu rango (80 % del tiempo, o a ±3 % de él sin rangos) da +2 de Agilidad, lo mismo que vencerlo.
+- Los talentos de carrera ya no suenan ni salen en un aviso aparte: su cifra sale en la pista.
+- **La consigna del bloque se oye entera**: el anuncio del bloque ya no corta ni lo cortan, y al acabar el calentamiento va en una frase: «Fin del calentamiento. Fondo a pulso controlado, 18 a 22 golpes por minuto…». Solo cortan la cuenta atrás y la seguridad.
+- La batería anaeróbica pasa a la capa de correcciones (no suena con «Solo datos»), y «Estás bajando el ritmo» ya no sale después de la meta.
+- El lector de pantalla solo lee la XP final, no cada número mientras cuenta.
+
 ## 0.161.0 · 2026-12-07
 
 Diálogos, etapa 0: los fallos que encontró la auditoría de QA en la voz y los avisos.

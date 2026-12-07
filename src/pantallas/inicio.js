@@ -188,9 +188,7 @@ async function terminarInicio({ saltar = false } = {}) {
   if (!repetir) Hab.anotar('bienvenidaFin', { paso: pasoInicio(), saltar });
   ajustes.escribir('inicioHecho', '1');
   if (!repetir) { estado.primerDia = true; actualizarBotones(); }
-  // F10 (diálogos, dic-2026): la bienvenida se cierra con el plan ya armado y lo de hoy elegido. Antes se cerraba
-  // primero y la tarjeta Hoy cambiaba 3 veces en 3 s («Remo libre» → «Tu plan dice: Fondo» → «Hoy toca Fondo»).
-  // Mientras se arma sigue abierta, así que tampoco hay que cuidar que toques otra pestaña en ese rato.
+  // F10: la bienvenida se cierra con el plan ya armado.
   let texto = repetir ? 'Guardé tus cambios' : saltar ? '' : '¡Listo! Pulsa Empezar cuando quieras remar';
   try {
     const per = leerPersonaje();
