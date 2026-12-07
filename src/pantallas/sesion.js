@@ -663,10 +663,13 @@ function avanzarSesion() {
     const brecha = detras ? Math.min(...delante) : null;
     V.avanzarVentaja(estado.sesion.ventaja, { t, dist: estado.sesion.dist, paladas: estado.sesion.paladas, spm: actual.spm, detras, w: actual.watts, brecha });
   }
-  if (estado.sesion.rivales.length && !calentando) { vigilarAdelantos(t); tamborSprint(); }
+  // F5 (diálogos, dic-2026): cumplida la meta (o el plan), la carrera queda cerrada: sin adelantos ni voz del
+  // fantasma con el diálogo de fin abierto (los fantasmas se paran en la meta y tú sigues remando).
+  const carreraCerrada = estado.sesion.tiempoMeta != null;
+  if (estado.sesion.rivales.length && !calentando && !carreraCerrada) { vigilarAdelantos(t); tamborSprint(); }
   avisarTalentos();
   if (t % 5 === 0) actualizarAtrVivo();
-  if (estado.sesion.rival && t % 60 === 0 && !calentando) {
+  if (estado.sesion.rival && t % 60 === 0 && !calentando && !carreraCerrada) {
     const dif = Math.round(estado.sesion.dist + V.metrosVentaja(estado.sesion.ventaja) - E.distanciaEn(estado.sesion.rival.muestras, t));
     const meta = estado.entrenamientoActivo?.objetivo?.metrica === 'distancia' ? estado.entrenamientoActivo.objetivo.valor : 0;
     const aTiro = estado.sesion.aTiroDicho ? '' : VJ.rivalATiro({ dist: estado.sesion.dist, meta, dif });

@@ -26,7 +26,7 @@ import * as Ci from '../cita.js';
 // Los pasos son las secciones data-paso del HTML: 1 qué es, 2 héroe, 3 objetivo, 4 perfil, 5 conectar.
 const PASOS_PRIMERA = [3, 5];
 const PASOS_REPETIR = [1, 2, 3, 4];
-const inicio = { i: 0, pasos: PASOS_PRIMERA, clase: null, objetivo: null, dias: 3, minutos: null, experiencia: '', sexo: '', repetir: false, objAntes: null, verDias: false };
+const inicio = { i: 0, pasos: PASOS_PRIMERA, clase: null, objetivo: null, dias: 3, minutos: null, experiencia: '', sexo: '', repetir: false, objAntes: null, verDias: false, terminando: false };
 const OBJETIVOS_INICIO = [...P.OBJETIVOS_PLAN, { clave: 'libre', nombre: 'Solo remar', texto: 'Sin plan: remo libre contra fantasmas.' }];
 const pasoInicio = () => inicio.pasos[inicio.i];
 const esUltimoPaso = () => inicio.i === inicio.pasos.length - 1;
@@ -182,31 +182,37 @@ async function guardarPerfilInicio() {
 }
 // Guarda lo elegido (al saltar: héroe y perfil, sin plan) y deja la app lista para pulsar Empezar.
 async function terminarInicio({ saltar = false } = {}) {
+  if (inicio.terminando) return; // la bienvenida sigue abierta mientras se arma el plan: un segundo toque no repite
+  inicio.terminando = true;
   const repetir = inicio.repetir;
   if (!repetir) Hab.anotar('bienvenidaFin', { paso: pasoInicio(), saltar });
   ajustes.escribir('inicioHecho', '1');
   if (!repetir) { estado.primerDia = true; actualizarBotones(); }
-  cerrarInicio();
-  // Entrenar se abre ya: armar el plan tarda, y si en ese rato tocas otra pestaña no hay que devolverte a Entrenar.
-  irA('entrenar');
-  const per = leerPersonaje();
-  if (inicio.clase && (inicio.clase !== per.clase || $('#inicio-nombre').value.trim() !== (per.nombre || ''))) guardarPersonaje({ clase: inicio.clase, nombre: $('#inicio-nombre').value.trim() });
-  await guardarPerfilInicio();
+  // F10 (diálogos, dic-2026): la bienvenida se cierra con el plan ya armado y lo de hoy elegido. Antes se cerraba
+  // primero y la tarjeta Hoy cambiaba 3 veces en 3 s («Remo libre» → «Tu plan dice: Fondo» → «Hoy toca Fondo»).
+  // Mientras se arma sigue abierta, así que tampoco hay que cuidar que toques otra pestaña en ese rato.
   let texto = repetir ? 'Guardé tus cambios' : saltar ? '' : '¡Listo! Pulsa Empezar cuando quieras remar';
-  // Al repetir, el plan solo se rehace si cambió algo que lo define.
-  const prog = leerPrograma();
-  const cambia = !repetir || !prog?.dias?.length || inicio.objetivo !== inicio.objAntes || prog.porSemana !== inicio.dias || (inicio.minutos != null && (prog.minutosMax || 0) !== (inicio.minutos || 0));
-  if (!saltar && inicio.objetivo && inicio.objetivo !== 'libre' && cambia) {
-    const ctx = await contextoPlan();
-    const { programa, entrenamientos } = (await import('../generador-plan.js')).planPorObjetivo({ objetivo: inicio.objetivo, nivel: ctx.nivelSugerido, dias: inicio.dias, semanas: 6, inicio: E.claveDia(Date.now()), ctx });
-    await guardarEntrenamientosDePlan(entrenamientos);
-    guardarPrograma(programa);
-    estado.elegirLoDeHoy = true;
-    texto = `Tu plan está listo: ${programa.dias.length} sesiones en 6 semanas${ctx.minutosMax ? `, de hasta ${ctx.minutosMax} min` : ''}`;
+  try {
+    const per = leerPersonaje();
+    if (inicio.clase && (inicio.clase !== per.clase || $('#inicio-nombre').value.trim() !== (per.nombre || ''))) guardarPersonaje({ clase: inicio.clase, nombre: $('#inicio-nombre').value.trim() });
+    await guardarPerfilInicio();
+    // Al repetir, el plan solo se rehace si cambió algo que lo define.
+    const prog = leerPrograma();
+    const cambia = !repetir || !prog?.dias?.length || inicio.objetivo !== inicio.objAntes || prog.porSemana !== inicio.dias || (inicio.minutos != null && (prog.minutosMax || 0) !== (inicio.minutos || 0));
+    if (!saltar && inicio.objetivo && inicio.objetivo !== 'libre' && cambia) {
+      const ctx = await contextoPlan();
+      const { programa, entrenamientos } = (await import('../generador-plan.js')).planPorObjetivo({ objetivo: inicio.objetivo, nivel: ctx.nivelSugerido, dias: inicio.dias, semanas: 6, inicio: E.claveDia(Date.now()), ctx });
+      await guardarEntrenamientosDePlan(entrenamientos);
+      guardarPrograma(programa);
+      estado.elegirLoDeHoy = true;
+      texto = `Tu plan está listo: ${programa.dias.length} sesiones en 6 semanas${ctx.minutosMax ? `, de hasta ${ctx.minutosMax} min` : ''}`;
+    }
+    await llenarSelectorEntrenamientos();
+  } finally {
+    inicio.terminando = false;
+    cerrarInicio();
+    irA('entrenar');
   }
-  // Con el plan ya guardado, Entrenar se vuelve a pintar (si sigues ahí) para mostrar lo de hoy.
-  if (vistaActiva('entrenar')) irA('entrenar');
-  await llenarSelectorEntrenamientos();
   pintarLineaNivel();
   pintarPerfil();
   // El primer día, sin ruido (etapa 16): ni confeti ni consejo de la pestaña; solo «Hoy toca», Empezar y un aviso.

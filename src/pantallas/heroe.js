@@ -477,9 +477,15 @@ function accionCita(accion) {
   }
 }
 
+// Esconde y vacía las cajas de la hoja antes de pintar otra sesión en ellas.
+const vaciar = (...cajas) => { for (const c of cajas) { c.hidden = true; c.replaceChildren(); } };
+
 export async function pintarAtrSesion(s, previas, resumen) {
   const caja = $('#hoja-atr');
   estado.atrAbierta = { s, previas, resumen };
+  // F1 (diálogos, dic-2026): lo de la sesión anterior no se ve mientras se calcula esta (hay esperas abajo).
+  vaciar(caja, $('#hoja-proxima'));
+  const mia = (caja.dataset.para = String(s.fecha));
   const per = leerPersonaje();
   const ant = previas.filter((x) => x.fecha < s.fecha && x.paladas > 0 && x.distancia > 0);
   const mpp = ant.length ? ant.reduce((a, x) => a + x.distancia / x.paladas, 0) / ant.length : 0;
@@ -508,6 +514,7 @@ export async function pintarAtrSesion(s, previas, resumen) {
     }
   }
   if (resumen) prox += citaResumen();
+  if (caja.dataset.para !== mia) return; // entretanto se abrió otra sesión
   // Lo próximo va justo después del esfuerzo, antes del juego (etapa 6); los logros se quedan con la XP.
   $('#hoja-proxima').hidden = !prox;
   $('#hoja-proxima').innerHTML = prox;
@@ -521,10 +528,12 @@ export async function pintarAtrSesion(s, previas, resumen) {
 // Podio de la carrera contra fantasmas: puesto, tiempo (o diferencia) y XP de cada fantasma vencido.
 export async function pintarPodio(s) {
   const caja = $('#hoja-podio');
+  // F1 (diálogos, dic-2026): el podio de la carrera anterior no se ve mientras llega el retrato de esta.
+  vaciar(caja);
+  const mia = (caja.dataset.para = String(s.fecha));
   const rivales = s.rivales || (s.rival ? [s.rival] : []);
   // Una carrera que no llegó a contar (menos de 5 min) no ocupa el resumen con un podio.
-  caja.hidden = !rivales.length || (s.carreraSinTerminar && (s.duracion || 0) < 300);
-  if (caja.hidden) return;
+  if (!rivales.length || (s.carreraSinTerminar && (s.duracion || 0) < 300)) return;
   const filas = [
     { nombre: 'Tú', yo: true, pos: 0, tiempo: s.tiempoMeta, img: await retratoPropio() },
     ...rivales.map((r) => ({
@@ -544,6 +553,8 @@ export async function pintarPodio(s) {
   const top = filas.slice(0, 3);
   const orden = [top[1], top[0], top[2]].map((f) => (f ? bloque(f, filas.indexOf(f)) : '<div></div>')).join('');
   const titulo = s.carreraSinTerminar ? `Carrera sin terminar: ibas ${lugar}º de ${filas.length}` : lugar === 1 ? '¡Ganaste la carrera!' : `Llegaste ${lugar}º de ${filas.length}`;
+  if (caja.dataset.para !== mia) return; // entretanto se abrió otra sesión
+  caja.hidden = false;
   caja.innerHTML = `<h2>${titulo}</h2>
     <div class="podio-escena">${orden}</div>
     ${filas.slice(3).map((f, i) => `<p class="podio-resto">${i + 4}º ${escaparHtml(f.nombre)} · ${dato(f)}</p>`).join('')}

@@ -2,6 +2,20 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.161.0 · 2026-12-07
+
+Diálogos, etapa 0: los fallos que encontró la auditoría de QA en la voz y los avisos.
+
+- **La racha ya no empieza con descansos sin remar.** Al volver tras 22 días, la voz decía «Si cumples hoy, llevas 3 días de racha» porque el lunes y el martes de la semana nueva contaban como «descansos cumplidos». Ahora la racha empieza con una sesión remada; los descansos entre sesiones siguen contando.
+- La hoja de resumen ya no enseña unos instantes el podio y los logros de la sesión anterior mientras calcula los de esta.
+- **Cumplida la meta, la carrera calla**: con el diálogo de fin abierto ya no suenan «Adelantaste a…» ni «Vas N metros adelante de tu fantasma» (los fantasmas se paran en la meta y tú sigues remando).
+- El puesto al llegar nombra al rival que va justo delante, el mismo que el diálogo de fin (antes la voz decía «1 metros atrás de Silas» y el diálogo «24 m atrás de Kenji»).
+- El sprint final es el último 20 % de la meta, hasta 250 m: en una 500 m, los últimos 100 m (antes sonaba a la mitad).
+- Textos: «Venciste al draugr» (no «a El draugr»), «Mejora real» sin repetir el título, «1 metro», «un minuto más», «Calentamiento. Ritmo libre…» con mayúscula, y la voz ya no lee la clase entre paréntesis («Tess Marlow (Pirata)»). Con cadencia y sin rango, la voz dice «18 a 22 golpes por minuto» en vez de «ritmo libre, a 18 a 22…».
+- Una prueba corta a tope (500 m, 1000 m) con pulso ya tiene su esfuerzo estimado: cuenta el pico de pulso (desde el 85 % del máximo), porque en 2 minutos la media no llega a subir.
+- La bienvenida se cierra con el plan ya armado: la tarjeta Hoy sale directamente con lo que toca, sin cambiar 3 veces en 3 segundos.
+- Pruebas nuevas (`dialogos.spec.mjs`): el orden y el número de frases al terminar y en un fondo, el sprint final de una 500 m, la voz tras la meta, el puesto y el podio de una carrera tras otra.
+
 ## 0.160.0 · 2026-12-05
 
 Diseño responsivo y la marca de la pestaña elegida en el menú.

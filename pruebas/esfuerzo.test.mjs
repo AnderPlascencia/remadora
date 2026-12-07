@@ -7,6 +7,12 @@ assert.equal(esfuerzoPorPulso(sesion(600, 150), 0), null);
 assert.equal(esfuerzoPorPulso(sesion(600, 0), 190), null);
 // Menos de 5 min con pulso: no alcanza
 assert.equal(esfuerzoPorPulso(sesion(200, 150), 190), null);
+// F9: …salvo una prueba corta a tope, que cuenta por su pico de pulso (desde el 85 % del máximo y 1 min con pulso).
+const subida = (seg, de, a) => Array.from({ length: seg }, (_, t) => ({ t, w: 300, fc: Math.round(de + ((a - de) * t) / (seg - 1)) }));
+assert.equal(esfuerzoPorPulso(subida(120, 120, 182), 190).rpe, 10, '182 de 190 es el 96 %');
+assert.equal(esfuerzoPorPulso(subida(120, 120, 176), 190).rpe, 9, 'el 93 %');
+assert.equal(esfuerzoPorPulso(subida(120, 120, 163), 190).rpe, 7, 'el 86 %');
+assert.equal(esfuerzoPorPulso(subida(40, 120, 182), 190), null, 'menos de 1 min con pulso');
 // Pulso solo en parte de la sesión (menos del 60 %): no alcanza
 assert.equal(esfuerzoPorPulso([...sesion(400, 150), ...sesion(800, 0)], 190), null);
 // TRIMP de Edwards: la media de los pesos de cada zona (1 a 5) × 2. Sin pulso en reposo se usa el supuesto

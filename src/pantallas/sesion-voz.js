@@ -52,19 +52,22 @@ export function vigilarAdelantos(t) {
   estado.sesion.lados = lados;
 }
 
-// Sprint final: en los últimos 250 m suena un tambor cada segundo (doble en los últimos 100 m).
+// Sprint final (C-15): en el último 20 % de la meta, como mucho 250 m (100 m en una 500 m), suena un tambor cada
+// segundo (doble en el último 40 % del sprint). Antes eran siempre 250 m: en una 500 m sonaba a la mitad (F7).
+export const metrosSprint = (meta) => Math.min(250, Math.round(meta * 0.2));
 export function tamborSprint() {
   const meta = estado.entrenamientoActivo?.objetivo?.metrica === 'distancia' ? estado.entrenamientoActivo.objetivo.valor : null;
   if (!meta || estado.sesion.tiempoMeta != null) return;
   const falta = meta - estado.sesion.dist;
-  if (falta > 250 || falta <= 0) return;
+  const sprint = metrosSprint(meta);
+  if (falta > sprint || falta <= 0) return;
   if (!estado.sesion.sprintAvisado) {
     estado.sesion.sprintAvisado = true;
-    hablar('¡Sprint final! Últimos 250 metros', { urgente: true });
+    hablar(`¡Sprint final! Últimos ${sprint} metros`, { urgente: true });
     vibrar([80, 60, 80, 60, 80]);
   }
   pitido(98, 0.14);
-  if (falta <= 100) setTimeout(() => pitido(98, 0.12), 480);
+  if (falta <= sprint * 0.4) setTimeout(() => pitido(98, 0.12), 480);
 }
 
 export const corto = (nombre = '') => nombre.replace(/^Fantasma /, '').split(' (')[0];
@@ -117,7 +120,8 @@ export function silencioDuro() {
 function posicionHablada() {
   const s = estado.sesion;
   if (s.rivales.length < 2 || (s.salida && !s.salida.hecha)) return '';
-  return `. ${carreraActual().texto.replace(/ · /g, '. ').replace(/(\d+) m /g, '$1 metros ')}`;
+  // F8: «1 metro» (no «1 metros») y sin la clase entre paréntesis, que la voz leía («Tess Marlow (Pirata)»).
+  return `. ${carreraActual().texto.replace(/ · /g, '. ').replace(/(\d+) m /g, (_, n) => `${n} ${n === '1' ? 'metro' : 'metros'} `).replace(/\s*\([^)]*\)/g, '')}`;
 }
 
 // Ánimo del entrenador cada 4 min: consejos del tipo de sesión; en las sesiones suaves, nunca «¡fuerte!».
@@ -233,7 +237,7 @@ export function avanceObjetivo(t) {
     estado.sesion.mitadAvisada = true;
     const ritmo = t > 0 ? p.hecho / t : 0;
     const queda = ritmo > 0 ? Math.round(p.falta / ritmo / 60) : 0;
-    hablar(`Vas a la mitad. Faltan ${Math.ceil(p.falta)} ${Ent.METRICAS_OBJETIVO[p.metrica].unidad === 'm' ? 'metros' : Ent.METRICAS_OBJETIVO[p.metrica].unidad}${queda >= 1 ? `. A este ritmo, unos ${queda === 1 ? '1 minuto' : `${queda} minutos`} más` : ''}`);
+    hablar(`Vas a la mitad. Faltan ${Math.ceil(p.falta)} ${Ent.METRICAS_OBJETIVO[p.metrica].unidad === 'm' ? (Math.ceil(p.falta) === 1 ? 'metro' : 'metros') : Ent.METRICAS_OBJETIVO[p.metrica].unidad}${queda >= 1 ? `. A este ritmo, ${queda === 1 ? 'un minuto' : `unos ${queda} minutos`} más` : ''}`);
   }
 }
 
@@ -255,6 +259,7 @@ const splitHablado = (s) => `${Math.floor(s / 60)} ${String(s % 60).padStart(2, 
 function metaHablada(b) {
   const meta = metaHabladaSola(b);
   const spm = b.spmMeta || b.spmGuia;
+  if (spm && meta === 'ritmo libre') return `${spm[0]} a ${spm[1]} golpes por minuto`;
   return spm ? `${meta}, a ${spm[0]} a ${spm[1]} golpes por minuto` : meta;
 }
 function metaHabladaSola(b) {
@@ -345,7 +350,9 @@ function anunciarBloque(i, b, anterior) {
   const nombre = (b.nombre || 'Intervalo').replace(/\s*\d+\s*\/\s*\d+\s*/g, ' ').trim();
   const extra = serie ? `. ${G.inicioSerie(s.guion, serie)}` : '';
   const consejo = b.consejo || (s.guion === 'tecnica' && G.esTrabajo(b) ? G.focoTecnica(serie ? serie.n - 1 : i) : '');
-  hablar(`${nombre}${extra}. ${metaHablada(b)}, ${cantidadHablada(b)}${consejo ? `. ${consejo}` : ''}`, { urgente: true });
+  // F8: tras el punto, la meta empieza en mayúscula («Calentamiento. Ritmo libre…»).
+  const meta = metaHablada(b);
+  hablar(`${nombre}${extra}. ${meta.charAt(0).toUpperCase()}${meta.slice(1)}, ${cantidadHablada(b)}${consejo ? `. ${consejo}` : ''}`, { urgente: true });
   const previa = anterior >= 0 ? s.plan[anterior] : null;
   const hecha = s.series.at(-1);
   if (previa && G.esTrabajo(previa) && !G.esTrabajo(b) && hecha) {

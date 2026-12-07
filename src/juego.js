@@ -45,6 +45,8 @@ export const RACHA_PLAN_DESDE = '2026-11-04';
 // de juego solo sale en días sin sesión del plan. Lo anterior no cambia: nadie pierde XP.
 export const UNA_RACHA_DESDE = '2026-11-22';
 export const esUnaRacha = (fecha) => claveDia(fecha) >= UNA_RACHA_DESDE;
+// F2: desde este día la racha no empieza con descansos sin remar (ver rachaPlan).
+export const RACHA_REMADA_DESDE = '2026-12-08';
 // No perder a quien falla (etapa 14): escudos de racha y sesión de regreso, desde este día (lo anterior no cambia).
 export const NO_PERDER_DESDE = '2026-11-23';
 // Mejora real (etapa 18, A4): bajar un 2 % tu mejor 2000 m o 5000 m, o subir un 2 % los watts de tu prueba de FTP,
@@ -1180,16 +1182,23 @@ export function estadoJuego(sesiones, { ftp = 0, per = {}, ahora = Date.now(), c
     avanzarEscudos(conDias, refK);
     const cache = new Map();
     let r = 0;
+    // F2 (diálogos, dic-2026): los descansos del principio de la racha, antes de remar ninguna sesión, no cuentan.
+    // Al volver tras semanas sin remar, el lunes y el martes de la semana nueva salían «descansos cumplidos» y la
+    // voz decía «llevas 3 días de racha» sin haber remado. Desde RACHA_REMADA_DESDE, sueltos cuenta los descansos
+    // seguidos aún sin una sesión remada antes (hacia atrás): si la racha se corta sin encontrarla, se quitan.
+    const remada = k >= RACHA_REMADA_DESDE;
+    let sueltos = 0;
+    const contar = (d) => { r++; if (planHecho.has(d) || (!(d in cal) && conDias.has(d))) sueltos = 0; else sueltos++; };
     const hoyE = estadoDiaRacha(k, conDias, refK, cache);
-    if (hoyE === 'C') r = 1;
+    if (hoyE === 'C') contar(k);
     else if (!abierto || !(k in cal) || (!cal[k] && hoyE === 'X')) return 0;
     for (let d = claveDia(diaMs(k) - 864e5), n = 0; primerDia && d >= primerDia && n < 400; d = claveDia(diaMs(d) - 864e5), n++) {
       const e = estadoDiaRacha(d, conDias, refK, cache);
       if (e === 'X' && escudos.usados.has(d)) continue; // un escudo salvó este día: ni suma ni corta
       if (e === 'X') break;
-      if (e === 'C') r++;
+      if (e === 'C') contar(d);
     }
-    return r;
+    return remada ? r - sueltos : r;
   };
   const diaMs = (k) => new Date(`${k}T12:00`).getTime();
   // Semana del plan cumplida: todas sus sesiones terminadas (también otro día de esa semana) y todos sus descansos respetados.

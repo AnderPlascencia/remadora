@@ -2,6 +2,7 @@
 // Héroe (ver pintarHeroe en heroe.js); lo que usan otras pantallas se queda en heroe.js.
 import { PAISAJES, VELAS, paisajeElegido, tienePaisaje, tieneVelas, usarEquipo } from '../carrera.js';
 import * as CB from '../coleccion-bote.js';
+import { aJefe } from '../sagas.js';
 import * as H from '../historial.js';
 import * as J from '../juego.js';
 import * as O from '../objetos.js';
@@ -228,7 +229,7 @@ function pintarInsignias(h, per, sesiones) {
           : { texto: `Se abre al cumplir ${h.capitulo.progreso.map((r) => avanceMision({ clave: `cap-${r.clave}`, meta: r.meta, valor: r.valor })).join(' · ')}, o en el nivel ${c.nivel}` })
       : { texto: `Antes, termina el capítulo ${i}.` };
     return { objeto: c.objeto, titulo: `Capítulo ${i + 1} · ${c.nombre}`, ganada, pasado: ganada, orden: ganada ? 2 : actual ? 0.5 : 1 + i / 100,
-      como: ganada ? `Venciste a ${c.jefe.nombre}` : `Vence a ${c.jefe.nombre}: ${c.jefe.texto.charAt(0).toLowerCase()}${c.jefe.texto.slice(1)}`, avance };
+      como: ganada ? `Venciste ${aJefe(c.jefe.nombre)}` : `Vence ${aJefe(c.jefe.nombre)}: ${c.jefe.texto.charAt(0).toLowerCase()}${c.jefe.texto.slice(1)}`, avance };
   });
   const porObjeto = new Map();
   for (const x of h.hazanas.filter((y) => y.objeto)) {
