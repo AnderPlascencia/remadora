@@ -688,8 +688,7 @@ export function esfuerzoPorPulso(muestras, ref, { corta = false } = {}) {
   const pct = (100 * con.reduce((a, x) => a + x.fc, 0)) / con.length / r.max;
   return { rpe: Math.max(1, Math.min(10, rpe)), pct: Math.round(pct), trimp: Math.round(trimp / 60) };
 }
-// F9 (diálogos, dic-2026): en una meta corta de distancia a tope (500 m, 1000 m; corta: true) el pulso no llega a subir la media: cuenta su
-// pico. Hace falta 1 min con pulso y llegar al 85 % del máximo (si no, no se sabe y sale null, como antes).
+// F9: meta corta a tope: esfuerzo por el pico de pulso (desde el 85 % del máximo, con 1 min de pulso).
 function esfuerzoCorto(con, r) {
   if (con.length < 60) return null;
   const pico = Math.max(...con.map((x) => x.fc));

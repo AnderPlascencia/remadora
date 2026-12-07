@@ -63,11 +63,15 @@ export function escaparHtml(t) { return String(t ?? '').replace(/[&<>"']/g, (c) 
 export const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function contarHasta(el, total, formato = (v) => v, ms = 1100) {
   if (sinMovimiento()) { el.textContent = formato(total); return; }
+  // El lector de pantalla solo oye el valor final.
+  el.setAttribute('aria-label', String(formato(total)));
+  el.setAttribute('aria-busy', 'true');
   const t0 = performance.now();
   const paso = (t) => {
     const k = Math.min(1, (t - t0) / ms);
     el.textContent = formato(Math.round(total * (1 - (1 - k) ** 3)));
     if (k < 1) requestAnimationFrame(paso);
+    else el.removeAttribute('aria-busy');
   };
   requestAnimationFrame(paso);
 }

@@ -8,7 +8,6 @@ import * as Ent from '../entrenamientos.js';
 import * as E from '../estadisticas.js';
 import { fijarSilencio, hablar } from '../voz.js';
 import * as G from '../guion-voz.js';
-import * as VJ from '../voz-juego.js';
 import * as P from '../programa.js';
 import * as J from '../juego.js';
 import * as V from '../ventajas.js';
@@ -39,7 +38,7 @@ import {
   borrarSesionEnCurso, estadoReanudado, guardarSesionEnCurso, guardarSesionTerminada, leerSesionEnCurso, ofrecerRecuperar, yaGuardada,
 } from './sesion-guardar.js';
 import {
-  avanceBloque, avanceObjetivo, cerrarFin, coachRitmo, corto, eventoCarrera, hablarJuego, prepararVozJuego, silencioDuro, tamborSprint, vigilarAdelantos,
+  avanceBloque, avanceObjetivo, cerrarFin, coachRitmo, corto, eventoCarrera, prepararVozJuego, silencioDuro, tamborSprint, vigilarAdelantos, avisoRival, modoRival,
 } from './sesion-voz.js';
 // Lo que otras pantallas importan de aquí desde antes de partir el archivo.
 export { ofrecerRecuperar } from './sesion-guardar.js';
@@ -504,7 +503,7 @@ async function iniciarSesion(reanudar = null) {
   if (reanudar) hablar(`Seguimos con ${estado.entrenamientoActivo ? estado.entrenamientoActivo.nombre : 'tu sesión'}`);
   else if (estado.entrenamientoActivo) {
     // El propósito de la sesión se dice al empezar, mientras se calienta: ahí caben las frases largas.
-    const prop = G.proposito(estado.sesion.guion, estado.entrenamientoActivo, plan, { carrera: !!rival });
+    const prop = G.proposito(estado.sesion.guion, estado.entrenamientoActivo, plan, { carrera: modoRival() === 'carrera' });
     hablar(`Comienza ${estado.entrenamientoActivo.nombre}${contra}.${prop ? ` ${prop}` : ''}`);
   } else hablar(`Sesión iniciada${contra}`);
   if (!reanudar) prepararVozJuego(estado.sesion);
@@ -663,19 +662,12 @@ function avanzarSesion() {
     const brecha = detras ? Math.min(...delante) : null;
     V.avanzarVentaja(estado.sesion.ventaja, { t, dist: estado.sesion.dist, paladas: estado.sesion.paladas, spm: actual.spm, detras, w: actual.watts, brecha });
   }
-  // F5 (diálogos, dic-2026): cumplida la meta (o el plan), la carrera queda cerrada: sin adelantos ni voz del
-  // fantasma con el diálogo de fin abierto (los fantasmas se paran en la meta y tú sigues remando).
+  // F5: cumplida la meta, la carrera calla.
   const carreraCerrada = estado.sesion.tiempoMeta != null;
   if (estado.sesion.rivales.length && !calentando && !carreraCerrada) { vigilarAdelantos(t); tamborSprint(); }
   avisarTalentos();
   if (t % 5 === 0) actualizarAtrVivo();
-  if (estado.sesion.rival && t % 60 === 0 && !calentando && !carreraCerrada) {
-    const dif = Math.round(estado.sesion.dist + V.metrosVentaja(estado.sesion.ventaja) - E.distanciaEn(estado.sesion.rival.muestras, t));
-    const meta = estado.entrenamientoActivo?.objetivo?.metrica === 'distancia' ? estado.entrenamientoActivo.objetivo.valor : 0;
-    const aTiro = estado.sesion.aTiroDicho ? '' : VJ.rivalATiro({ dist: estado.sesion.dist, meta, dif });
-    if (aTiro && hablarJuego(aTiro, t)) estado.sesion.aTiroDicho = true;
-    else if (Math.abs(dif) >= 5) hablar(`Vas ${Math.abs(dif)} metros ${dif > 0 ? 'adelante' : 'atrás'} de tu fantasma`, { clave: 'fantasma', cadaSeg: 50 });
-  }
+  if (estado.sesion.rivales.length && t % 60 === 0 && !calentando && !carreraCerrada) avisoRival(t);
   if (!estado.entrenamientoActivo) return;
   if (Ent.tipoDe(estado.entrenamientoActivo) === 'objetivo') {
     estado.sesion.avance.push([t, { distancia: estado.sesion.dist, kcal: estado.sesion.kcal, paladas: estado.sesion.paladas }[estado.entrenamientoActivo.objetivo.metrica]]);
@@ -753,10 +745,11 @@ function mostrarPopAtr(titulo, detalle) {
   popAtrTimer = setTimeout(() => { el.hidden = true; }, 2800);
 }
 
-// Avisos de los talentos de carrera: los frecuentes (paladas extra, cada 250 m…) solo en la pista; los grandes, también con voz.
+// Talentos de carrera: solo la cifra en la pista; en días suaves, nada.
 function avisarTalentos() {
   const v = estado.sesion.ventaja;
   if (!v) return;
+  if (modoRival() === 'nada') { v.vistos = v.eventos.length; return; }
   // Senda B con un talento de intensidad apagado por el cuerpo, la recuperación o la semana: se dice una vez.
   const conReserva = v.habilidad && v.habilidad.id !== v.habilidad.base;
   if (!v.avisoIntensidad && ['cuerpo', 'recuperacion', 'semana'].includes(v.intensidad.motivo) && (conReserva || (v.senda === 'b' && (v.grados.m3 || 0) > 0 && ['vikingo', 'polinesio', 'romano'].includes(v.clase)))) {
@@ -766,10 +759,6 @@ function avisarTalentos() {
   for (const ev of v.eventos.slice(v.vistos)) {
     const m = ev.m >= 1 ? Math.round(ev.m) : ev.m.toFixed(1).replace('.', ',');
     eventoCarrera('ventaja', `+${m} m`, ev.nombre);
-    if (!ev.discreto) {
-      toast(`${ev.nombre}: +${m} m`, 3000, 'juego');
-      hablar(`${ev.nombre}: más ${m} metros`, { clave: 'talento', cadaSeg: 15 });
-    }
   }
   v.vistos = v.eventos.length;
 }
@@ -812,7 +801,6 @@ function sincronizarSalida(t) {
     estado.sesion.lados = null;
     if (t > 0) {
       eventoCarrera('salida', '¡Salida! Empieza la carrera');
-      hablar('Fin del calentamiento. ¡Salida! Empieza la carrera. Salida fuerte 20 paladas y luego a tu ritmo', { urgente: true });
     }
   }
 }

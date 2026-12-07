@@ -45,7 +45,17 @@ export const RACHA_PLAN_DESDE = '2026-11-04';
 // de juego solo sale en días sin sesión del plan. Lo anterior no cambia: nadie pierde XP.
 export const UNA_RACHA_DESDE = '2026-11-22';
 export const esUnaRacha = (fecha) => claveDia(fecha) >= UNA_RACHA_DESDE;
-// F2: desde este día la racha no empieza con descansos sin remar (ver rachaPlan).
+// Marcapasos (etapa 1 de diálogos): en días suaves vencer al fantasma no paga; ir en rango (80 %, o ±3 % de él
+// sin rangos) da +2 de Agilidad.
+export const MARCAPASOS_DESDE = '2026-12-08';
+export const esMarcapasos = (s) => !!s?.marcapasos && claveDia(s.fecha) >= MARCAPASOS_DESDE;
+export function marcapasosCumplido(s) {
+  if (s.carreraSinTerminar) return false;
+  if (s.pctEnRango != null) return s.pctEnRango >= 80;
+  const r = s.rival || s.rivales?.[0];
+  if (!r || !(s.distancia > 0)) return false;
+  return Math.abs(r.diferencia || 0) <= s.distancia * 0.03;
+}
 export const RACHA_REMADA_DESDE = '2026-12-08';
 // No perder a quien falla (etapa 14): escudos de racha y sesión de regreso, desde este día (lo anterior no cambia).
 export const NO_PERDER_DESDE = '2026-11-23';
@@ -901,8 +911,9 @@ export function medidas(s, ftpActual) {
   const vo2 = segundosCon(s, (w) => w / f >= 1.06);
   const n = nMuestras(s);
   const spm24 = s.muestras?.length ? s.muestras.filter((x) => x.spm >= 24).length : s.res?.spm24 || 0;
-  // Una carrera abandonada antes de la meta no suma fantasmas vencidos.
-  const rivales = s.carreraSinTerminar ? [] : s.rivales || (s.rival ? [s.rival] : []);
+  // Una carrera abandonada, o un día suave (marcapasos), no suma fantasmas vencidos.
+  const pace = esMarcapasos(s);
+  const rivales = s.carreraSinTerminar || pace ? [] : s.rivales || (s.rival ? [s.rival] : []);
   // Minutos activos: con muestras (1 por segundo) se excluyen las pausas; sin ellas, la duración registrada.
   const activos = s.muestras?.length ? s.muestras.filter((x) => x.w > 0 || x.spm > 0).length / 60 : n ? s.res.act / 60 : (s.duracion || 0) / 60;
   return {
@@ -910,7 +921,7 @@ export function medidas(s, ftpActual) {
     automatica: !!n,
     z2min: z2 / 60, z4min: z4 / 60, sobreSeg: sobre, spm24min: spm24 / 60, vo2Seg: vo2,
     delPlan: s.delPrograma && s.tiempoMeta != null ? 1 : 0, fcRec60: s.fcRec60 ?? 0,
-    pct: s.pctEnRango, ganados: rivales.filter((r) => r.diferencia > 0).length,
+    pct: s.pctEnRango, ganados: rivales.filter((r) => r.diferencia > 0).length, marcapasos: pace && marcapasosCumplido(s) ? 1 : 0,
     clasesVencidas: rivales.filter((r) => r.diferencia > 0 && r.clase).map((r) => r.clase),
     margenMin: Math.min(Infinity, ...rivales.filter((r) => r.diferencia > 0).map((r) => r.diferencia)),
     t500: n ? mejorTiempoDe(s, 500) : null,
@@ -1017,6 +1028,7 @@ function gananciaSesion(s, m, ctx) {
     if (ctx.descansoEntre && !ctx.descansoATiempo) at.recuperacion += 3;
     if (!completo && (s.duracion || 0) >= 1200) at.voluntad += 3;
     at.agilidad += 2 * (m.ganados || 0);
+    at.agilidad += 2 * (m.marcapasos || 0);
     at.fuerza += 3 * (m.altamar || 0);
   }
 
@@ -1182,10 +1194,7 @@ export function estadoJuego(sesiones, { ftp = 0, per = {}, ahora = Date.now(), c
     avanzarEscudos(conDias, refK);
     const cache = new Map();
     let r = 0;
-    // F2 (diálogos, dic-2026): los descansos del principio de la racha, antes de remar ninguna sesión, no cuentan.
-    // Al volver tras semanas sin remar, el lunes y el martes de la semana nueva salían «descansos cumplidos» y la
-    // voz decía «llevas 3 días de racha» sin haber remado. Desde RACHA_REMADA_DESDE, sueltos cuenta los descansos
-    // seguidos aún sin una sesión remada antes (hacia atrás): si la racha se corta sin encontrarla, se quitan.
+    // F2: los descansos antes de la primera sesión remada de la racha no cuentan (desde RACHA_REMADA_DESDE).
     const remada = k >= RACHA_REMADA_DESDE;
     let sueltos = 0;
     const contar = (d) => { r++; if (planHecho.has(d) || (!(d in cal) && conDias.has(d))) sueltos = 0; else sueltos++; };
