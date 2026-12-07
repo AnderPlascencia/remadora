@@ -52,7 +52,7 @@ export function celebracionesDeSesion(g, logros = [], clase = null) {
   for (const l of logros) {
     const nivel = nivelDeLogro(l);
     if (nivel < HITO || l.tipo === 'jefe') continue;
-    lista.push({ nivel, clave: l.tipo, titulo: tituloDeLogro(l), texto: l.texto.replace(/^Logro: /, ''), monedas: l.monedas || 0, xp: l.xp || 0 });
+    lista.push({ nivel, clave: l.tipo, titulo: tituloDeLogro(l), texto: l.texto.replace(/^(Logro|Mejora real|Escalera de fuerza): /, ''), monedas: l.monedas || 0, xp: l.xp || 0 });
   }
   return lista.sort((a, b) => b.nivel - a.nivel);
 }

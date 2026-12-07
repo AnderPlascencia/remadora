@@ -76,3 +76,23 @@ const cal = { '2026-11-09': 'A', '2026-11-10': '', '2026-11-11': 'B', '2026-11-1
 // «Mar abierto» pide 4 días seguidos cumpliendo el plan.
 assert.deepEqual(J.REQ_MAR_ABIERTO, ['racha', 4]);
 assert.equal(J.REQ_TEXTO.racha, 'Días seguidos cumpliendo el plan');
+
+// F2 (diálogos, dic-2026): al volver tras semanas sin remar, los descansos de la semana nueva no hacen racha.
+// Antes, el miércoles 30-dic la voz decía «Si cumples hoy, llevas 3 días de racha» (lun y mar «descansos cumplidos»).
+{
+  const cal6 = {};
+  for (let i = 0; i < 42; i++) {
+    const k = new Date(2026, 11, 7 + i, 12).toLocaleDateString('sv');
+    cal6[k] = [1, 3, 5].includes(new Date(2026, 11, 7 + i, 12).getDay()) ? 'A' : '';
+  }
+  const lista = [plan('2026-12-07', 'A')];
+  const h = J.estadoJuego(lista, { ftp: FTP, per: {}, calendario: cal6, ahora: dia('2026-12-30', 18) });
+  assert.equal(h.contexto.racha, 1, 'sin remar desde el 7-dic, hoy solo puede ser el primer día');
+  assert.equal(h.racha.dias, 0, 'la racha de hoy (aún sin remar) es 0');
+  // Remar el miércoles: el lunes y el martes de antes no cuentan.
+  const con = [...lista, plan('2026-12-30', 'A')];
+  assert.equal(J.estadoJuego(con, { ftp: FTP, per: {}, calendario: cal6, ahora: dia('2026-12-30', 19) }).racha.dias, 1);
+  // Remando lun 28 y mié 30, el martes (descanso) sí cuenta: 3 días siguiendo el plan.
+  const seguido = [...lista, plan('2026-12-28', 'A'), plan('2026-12-30', 'A')];
+  assert.equal(J.estadoJuego(seguido, { ftp: FTP, per: {}, calendario: cal6, ahora: dia('2026-12-30', 19) }).racha.dias, 3);
+}

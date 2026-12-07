@@ -3,6 +3,7 @@
 // fantasma ganado por poco. Las sesiones normales no tienen hito: siguen con el botón de siempre, sin insistir.
 import { estadoDias, lunesDe } from './programa.js';
 import { claveDia } from './estadisticas.js';
+import { aJefe } from './sagas.js';
 import { esGanarte, margen, nombreReto, retoRemado, yoPasadoGanado } from './ganarte.js';
 
 export const POR_POCO_M = 25; // ganarle a un fantasma por menos de esto es un final de foto
@@ -40,7 +41,7 @@ export function hitoDe(datos = {}) {
   const nuevo = !!sesion?.fecha && esGanarte(sesion.fecha);
   const reto = nuevo ? retoRemado(sesion) : null;
   const yo = nuevo ? yoPasadoGanado(sesion) : null;
-  if (jefe) return { clave: 'jefe', kicker: '¡JEFE VENCIDO!', texto: `${jefe.nombre} cae${jefe.premio ? ` · ${jefe.premio}` : ''}`, boton: `¡Venciste a ${jefe.nombre}! Compártelo` };
+  if (jefe) return { clave: 'jefe', kicker: '¡JEFE VENCIDO!', texto: `${jefe.nombre} cae${jefe.premio ? ` · ${jefe.premio}` : ''}`, boton: `¡Venciste ${aJefe(jefe.nombre)}! Compártelo` };
   if (plan) return { clave: 'plan', kicker: 'PLAN COMPLETO', texto: `${plan.semanas} semanas${plan.nombre ? ` de ${plan.nombre}` : ''}, de principio a fin`, boton: '¡Terminaste tu plan! Compártelo', tira: plan.tira };
   if (rango) return { clave: 'rango', kicker: 'NUEVO RANGO', texto: `Ahora es ${rango.nombre}`, boton: `¡Ahora eres ${rango.nombre}! Compártelo` };
   if (semana) return { clave: 'semana', kicker: 'SEMANA COMPLETA', texto: `Semana ${semana.n} de ${semana.de} del plan, sin faltar una`, boton: '¡Semana del plan completa! Compártela' };

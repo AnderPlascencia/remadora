@@ -670,11 +670,12 @@ export function distanciaPorWatts(s) {
 // 5 min en zona 5 ya son un 8, 10 min en zona 4 o más un 7 y 20 min un 8. Una sesión larga a buen pulso suma 1.
 // ref: pulso máximo o { max, reposo } (con reposo, por reserva de pulso). Hace falta pulso en al menos el 60 % de
 // la sesión y 5 minutos con dato; si no, null. pct: pulso medio como % del máximo (para el texto).
-export function esfuerzoPorPulso(muestras, ref) {
+export function esfuerzoPorPulso(muestras, ref, { corta = false } = {}) {
   const r = refPulso(ref);
   if (!r.max || !muestras?.length) return null;
   const con = muestras.filter((x) => x.fc > 0);
-  if (con.length < 300 || con.length < muestras.length * 0.6) return null;
+  if (con.length < muestras.length * 0.6) return null;
+  if (con.length < 300) return corta ? esfuerzoCorto(con, r) : null;
   const z = tiempoEnZonasFc(con, r);
   const fuera = con.length - z.reduce((a, x) => a + x, 0); // por debajo de la zona 1: pesa 0,5
   const trimp = z.reduce((a, x, i) => a + x * (i + 1), 0) + fuera * 0.5;
@@ -686,6 +687,18 @@ export function esfuerzoPorPulso(muestras, ref) {
   if (muestras.length > 2700 && trimp / con.length >= 2) rpe += 1;
   const pct = (100 * con.reduce((a, x) => a + x.fc, 0)) / con.length / r.max;
   return { rpe: Math.max(1, Math.min(10, rpe)), pct: Math.round(pct), trimp: Math.round(trimp / 60) };
+}
+// F9 (diálogos, dic-2026): en una meta corta de distancia a tope (500 m, 1000 m; corta: true) el pulso no llega a subir la media: cuenta su
+// pico. Hace falta 1 min con pulso y llegar al 85 % del máximo (si no, no se sabe y sale null, como antes).
+function esfuerzoCorto(con, r) {
+  if (con.length < 60) return null;
+  const pico = Math.max(...con.map((x) => x.fc));
+  const pctPico = (100 * pico) / r.max;
+  if (pctPico < 85) return null;
+  const rpe = pctPico >= 95 ? 10 : pctPico >= 92 ? 9 : pctPico >= 88 ? 8 : 7;
+  const pct = (100 * con.reduce((a, x) => a + x.fc, 0)) / con.length / r.max;
+  const trimp = tiempoEnZonasFc(con, r).reduce((a, x, i) => a + x * (i + 1), 0);
+  return { rpe, pct: Math.round(pct), trimp: Math.round(trimp / 60) };
 }
 // E-5 (E17): pulso medio de los bloques de trabajo, en % de tu máximo (null sin bloques, sin pulso o con menos de
 // 1 min con pulso). Con él los rangos pueden subir aunque no marques tu esfuerzo.

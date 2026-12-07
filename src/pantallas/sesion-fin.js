@@ -148,7 +148,8 @@ export async function guardarSesionTerminada(s, ent, { recuperada = false } = {}
   // I-3 (N5): con pulso, el esfuerzo según el pulso (rpePulso) va en el mismo registro, no en una escritura aparte
   // después de guardar. Es una sugerencia: el tuyo (rpe) lo marcas en el resumen, y es el que usa la adaptación.
   const fcEsf = fcParaEsfuerzo();
-  const porPulso = E.esfuerzoPorPulso(m, { ...fcRef(), max: fcEsf });
+  // F9: una meta de distancia cumplida (prueba de 500 m, 1000 m…) puede durar menos de 5 min: cuenta el pico de pulso.
+  const porPulso = E.esfuerzoPorPulso(m, { ...fcRef(), max: fcEsf }, { corta: s.tiempoMeta != null && ent?.objetivo?.metrica === 'distancia' });
   const fcTrabajo = E.pulsoTrabajoPct(m, registro.bloques, fcEsf);
   if (fcTrabajo != null) registro.fcPctTrabajo = fcTrabajo;
   if (porPulso) Object.assign(registro, { rpePulso: porPulso.rpe, rpePct: porPulso.pct, trimp: porPulso.trimp });

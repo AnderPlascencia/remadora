@@ -155,8 +155,11 @@ export function carreraActual() {
   const cierre = meta == null && estado.entrenamientoActivo ? estado.sesion.tiempoMeta : null;
   const difs = rs.map((r) => {
     if (cierre != null) return E.distanciaEn(estado.sesion.muestras, cierre) + extra - E.distanciaEn(r.muestras, cierre);
-    if (tm == null) return miDist - E.distanciaEn(r.muestras, t);
-    const tr = F.tiempoA(r, meta);
+    const tr = meta != null ? F.tiempoA(r, meta) : null;
+    // F6 (diálogos, dic-2026): un fantasma que ya llegó a la meta se queda parado en ella; si se mira dónde está
+    // ahora, todos los que llegaron empatan a la misma distancia y el puesto nombraba al primero de la lista, no al
+    // que va justo delante. Se cuenta como al cruzar tú: dónde ibas cuando llegó él.
+    if (tm == null) return tr != null && tr <= t ? E.distanciaEn(estado.sesion.muestras, tr) + extra - meta : miDist - E.distanciaEn(r.muestras, t);
     return tr != null && tr < tm ? E.distanciaEn(estado.sesion.muestras, tr) + extra - meta : meta + extra - E.distanciaEn(r.muestras, tm);
   });
   const lugar = 1 + difs.filter((d) => d < -0.5).length;
