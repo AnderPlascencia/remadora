@@ -878,25 +878,15 @@
            con «Para la próxima». Las notas, la carrera, los retos de hoy y el detalle van plegados. -->
       <div id="hoja-capacidad" class="hoja-capacidad" hidden></div>
       <div id="hoja-esfuerzo" class="esfuerzo">
-        <h2 id="hoja-esfuerzo-titulo">¿Qué tan duro se sintió?</h2>
-        <div id="rpe-auto" class="rpe-auto" hidden></div>
+        <div class="esfuerzo-titulo"><h2 id="hoja-esfuerzo-titulo">¿Qué tan duro se sintió?</h2>
+          <button type="button" id="rpe-afinar" class="rpe-afinar" aria-expanded="false" aria-controls="rpe-fino">Afinar de 1 a 10</button></div>
+        <p id="rpe-auto" class="rpe-auto" hidden></p>
         <div id="rpe" class="rpe" role="group" aria-label="Esfuerzo"></div>
-        <details id="rpe-fino-caja" class="rpe-fino-caja"><summary>Afinar de 1 a 10</summary><div id="rpe-fino" class="rpe rpe-fino" role="group" aria-label="Esfuerzo del 1 al 10"></div></details>
+        <div id="rpe-fino" class="rpe rpe-fino" role="group" aria-label="Esfuerzo del 1 al 10" hidden></div>
         <p id="rpe-texto" class="ayuda"></p>
       </div>
       <div id="hoja-xp" class="hoja-xp" hidden></div>
       <div id="hoja-proxima" class="hoja-atr" hidden></div>
-      <details id="hoja-notas" class="mas-detalle hoja-notas"><summary id="hoja-notas-titulo">Notas</summary>
-      <label class="campo">Notas <textarea id="in-notas" rows="2" maxlength="500" placeholder="Cómo te sentiste, molestias, ajustes de la consola…"></textarea></label>
-      <div id="hoja-tu-perfil" class="hoja-perfil" hidden>
-        <p><b>Tu edad y tu peso</b> afinan tus calorías y tu pulso máximo desde la próxima sesión.</p>
-        <div class="hoja-perfil-campos">
-          <label class="campo">Edad <input id="hp-edad" type="number" min="10" max="99" inputmode="numeric" placeholder="35"></label>
-          <label class="campo">Peso (kg) <input id="hp-peso" type="number" min="30" max="200" inputmode="numeric" placeholder="75"></label>
-        </div>
-        <div class="fila-botones"><button type="button" id="hp-guardar" class="boton primario chico">Guardar</button><button type="button" id="hp-no" class="enlace-boton">Ahora no</button></div>
-      </div>
-      </details>
       <div id="hoja-ftp" class="aviso exito" hidden></div>
       <details id="hoja-detalle" class="hoja-detalle">
       <summary><span id="hoja-detalle-titulo">Ver detalle</span></summary>
@@ -923,6 +913,18 @@
       <div class="fila-botones">
         <button id="btn-compartir-img" class="boton primario"><svg class="ico" aria-hidden="true"><use href="#i-descarga"/></svg><span>Compartir imagen</span></button>
       </div>
+      <div class="hoja-pie">
+      <details id="hoja-notas" class="mas-detalle hoja-notas"><summary id="hoja-notas-titulo">Notas</summary>
+      <label class="campo">Notas <textarea id="in-notas" rows="2" maxlength="500" placeholder="Cómo te sentiste, molestias, ajustes de la consola…"></textarea></label>
+      <div id="hoja-tu-perfil" class="hoja-perfil" hidden>
+        <p><b>Tu edad y tu peso</b> afinan tus calorías y tu pulso máximo desde la próxima sesión.</p>
+        <div class="hoja-perfil-campos">
+          <label class="campo">Edad <input id="hp-edad" type="number" min="10" max="99" inputmode="numeric" placeholder="35"></label>
+          <label class="campo">Peso (kg) <input id="hp-peso" type="number" min="30" max="200" inputmode="numeric" placeholder="75"></label>
+        </div>
+        <div class="fila-botones"><button type="button" id="hp-guardar" class="boton primario chico">Guardar</button><button type="button" id="hp-no" class="enlace-boton">Ahora no</button></div>
+      </div>
+      </details>
       <details class="mas-detalle hoja-mas"><summary>Exportar o borrar</summary>
         <div class="fila-botones">
           <button id="btn-csv" class="boton">Exportar CSV</button>
@@ -930,6 +932,7 @@
           <button id="btn-borrar" class="boton peligro">Borrar</button>
         </div>
       </details>
+      </div>
     </div>
   </div>
 

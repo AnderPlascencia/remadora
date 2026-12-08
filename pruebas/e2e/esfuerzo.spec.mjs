@@ -14,10 +14,12 @@ test('el esfuerzo se marca con 5 botones grandes y se guarda en la escala CR10',
   await page.locator('#rpe [data-rpe="6"]').click();
   await expect(page.locator('#rpe [data-rpe="6"]')).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(async () => (await listar(page, 'sesiones'))[0].rpe).toBe(6);
-  // Afinar de 1 a 10: un 7 se guarda tal cual y en grande se marca el botón más cercano por arriba (8).
-  await page.locator('#rpe-fino-caja summary').click();
+  // Afinar de 1 a 10 (D-5b: en la fila del título): un 7 se guarda tal cual y en grande se marca el botón con su
+  // mismo nombre («Duro», 6), no «Muy duro».
+  await page.locator('#rpe-afinar').click();
   await page.locator('#rpe-fino [data-rpe="7"]').click();
   await expect.poll(async () => (await listar(page, 'sesiones'))[0].rpe).toBe(7);
-  await expect(page.locator('#rpe [data-rpe="8"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#rpe [data-rpe="6"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#rpe-afinar')).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#rpe-texto')).toHaveText('7 de 10: Duro');
 });

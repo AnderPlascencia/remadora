@@ -489,10 +489,15 @@ textarea { font: inherit; color: var(--texto); background: var(--panel); border:
 
 .rpe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .rpe-fino { grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 6px; }
-.rpe-grande { min-height: 64px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.1; }
+.rpe-grande { min-height: 54px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.1; }
 .rpe-grande small { font-size: var(--t-xs); font-weight: 600; }
-.rpe-fino-caja { margin-top: 6px; }
-.rpe-fino-caja > summary { min-height: 44px; display: flex; align-items: center; font-size: var(--t-s); color: var(--texto-suave); cursor: pointer; }
+/* D-5b: «Afinar de 1 a 10» va en la fila del título (antes, una fila propia debajo de los botones). */
+.esfuerzo-titulo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 16px 0 4px; }
+.esfuerzo-titulo h2 { margin: 0; }
+.esfuerzo.pide .esfuerzo-titulo { margin-top: 0; }
+.rpe-afinar { flex: none; min-height: 44px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: var(--t-s); color: var(--texto-suave); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rpe-fino[hidden] { display: none; }
+#rpe-texto { margin: 6px 0 0; }
 .rpe button { min-height: 44px; padding: 0; border-radius: var(--r-chico); font-weight: 800; font-variant-numeric: tabular-nums; }
 .rpe button.activo { background: var(--primario); border-color: var(--primario); color: var(--sobre-primario); }
 .desliza { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
@@ -1104,13 +1109,16 @@ details.seccion[open] { padding-bottom: 8px; }
 }
 .hoja-xp .heroe-xp { margin: 10px 0 2px; }
 .xp-nivel { display: block; color: var(--texto-suave); font-size: var(--t-s); }
-.xp-desglose > summary { min-height: 40px; font-size: var(--t-s); color: var(--primario-claro); }
+.xp-desglose > summary { min-height: 40px; display: flex; align-items: center; font-size: var(--t-s); color: var(--primario-claro); }
+/* D-5b: el resumen de «Cómo la ganaste» ya mide 44 px: la tarjeta no suma más aire debajo. */
+.hoja-xp:has(> .xp-desglose:last-child:not([open])) { padding-bottom: 4px; }
 .aviso-bt[hidden] { display: none; }
-.rpe-auto { display: flex; align-items: center; gap: 12px; background: var(--panel); border-radius: var(--radio); padding: 10px 12px; }
+/* D-5b: la sugerencia del pulso, en una línea; su botón grande lleva un borde punteado. */
+.rpe-auto { margin: 0 0 8px; font-size: var(--t-s); color: var(--texto-suave); }
 .rpe-auto[hidden], .rpe[hidden] { display: none; }
-.rpe-auto .rpe-valor { font-size: 2.125rem; font-weight: 900; color: var(--acento); line-height: 1; }
-.rpe-auto > span { flex: 1; font-weight: 600; }
-.rpe-auto small { display: block; color: var(--texto-tenue); font-weight: 500; font-size: var(--t-s); }
+.rpe-auto b { color: var(--acento); font-weight: 800; }
+.rpe-auto span { color: var(--texto-tenue); }
+.rpe .rpe-grande.sugerido:not(.activo) { border: 2px dashed var(--acento); }
 .leyenda .ll::before { background: color-mix(in srgb, var(--c-verde-500) 30%, transparent); }
 .leyenda .ld::before { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--c-pizarra-400) 55%, transparent) 0 2px, transparent 2px 5px); border: 1px solid color-mix(in srgb, var(--c-pizarra-400) 40%, transparent); }
 .leyenda[hidden] { display: none; }
@@ -1750,6 +1758,14 @@ details.mas-detalle[hidden] { display: none; }
 .cita-campo legend { font-weight: 600; margin-bottom: 6px; }
 .cita-campo .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .cita-resumen .acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+/* D-5b: la cita en una fila: el texto con «Cambiar» y, a la derecha, el calendario como icono. */
+.cita-fila { display: flex; align-items: center; gap: 8px; }
+.cita-fila > p { flex: 1; margin: 0; }
+.cita-fila .enlace-boton { border: 0; background: transparent; min-height: 44px; padding: 0 4px; vertical-align: middle; color: var(--primario-claro); font-weight: 700; text-decoration: none; cursor: pointer; }
+.cita-fila .boton.icono { flex: none; }
+/* D-5b: con una tarjeta de momento, Compartir va dentro de ella (como en la pantalla épica, D-13). */
+.celebra-momento > div:not(.celebra-imagen) { flex: 1; min-width: 0; }
+.celebra-momento .celebra-compartir { position: relative; z-index: 1; flex: none; align-self: flex-start; border: 1px solid var(--c-borde); color: var(--laton, var(--acento)); }
 .cita-mover { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-top: 8px; }
 /* Antes de remar: dos preguntas opcionales, debajo de Empezar; se pliegan a una línea al responder. */
 .antes-remar { margin: 12px 0; }
@@ -2321,6 +2337,10 @@ body:has(#modo-remo:not([hidden])) .toast { top: calc(8px + env(safe-area-inset-
 .hoy-mas .antes-remar { margin: 12px 0 4px; }
 /* UX2-15: notas y perfil plegados al final del resumen. */
 .hoja-notas { margin: 4px 0 8px; }
+/* D-5b: «Notas» y «Exportar o borrar» comparten la última fila; la que se abre ocupa el ancho entero. */
+.hoja-pie { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 20px; }
+.hoja-pie > details { margin: 0; }
+.hoja-pie > details[open] { flex-basis: 100%; }
 .hoja-notas .hoja-perfil { margin-top: 8px; }
 /* E17: tras una sesión dura sin tu esfuerzo, la pregunta se destaca. */
 .esfuerzo.pide { border: 1px solid color-mix(in srgb, var(--primario) 55%, transparent); background: color-mix(in srgb, var(--primario) 8%, transparent); border-radius: var(--radio); padding: 10px 12px; }
@@ -2328,7 +2348,7 @@ body:has(#modo-remo:not([hidden])) .toast { top: calc(8px + env(safe-area-inset-
 /* UX2-16: a 360 px, los 5 botones de esfuerzo en dos filas (3 + 2), con la palabra entera. */
 @media (max-width: 380px) {
   #rpe { grid-template-columns: repeat(6, 1fr); }
-  #rpe > button { grid-column: span 2; padding: 0 4px; min-height: 52px !important; }
+  #rpe > button { grid-column: span 2; padding: 0 4px; min-height: 46px !important; flex-direction: row; gap: 6px; }
   #rpe > button:nth-child(4) { grid-column: 2 / span 2; }
 }
 
@@ -2686,8 +2706,10 @@ html:has(#modo-remo:not([hidden])), html:has(#modo-remo:not([hidden])) body { ov
 .xp-nivel-chip { margin-left: auto; font-size: var(--t-s); font-weight: 800; color: var(--texto-suave); }
 .proxima-cerca { margin-top: 8px; }
 #hoja-proxima > .proxima-cerca:first-child { margin-top: 0; }
-.hoja-capacidad .metricas.compacta { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.hoja-capacidad .metrica .etq { white-space: normal; }
+/* D-5b: los datos de la capacidad, en una línea («Pulso medio 150 lpm · Metros/palada 7.1»), no en casillas. */
+.hoja-capacidad .metricas.compacta { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 6px 0; }
+.hoja-capacidad .metrica { flex-direction: row; align-items: baseline; gap: 6px; padding: 0; background: none; border: 0; }
+.hoja-capacidad .metrica .etq { white-space: nowrap; }
 .hoja-capacidad .metrica .valor { font-size: var(--t-m); overflow-wrap: anywhere; }
 #hoja-proxima > .proxima:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .celebra-cofre { border: 1px solid color-mix(in srgb, var(--laton, var(--acento)) 60%, var(--borde)); border-radius: var(--r-medio); background: var(--panel); overflow: hidden; }
