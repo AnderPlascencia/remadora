@@ -510,17 +510,20 @@ export async function pintarAtrSesion(s, previas, resumen) {
         ${chipsAtr(p.seguro, rec.atributo.clave, 3)}<button type="button" class="boton chico" data-prox="${ent.id}" data-reto="${rec.reto}">Dejarlo listo para la próxima</button></div>`;
     }
   }
-  if (resumen) prox += citaResumen();
+  const cita = resumen ? citaResumen() : '';
   if (caja.dataset.para !== mia) return; // entretanto se abrió otra sesión
   // Lo próximo va justo después del esfuerzo, antes del juego (etapa 6); los logros se quedan con la XP.
+  if (r.fuera && s.muestras?.length && Cap.avisoIntensidad(s, Cap.tipoSesion(s, ftp()))) r.fuera = null;
+  // D-4: el aviso de día suave remado fuerte y lo que quedó cerca van a «Para la próxima»; los retos cumplidos, a
+  // «Retos de hoy», dentro del detalle plegado (D-5).
+  const fuera = r.fuera ? `<p class="aviso fuera-plan">${ico(r.fuera.icono)}<span><b>${escaparHtml(r.fuera.titulo)}</b> ${escaparHtml(r.fuera.detalle)}</span></p>` : '';
+  const cerca = r.cerca.length ? `<details class="mas-detalle"><summary>${r.cerca.length === 1 ? `Te quedó cerca: <b>${escaparHtml(r.cerca[0].titulo)}</b>` : `${r.cerca.length} cosas te quedaron cerca`}</summary><ul class="lista-cond">${r.cerca.map((x) => filaCond(x, 'cerca')).join('')}</ul></details>` : '';
+  if (fuera || cerca) prox += `<div class="proxima-cerca">${prox ? '' : '<span class="etq">Para la próxima</span>'}${fuera}${cerca}</div>`;
+  prox += cita;
   $('#hoja-proxima').hidden = !prox;
   $('#hoja-proxima').innerHTML = prox;
-  if (r.fuera && s.muestras?.length && Cap.avisoIntensidad(s, Cap.tipoSesion(s, ftp()))) r.fuera = null;
-  caja.hidden = !r.logros.length && !r.cerca.length && !r.fuera;
-  // Fuera del plan (día suave remado fuerte): primero y en ámbar, sin puntos.
-  const fuera = r.fuera ? `<p class="aviso fuera-plan">${ico(r.fuera.icono)}<span><b>${escaparHtml(r.fuera.titulo)}</b> ${escaparHtml(r.fuera.detalle)}</span></p>` : '';
-  caja.innerHTML = `${fuera}${r.logros.length ? `<h3>Lo que lograste</h3><ul class="lista-cond">${r.logros.map((x) => filaCond(x, 'hecho')).join('')}</ul>` : ''}
-    ${r.cerca.length ? `<details class="mas-detalle"><summary>${r.cerca.length === 1 ? `1 logro casi conseguido: <b>${escaparHtml(r.cerca[0].titulo)}</b>` : `${r.cerca.length} logros casi conseguidos`}</summary><ul class="lista-cond">${r.cerca.map((x) => filaCond(x, 'cerca')).join('')}</ul></details>` : ''}`;
+  caja.hidden = !r.logros.length;
+  caja.innerHTML = r.logros.length ? `<h3>Retos de hoy</h3><ul class="lista-cond">${r.logros.map((x) => filaCond(x, 'hecho')).join('')}</ul>` : '';
 }
 
 // Podio de la carrera contra fantasmas: puesto, tiempo (o diferencia) y XP de cada fantasma vencido.

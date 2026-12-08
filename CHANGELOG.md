@@ -2,6 +2,15 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.166.0 · 2026-12-08
+
+Diálogos, etapa 3 (segunda parte): la hoja de resumen, más corta.
+
+- **Tres bloques sobre el pliegue** (D-5): lo hecho con la mayor celebración, el esfuerzo y la XP en una línea (con el nivel y su barra) junto a «Para la próxima». La carrera, los retos de hoy y el detalle de la XP van plegados. A 360 px, la hoja de un jefe pasa de 3,2 a 2 pantallas, y la de una sesión normal de 3 a 2,25.
+- **El jefe vencido, en 2 avisos** (D-13 y D-6): la pantalla épica, ahora con el botón Compartir dentro, y la voz con su nombre. Fuera la tarjeta aparte de compartir. Arriba del resumen queda una línea con lo ganado («¡Jefe vencido! Runa contra el draugr para tu bote»).
+- **Una sola palabra «logros»** (D-4): «Lo que lograste» pasa a «Retos de hoy» (en el detalle), y lo que quedó cerca va a «Para la próxima».
+- El bloque de capacidad pone sus tres datos en una fila.
+
 ## 0.165.0 · 2026-12-08
 
 Diálogos, etapa 3 (primera parte): avisos más tranquilos.

@@ -46,10 +46,15 @@ export function mostrarEpica(c, clase, nivel) {
     <p class="celebra-eti">${c.clave === 'jefe' ? 'Capítulo cerrado' : 'Hazaña épica'}</p>
     <h2 id="celebra-epica-titulo">${escaparHtml(c.titulo)}</h2><p>${escaparHtml(c.texto)}</p>
     ${c.pieza && CB.PIEZAS[c.pieza] ? `<p class="celebra-premio">${escaparHtml(CB.PIEZAS[c.pieza].nombre)} para tu bote</p>` : ''}
-    <button type="button" class="boton primario" data-celebra-seguir>Seguir</button></div>`;
+    <button type="button" class="boton primario" data-celebra-compartir>${ico('i-descarga')}<span>Compartir</span></button>
+    <button type="button" class="boton" data-celebra-seguir>Seguir</button></div>`;
   const cerrar = () => { capa.remove(); document.removeEventListener('keydown', tecla); };
   const tecla = (e) => { if (e.key === 'Escape') cerrar(); };
-  capa.addEventListener('click', (e) => { if (e.target === capa || e.target.closest('[data-celebra-seguir]')) cerrar(); });
+  // D-13: Compartir vive aquí; el resumen ya no lleva su tarjeta aparte.
+  capa.addEventListener('click', (e) => {
+    if (e.target.closest('[data-celebra-compartir]')) { cerrar(); $('#btn-compartir-img').click(); return; }
+    if (e.target === capa || e.target.closest('[data-celebra-seguir]')) cerrar();
+  });
   document.addEventListener('keydown', tecla);
   document.body.append(capa);
   capa.querySelector('[data-celebra-seguir]').focus();
@@ -115,7 +120,9 @@ export function pintarXpSesion(s, previas, resumen) {
   // R3-8: el cofre de medio rango no es una fila más: es un cofre cerrado arriba del resumen que se abre con un toque.
   const cofres = cel.filter((c) => c.clave === 'hito');
   const hitos = cel.filter((c) => c !== grande && c.nivel >= C.HITO && c.clave !== 'hito');
-  const tarjetaGrande = grande ? `<div class="celebra-momento nivel-${grande.nivel}" role="status"><div class="celebra-imagen">${imagenCelebracion(grande, clase, g.nivelDespues)}</div>
+  // D-6: lo épico ya tuvo su pantalla: arriba queda una línea con lo ganado.
+  const linea = grande?.nivel === C.EPICO ? `<p class="celebra-linea" role="status">${ico('i-trofeo')}<span><b>${escaparHtml(grande.titulo)}</b> ${escaparHtml(grande.pieza && CB.PIEZAS[grande.pieza] ? `${CB.PIEZAS[grande.pieza].nombre} para tu bote` : grande.texto)}</span></p>` : '';
+  const tarjetaGrande = linea || grande ? linea || `<div class="celebra-momento nivel-${grande.nivel}" role="status"><div class="celebra-imagen">${imagenCelebracion(grande, clase, g.nivelDespues)}</div>
     <div><p class="celebra-eti">${grande.nivel === C.EPICO ? 'Épico' : 'Momento'}</p><b>${escaparHtml(grande.titulo)}</b><span>${escaparHtml(grande.texto)}</span>${grande.clave === 'jefe' ? `<small>Insignia ${escaparHtml(O.objeto(g.jefe.objeto)?.nombre || '')}${g.jefe.pieza ? ` y ${escaparHtml(CB.PIEZAS[g.jefe.pieza].nombre)} para tu bote` : ''}</small>` : ''}</div></div>` : '';
   const tarjetasHito = hitos.length ? `<ul class="celebra-hitos" aria-label="Hitos de esta sesión">${hitos.map((c, i) => `<li style="--i:${i}">${ico(c.clave === 'nivel' ? 'i-check' : 'i-trofeo')}<span><b>${escaparHtml(c.titulo)}</b> ${escaparHtml(c.texto)}</span>${c.monedas ? `<span class="monedas">${icoMoneda}${c.monedas}</span>` : ''}</li>`).join('')}</ul>` : '';
   // Vencer a un jefe es un hito: tarjeta propia con su insignia, antes que todo lo demás (fuera del resumen recién remado).
@@ -127,16 +134,18 @@ export function pintarXpSesion(s, previas, resumen) {
   arriba.innerHTML = `${tarjetaGrande}${cofres.map(tarjetaCofre).join('')}`;
   arriba.hidden = !arriba.innerHTML;
   arriba.querySelectorAll('[data-cofre]').forEach(prepararCofre);
-  caja.innerHTML = `${jefe}${eleccion}<span class="xp-total">+${miles(g.xp + g.xpExtra)} XP</span> <span class="monedas grande">${icoMoneda}+${miles(monedas)}</span>
-    ${tarjetasHito}
+  // D-5: la XP en una línea (con el nivel y su barra); lo demás, en «Cómo la ganaste».
+  caja.innerHTML = `${eleccion}<p class="xp-linea"><span class="xp-total">+${miles(g.xp + g.xpExtra)} XP</span> <span class="monedas grande">${icoMoneda}+${miles(monedas)}</span>
+    <span class="xp-nivel-chip">Nivel ${h.nivel}${subio ? ' ↑' : ''}</span></p>
+    <div class="progreso heroe-xp" role="progressbar" aria-label="${ly ? 'Experiencia hacia la siguiente estrella' : 'Experiencia hacia el siguiente nivel'}"><div style="width:${hasta ? (100 * (h.xp - desde)) / (hasta - desde) : 100}%"></div></div>
+    <small class="xp-nivel">${ly ? `★ ${ly.estrellas} · faltan ${miles(hasta - h.xp)} XP para otra estrella${ses ? ` (${ses})` : ''}` : h.hasta ? `Faltan ${miles(h.hasta - h.xp)} XP para el nivel ${h.nivel + 1}${ses ? ` (${ses})` : ''}` : ''}</small>
+    ${puntos > 0 && clase && h.talentosPorRepartir > 0 ? `<span class="subio-talento">+${puntos} ${puntos === 1 ? 'punto' : 'puntos'} de talento <button type="button" class="boton chico primario" data-ir-talentos>Repartir</button></span>` : ''}
+    ${g.avisoDescanso ? '<p class="aviso-descanso suave">Hoy tocaba descanso: mañana tu sesión dura puede costarte más.</p>' : ''}
+    <details class="xp-desglose"${resumen ? '' : ' open'}><summary>Cómo la ganaste${logros.length ? ` · ${logros.length} ${logros.length === 1 ? 'logro' : 'logros'}` : ''}</summary>
+    ${jefe}${tarjetasHito}
     ${subio && !cel.length ? `<span class="subio">¡${clase ? clase.nombre : 'Tu héroe'} sube a nivel ${g.nivelDespues}!${ascenso ? ` Ahora es ${J.nombreRango(g.nivelDespues, per.clase)}.` : ''}</span>` : ''}
     ${estrellas ? `<span class="subio">★ ${estrellas === 1 ? 'Nueva estrella de leyenda' : `${estrellas} estrellas de leyenda`}: llevas ${ly?.estrellas ?? estrellas}.</span>` : ''}
-    ${puntos > 0 && clase && h.talentosPorRepartir > 0 ? `<span class="subio-talento">+${puntos} ${puntos === 1 ? 'punto' : 'puntos'} de talento <button type="button" class="boton chico primario" data-ir-talentos>Repartir</button></span>` : ''}
-    <div class="progreso heroe-xp" role="progressbar" aria-label="${ly ? 'Experiencia hacia la siguiente estrella' : 'Experiencia hacia el siguiente nivel'}"><div style="width:${hasta ? (100 * (h.xp - desde)) / (hasta - desde) : 100}%"></div></div>
-    ${g.avisoDescanso ? '<p class="aviso-descanso suave">Hoy tocaba descanso: mañana tu sesión dura puede costarte más.</p>' : ''}
     ${lineasGanarte(s, logros)}
-    <small class="xp-nivel">Nivel ${h.nivel}${ly ? ` · ★ ${ly.estrellas} · faltan ${miles(hasta - h.xp)} XP para otra estrella${ses ? ` (${ses})` : ''}` : h.hasta ? ` · faltan ${miles(h.hasta - h.xp)} XP para el ${h.nivel + 1}${ses ? ` (${ses})` : ''}` : ''}</small>
-    <details class="xp-desglose"${resumen ? '' : ' open'}><summary>Cómo la ganaste${logros.length ? ` · ${logros.length} ${logros.length === 1 ? 'logro' : 'logros'}` : ''}</summary>
     ${logros.map((l) => `<div class="logro ${l.tipo}">${ico(['jefe', 'hazana', 'mejora', 'hito', 'leyenda'].includes(l.tipo) ? 'i-trofeo' : 'i-check')}<span>${l.texto}${l.objeto ? ` · insignia <b>${O.objeto(l.objeto).nombre}</b>` : ''}</span><span class="recompensa">${l.xp ? `<span class="xp">+${miles(l.xp)} XP</span>` : ''}${l.monedas ? `<span class="monedas">${icoMoneda}${l.monedas}</span>` : ''}</span></div>`).join('')}
     <div class="chips-ganancia">${Object.entries(g.ganancias).map(([k, v]) => `<span>${nombreAtributo(k)} +${v}</span>`).join('')}</div>
     <ul>${g.detalle.map(([t, v]) => `<li><span>${t}</span><span>+${miles(v)}</span></li>`).join('')}</ul>
