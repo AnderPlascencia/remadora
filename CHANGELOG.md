@@ -2,6 +2,19 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.163.0 · 2026-12-08
+
+Diálogos, etapa 2: menos frases durante el entreno y en las primeras sesiones.
+
+- **La racha se llama «N días siguiendo tu plan»** (decisión de Ander): cuenta los descansos respetados, y «3 días de racha» tras remar lunes y miércoles parecía un error. Ya no se dice cada día al empezar: solo en sus hitos (7, 14, 21, 30… días).
+- **Antes de remar, dos frases**: el propósito y el primer bloque. Los fantasmas solo se nombran si hoy hay carrera. El jefe se dice al acabar el calentamiento, no al arrancar en frío; al elegir su prueba el aviso dice «Listo: hoy te enfrentas al draugr del muelle», y la tarjeta Hoy también lo nombra.
+- Fuera «Tres cuartos de la sesión del plan. La misión Fiel al plan está cerca». La hazaña de tu clase se dice por voz solo al 50 %; el 100 % se celebra en el resumen.
+- **Frases de clase: como mucho una cada 8 minutos**, solo en calma o en los descansos y alternando con los consejos de técnica (decisión de Ander). Nunca en VO2, sprints ni pruebas. Fuera los ánimos genéricos («¡Fuerte! Cada palada cuenta»).
+- **Pruebas**: nada de «Aprieta» en el primer 60 %; después, una sola vez, «Mantén, el final se gana ahora», comparando con tu último 500 m.
+- El FTP de perfil o estimado ya no se recalcula con un fondo («Calculé tu FTP» salía en fondos): solo tras una prueba de 2000 m o 20 min. Subirlo con lo que remas se sigue proponiendo en Hoy.
+- **Récords**: la primera vez en una distancia es «Primera marca», no récord, y la voz nombra solo el principal («Nuevo récord en 2000 metros»), nunca «7 récords nuevos».
+- La guía de la app se baja la primera vez que la abres: la primera carga pesa 2 KB menos.
+
 ## 0.162.0 · 2026-12-07
 
 Diálogos, etapa 1: menos voz y en su sitio. En un fondo de 20 min la voz baja de 29 frases a 13.

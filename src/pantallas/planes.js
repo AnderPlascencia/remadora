@@ -20,6 +20,7 @@ import { pintarHistorial } from './progreso.js';
 import { chipsAtr, estadoHeroe, leerPersonaje, opcConsejos, previsionDe } from './heroe.js';
 import { esDePlan, leerPrograma, pintarPrograma } from './programa.js';
 import { cerrarGuia } from './ayuda.js';
+import { aJefe } from '../sagas.js';
 
 // ---------- Editor de entrenamientos ----------
 // ---------- Planes: entrenamientos base (según tu nivel) y los tuyos ----------
@@ -58,7 +59,11 @@ export function usarEnt(ent) {
   ajustes.escribir('modoEnt', 'objetivo');
   irA('entrenar');
   vistaPrevia();
-  toast(`${ent.nombre} listo para entrenar`);
+  // D-14: si es la prueba del jefe, el aviso lo dice.
+  estadoHeroe().then(({ h }) => {
+    const c = h.capitulo?.listo && h.capitulo.preparar === ent.id ? h.capitulo : null;
+    toast(c ? `Listo: hoy te enfrentas ${aJefe(c.jefe.nombre)}` : `${ent.nombre} listo para entrenar`);
+  }).catch(() => toast(`${ent.nombre} listo para entrenar`));
 }
 // Copia editable de un entrenamiento base.
 function copiarBase(ent) {

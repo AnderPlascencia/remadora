@@ -80,6 +80,11 @@ test('fondo del plan: orden del arranque, textos y presupuesto de voz', { tag: '
   const textos = dichas.map((x) => x.texto);
   // Arranque: el propósito y luego el primer bloque, con la meta en mayúscula tras el punto (F8).
   expect(textos[0]).toMatch(/^Comienza /);
+  // Etapa 2 (C-3): el arranque son 2 frases (propósito y primer bloque); en un fondo no se nombran los fantasmas.
+  expect(textos[0]).not.toMatch(/fantasma/);
+  expect(textos[1]).toMatch(/^Calentamiento/);
+  // Ni racha diaria (D-11), ni ánimos genéricos (C-9), ni la misión al 75 % (C-5).
+  expect(textos.filter((t) => /de racha|Cada palada cuenta|Buen ritmo, sigue así|Tres cuartos/.test(t))).toEqual([]);
   const cal = textos.find((t) => t.startsWith('Calentamiento'));
   expect(cal).toBeTruthy();
   expect(cal).not.toMatch(/\. [a-z]/);

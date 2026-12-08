@@ -166,7 +166,7 @@ export function abrirSesion(s, { resumen = false, previas = [], ftpAuto = null }
   else $('#hoja-sub').textContent = `${f.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })}, ${f.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}`;
 
   const recs = E.nuevosRecords(s, previas);
-  $('#hoja-records').innerHTML = recs.map((r) => `<div class="record nuevo"><div class="etq">${ico('i-trofeo')}${resumen ? 'Nuevo récord' : 'Récord'}</div>
+  $('#hoja-records').innerHTML = recs.map((r) => `<div class="record nuevo"><div class="etq">${ico('i-trofeo')}${!resumen ? 'Récord' : r.anterior == null ? 'Primera marca' : 'Nuevo récord'}</div>
     <div class="valor">${formatoRecord(r, r.valor)}</div><div class="sub">${r.nombre}${r.anterior != null ? ` · antes ${formatoRecord(r, r.anterior)}` : ''}</div></div>`).join('');
   // «Semana perfecta» sale de las semanas del plan cumplidas (el juego las cobra con la primera sesión de la semana
   // siguiente), así que se mira el estado del juego antes y después de esta sesión.

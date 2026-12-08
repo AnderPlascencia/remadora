@@ -202,7 +202,7 @@ export async function guardarSesionTerminada(s, ent, { recuperada = false } = {}
     if (pred.length) { registro.predicciones = pred; await H.actualizar(registro.id, { predicciones: pred }); }
   } catch (e) { agregarLog(`predicciones: ${e?.message || e}`); }
   // Cierre en 3 frases: lo hecho, el juego y, al final, el esfuerzo.
-  if (!recuperada) hablar(`Sesión terminada. ${(registro.distancia / 1000).toFixed(1).replace('.', ' punto ')} kilómetros${recs.length ? `. ${recs.length === 1 ? 'Nuevo récord' : `${recs.length} récords nuevos`}` : ''}`);
+  if (!recuperada) hablar(`Sesión terminada. ${(registro.distancia / 1000).toFixed(1).replace('.', ' punto ')} kilómetros${E.recordHablado(recs) ? `. ${E.recordHablado(recs)}` : ''}`);
   abrirSesion(registro, { resumen: true, previas, ftpAuto });
   if (!recuperada) {
     const esfuerzo = porPulso ? `Según tu pulso, un esfuerzo de ${porPulso.rpe} de 10. ¿Cómo lo sentiste tú?` : '¿Qué tan duro se sintió?';

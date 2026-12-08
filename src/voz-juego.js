@@ -4,9 +4,8 @@
 // Reglas acordadas con el entrenador:
 //  - Como mucho un aviso de juego cada 5 min; nunca en recuperación ni en pruebas, ni durante el trabajo de VO2 o
 //    sprints, ni en los últimos 10 s de un esfuerzo (eso ya lo calla voz.js). La frase del entrenador va primero.
-//  - Se dicen: racha y jefe al empezar, hitos de la hazaña de clase (25, 50, 75 y 100 %), la misión del plan al 75 %
-//    de la sesión, «tu rival está a tiro» en el último 20 % de una carrera y el resumen de juego al terminar.
-//  - La XP solo se dice en el resumen final; las piezas del bote nunca.
+//  - Se dicen: el jefe (tras el calentamiento), la racha en sus hitos, el 50 % de la hazaña de clase, «tu rival está
+//    a tiro» en el último 20 % de una carrera y una frase de juego al terminar. La XP y las piezas del bote, nunca.
 import { SIN_ANIMO, esTrabajo } from './guion-voz.js';
 import { aJefe } from './sagas.js';
 
@@ -80,11 +79,12 @@ export function juegoPuede(tipo, { bloque = null, t = 0, ultimo = null } = {}) {
 
 const conArticulo = aJefe;
 
-// Una sola frase al empezar: el jefe si lo enfrentas hoy y, si no, la racha (desde 2 días).
-// jefe: nombre del jefe si esta sesión puede vencerlo; racha: días seguidos contando hoy.
+// Una sola frase al empezar: el jefe si lo enfrentas hoy y, si no, la racha solo en sus hitos (D-11).
+// jefe: nombre del jefe si esta sesión puede vencerlo; racha: días siguiendo tu plan contando hoy.
+export const HITOS_RACHA = [7, 14, 21, 30, 45, 60, 90, 120, 180, 365];
 export function avisoInicio({ racha = 0, jefe = '' } = {}) {
   if (jefe) return `Hoy te enfrentas ${conArticulo(jefe)}. Vence y abre el siguiente capítulo`;
-  if (racha >= 2) return `Si cumples hoy, llevas ${racha} días de racha`;
+  if (HITOS_RACHA.includes(racha)) return `Si cumples hoy, llegas a ${racha} días siguiendo tu plan`;
   return '';
 }
 
@@ -114,8 +114,6 @@ export function textoHito(nombre, pct) {
 
 // ---------- Durante ----------
 
-// Misión «Fiel al plan» cerca: al 75 % de la sesión del plan, si la misión de hoy sigue pendiente.
-export const MISION_PLAN_75 = 'Tres cuartos de la sesión del plan. La misión Fiel al plan está cerca';
 
 // Rival a tiro: en el último 20 % de una carrera a distancia, entre 5 y 30 m por detrás (dif < 0).
 export function rivalATiro({ dist, meta, dif }) {

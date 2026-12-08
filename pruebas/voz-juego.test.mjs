@@ -36,9 +36,10 @@ assert.equal(VJ.juegoPuede('vo2', { bloque: { nombre: 'Descanso' }, t: 900 }), t
 assert.equal(VJ.juegoPuede('fondo', { t: 500, ultimo: 300 }), false);
 assert.equal(VJ.juegoPuede('fondo', { t: 600, ultimo: 300 }), true);
 
-// Al empezar: el jefe manda sobre la racha; racha desde 2 días.
+// Al empezar: el jefe manda sobre la racha; la racha solo se dice en sus hitos (D-11), ya no cada día.
 assert.match(VJ.avisoInicio({ racha: 4, jefe: 'El Kraken' }), /^Hoy te enfrentas al Kraken/);
-assert.equal(VJ.avisoInicio({ racha: 4 }), 'Si cumples hoy, llevas 4 días de racha');
+assert.equal(VJ.avisoInicio({ racha: 4 }), '');
+assert.equal(VJ.avisoInicio({ racha: 7 }), 'Si cumples hoy, llegas a 7 días siguiendo tu plan');
 assert.equal(VJ.avisoInicio({ racha: 1 }), '');
 
 // Hitos en vivo: solo paladas (vikingo) y km (polinesio); cuánto falta para cada uno en esta sesión.
@@ -88,4 +89,13 @@ assert.equal(VJ.rivalATiro({ dist: 1700, meta: 0, dif: -12 }), '');
   assert.equal(linea(ses('2026-11-04', { atento: 5 })), undefined, 'las sesiones de antes no cambian');
   assert.equal(linea(ses('2026-11-06', { atento: 5, tipoPlan: 'prueba' })), undefined);
   assert.equal(linea(ses('2026-11-06', { atento: 5, entrenamiento: 'Prueba 2000 m' })), undefined);
+}
+
+// D-16: la voz nombra un solo récord, el principal, y la primera vez en una distancia no es récord.
+{
+  const { recordHablado } = await import('../src/estadisticas.js');
+  const r = (clave, anterior) => ({ clave, anterior });
+  assert.equal(recordHablado([r('t500', 120), r('t2000', 480), r('w1', 300)]), 'Nuevo récord en 2000 metros');
+  assert.equal(recordHablado([r('t2000', null), r('t500', 120)]), 'Nuevo récord en 500 metros');
+  assert.equal(recordHablado([r('t500', null), r('dist', null)]), '');
 }

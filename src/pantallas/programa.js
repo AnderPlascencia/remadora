@@ -16,6 +16,7 @@ import * as Ci from '../cita.js';
 import { $, ajustes, citaGuardada, escaparHtml, ftp, miles, perfil, previoHoy, toast } from '../ui.js';
 import { PREGUNTAS_PREVIAS, ZONAS_DOLOR } from '../pulso.js';
 import { estado } from '../estado.js';
+import { aJefe } from '../sagas.js';
 import { irA } from '../navegacion.js';
 import { estimarFtp, guardarFtp, libreConFantasmas } from './preparar.js';
 import { vistaPrevia } from './vivo.js';
@@ -334,7 +335,8 @@ export async function pintarHoy(ent = estado.entrenamientoPrevio) {
   } else if (valorDia && !esDelDia && dia.fuente !== 'hecho') {
     const que = { plan: 'Tu plan dice', recuperar: 'Puedes recuperar', sugerida: 'Te sugiero' }[dia.fuente] || 'Hoy';
     const nombre = dia.ent || estado.baseActual.find((x) => x.id === dia.id)?.nombre || '';
-    sug = { texto: `${que}: ${nombre}.${dia.fuente === 'sugerida' ? ` ${dia.motivo}` : ''}`, boton: 'Elegir', accion: () => elegirEnt(valorDia) };
+    const conJefe = jefe && ent?.id === jefe.preparar ? `Hoy te enfrentas ${aJefe(jefe.jefe.nombre)}. ` : '';
+    sug = { texto: `${conJefe}${que}: ${nombre}.${dia.fuente === 'sugerida' ? ` ${dia.motivo}` : ''}`, boton: 'Elegir', accion: () => elegirEnt(valorDia) };
   } else if (dia?.fuente === 'terminado') {
     sug = prog.objetivo
       ? { texto: `Terminaste «${prog.nombre}». ¡Bien hecho! El siguiente sube un poco la carga.`, boton: 'Siguiente plan', accion: () => rehacerPlan(prog) }

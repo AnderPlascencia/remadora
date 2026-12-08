@@ -14,7 +14,6 @@ import { estado } from '../estado.js';
 import { carreraActual, velocidadReciente } from './vivo.js';
 import { agregarLog } from '../registro.js';
 import { estadoHeroe, leerPersonaje } from './heroe.js';
-import { delProgramaHoy } from './programa.js';
 import { actual, medidas, paraPerfil, remadora } from './sesion.js';
 
 // Avisos que la carrera dibuja un momento: adelantos, te pasan y ventajas.
@@ -111,7 +110,6 @@ export function avisoRival(t) {
 
 export const corto = (nombre = '') => nombre.replace(/^Fantasma /, '').split(' (')[0];
 
-const ANIMOS = ['¡Buen ritmo, sigue así!', 'Vas muy bien, mantén la técnica', 'Piernas, espalda, brazos. Así se rema', '¡Fuerte! Cada palada cuenta', 'Respira y mantén el ritmo'];
 
 // Parciales de 500 m (con aviso por voz), ánimo de vez en cuando y aviso si el ritmo se cae.
 export function coachRitmo(t) {
@@ -128,19 +126,23 @@ export function coachRitmo(t) {
     }
   }
   if (t % 240 === 0 && estado.sesion.fueraSeguidos === 0) {
-    const animo = animoDelEntrenador();
+    const animo = animoDelEntrenador(t);
     if (animo) hablar(animo, { clave: 'animo', cadaSeg: 200, capa: G.CAPA.animo });
   }
   avisosDeJuego(t);
   // En intervalos los descansos bajan el ritmo a propósito: ahí manda el aviso de rango.
   if (estado.sesion.plan || t < 60 || estado.sesion.dist < 100 || estado.sesion.tiempoMeta != null) return;
-  const ref = estado.sesion.ritmo || (t * 500) / estado.sesion.dist;
+  // C-14: en una prueba, nada de «Aprieta» en el primer 60 %; después, una vez, comparando con el último 500 m.
+  const prueba = estado.sesion.guion === 'prueba';
+  if (prueba && (estado.sesion.mantenDicho || !estado.sesion.parcial || progresoActual(t).fraccion < 0.6)) return;
+  const ref = prueba ? estado.sesion.parcial.seg : estado.sesion.ritmo || (t * 500) / estado.sesion.dist;
   const v = velocidadReciente();
   const reciente = v > 0 ? 500 / v : Infinity;
-  estado.sesion.lento = reciente > ref + (estado.sesion.ritmo ? 3 : 6) ? estado.sesion.lento + 1 : 0;
+  estado.sesion.lento = reciente > ref + (estado.sesion.ritmo || prueba ? 3 : 6) ? estado.sesion.lento + 1 : 0;
   if (estado.sesion.lento >= 20) {
     estado.sesion.lento = 0;
-    const texto = G.ritmoCae(estado.sesion.guion, estado.sesion.ritmo ? splitHablado(estado.sesion.ritmo) : '');
+    if (prueba) estado.sesion.mantenDicho = true;
+    const texto = prueba ? 'Mantén, el final se gana ahora' : G.ritmoCae(estado.sesion.guion, estado.sesion.ritmo ? splitHablado(estado.sesion.ritmo) : '');
     if (texto) hablar(texto, { clave: 'lento', cadaSeg: 60, capa: G.CAPA.correccion });
   }
 }
@@ -165,19 +167,20 @@ function posicionHablada() {
   return `. ${carreraActual().texto.replace(/ · /g, '. ').replace(/(\d+) m /g, (_, n) => `${n} ${n === '1' ? 'metro' : 'metros'} `).replace(/\s*\([^)]*\)/g, '')}`;
 }
 
-// Ánimo del entrenador cada 4 min: consejos del tipo de sesión; en las sesiones suaves, nunca «¡fuerte!».
-// En VO2, sprints y pruebas no hay ánimos durante el trabajo.
-function animoDelEntrenador() {
+// Ánimo del entrenador cada 4 min: un consejo del tipo de sesión. C-9 (decisión de Ander): la frase de clase solo
+// en calma o descansos, como mucho una cada 8 min, alternando con los consejos; nunca en VO2, sprints ni pruebas.
+// Fuera los ánimos genéricos («¡Fuerte! Cada palada cuenta»).
+export const CLASE_CADA = 480;
+function animoDelEntrenador(t) {
   const s = estado.sesion;
   if (G.SIN_ANIMO.has(s.guion)) return '';
   const k = s.nAnimo++;
-  const suave = G.SUAVES.has(s.guion);
-  // Con clase, sus frases (de calma o de esfuerzo según el momento) sustituyen a los ánimos de siempre
-  // y, en los tipos suaves, se alternan con los consejos.
-  const deClase = s.claseVoz ? VJ.fraseClase(s.claseVoz, VJ.momentoAnimo(suave, bloqueEnCurso()), s.frasesUsadas) : '';
-  const consejo = G.consejo(s.guion, Math.floor(k / (suave && !deClase ? 1 : 2)));
-  if (suave) return deClase && k % 2 === 1 ? deClase : consejo || deClase;
-  return k % 2 === 0 && consejo ? consejo : deClase || ANIMOS[Math.floor(k / 2) % ANIMOS.length];
+  const calma = G.SUAVES.has(s.guion) || !G.esTrabajo(bloqueEnCurso());
+  const puedeClase = s.claseVoz && calma && k % 2 === 1 && (s.ultimaClase == null || t - s.ultimaClase >= CLASE_CADA);
+  const deClase = puedeClase ? VJ.fraseClase(s.claseVoz, VJ.momentoAnimo(true), s.frasesUsadas) : '';
+  if (deClase) { s.ultimaClase = t; return deClase; }
+  s.nConsejo = (s.nConsejo || 0) + 1;
+  return G.consejo(s.guion, s.nConsejo - 1);
 }
 
 // ---------- Capa de juego de la voz (voz-juego.js) ----------
@@ -214,9 +217,9 @@ export async function prepararVozJuego(s) {
     const ent = estado.entrenamientoActivo;
     const cap = h.capitulo;
     const jefe = cap && cap.listo && ent && cap.preparar && ent.id === cap.preparar ? cap.jefe.nombre : '';
-    s.hitosVoz = s.claseVoz ? VJ.hitosEnVivo(h.hazanas.find((x) => x.id === `clase-${s.claseVoz}`)) : [];
+    // C-6, C-7: por voz solo el 50 % de la hazaña de clase; el 100 % se celebra en el resumen.
+    s.hitosVoz = s.claseVoz ? VJ.hitosEnVivo(h.hazanas.find((x) => x.id === `clase-${s.claseVoz}`)).filter((x) => x.pct === 50) : [];
     s.hazanaVoz = s.claseVoz ? h.hazanas.find((x) => x.id === `clase-${s.claseVoz}`)?.nombre : '';
-    s.misionPlanVoz = !!delProgramaHoy(s) && h.diarias.some((m) => m.id === 'plan' && !m.hecha);
     const aviso = VJ.avisoInicio({ racha: h.contexto?.racha || 0, jefe });
     // Se dice en cuanto calle la frase de arranque (la capa 3 no se pone en cola): lo intenta avisosDeJuego().
     s.avisoInicioVoz = aviso;
@@ -229,22 +232,17 @@ export async function prepararVozJuego(s) {
 function avisosDeJuego(t) {
   const s = estado.sesion;
   if (s.avisoInicioVoz) {
-    if (hablarJuego(s.avisoInicioVoz, t, { inicio: true }) || t > 120) s.avisoInicioVoz = '';
+    // C-3: el jefe (o el hito de racha) se dice al acabar el calentamiento, no al arrancar en frío.
+    if (/^Calentamiento/.test(bloqueEnCurso()?.nombre || '')) return;
+    s.avisoDesde ??= t;
+    if (hablarJuego(s.avisoInicioVoz, t, { inicio: true }) || t - s.avisoDesde > 120) s.avisoInicioVoz = '';
     return;
   }
   const hito = s.hitosVoz?.[0];
   if (hito && (hito.medida === 'km' ? s.dist : s.paladas) >= hito.faltan) {
     // Si se cruzan dos hitos sin poder decirlo, se dice el último.
     while (s.hitosVoz[1] && (hito.medida === 'km' ? s.dist : s.paladas) >= s.hitosVoz[1].faltan) s.hitosVoz.shift();
-    const pct = s.hitosVoz[0].pct;
-    // El 100 % se dice aunque no toque (una vez en la vida); los demás esperan su turno.
-    if (hablarJuego(VJ.textoHito(s.hazanaVoz, pct), t, { inicio: pct >= 100 })) s.hitosVoz.shift();
-    return;
-  }
-  if (s.misionPlanVoz) {
-    const total = (s.bloques || []).reduce((a, b) => a + (b.duracion || 0), 0);
-    const avance = s.plan ? (total ? t / total : 0) : estado.entrenamientoActivo?.objetivo ? progresoActual(t).hecho / progresoActual(t).meta : 0;
-    if (avance >= 0.75 && hablarJuego(VJ.MISION_PLAN_75, t)) s.misionPlanVoz = false;
+    if (hablarJuego(VJ.textoHito(s.hazanaVoz, s.hitosVoz[0].pct), t)) s.hitosVoz.shift();
   }
 }
 

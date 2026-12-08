@@ -470,7 +470,6 @@ async function iniciarSesion(reanudar = null) {
     frasesUsadas: new Set(),
     ultimoJuego: null,
     hitosVoz: [],
-    misionPlanVoz: false,
     aTiroDicho: false,
     atento: 0,
     correccionEn: null,
@@ -498,7 +497,8 @@ async function iniciarSesion(reanudar = null) {
   for (const el of document.querySelectorAll('[data-metrica]')) el.classList.toggle('pide', estado.entrenamientoActivo?.objetivo?.metrica === el.dataset.metrica);
   try { wakeLock = await navigator.wakeLock?.request('screen'); } catch { /* opcional */ }
   pitido(880, 0.15);
-  const contra = rivales.length > 1 ? `. Remas contra ${rivales.length} fantasmas` : rival ? '. Remas contra tu fantasma' : '';
+  // C-3: arranque en 2 frases (esta y el primer bloque); los fantasmas solo se nombran si hoy hay carrera.
+  const contra = modoRival() !== 'carrera' ? '' : rivales.length > 1 ? `. Remas contra ${rivales.length} fantasmas` : rival ? '. Remas contra tu fantasma' : '';
   fijarSilencio(silencioDuro);
   if (reanudar) hablar(`Seguimos con ${estado.entrenamientoActivo ? estado.entrenamientoActivo.nombre : 'tu sesión'}`);
   else if (estado.entrenamientoActivo) {
