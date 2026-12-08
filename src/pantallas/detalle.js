@@ -177,10 +177,11 @@ export function abrirSesion(s, { resumen = false, previas = [], ftpAuto = null }
     <div class="valor">${x.nombre}</div><div class="sub">${x.detalle}</div></div>`).join(''));
   pintarPodio(s);
   // El resumen celebra según el nivel de lo ganado (R3-7): el confeti solo sale con lo épico, dentro de resumen-xp.js.
-  pintarXpSesion(s, previas, resumen);
+  const nivelCel = pintarXpSesion(s, previas, resumen);
   // Compártelo en el momento justo (etapa 21): tras un hito, el botón sale arriba; las sesiones normales no insisten.
+  // D-13: tras lo épico, Compartir va dentro de la pantalla épica y aquí no se repite.
   $('#hoja-hito').hidden = true;
-  if (resumen) {
+  if (resumen && nivelCel < 4) {
     hitoSesion(s, previas).then((hito) => {
       if (!hito || estado.sesionAbierta !== s) return;
       $('#hoja-hito-texto').textContent = hito.boton;
@@ -269,9 +270,10 @@ export function abrirSesion(s, { resumen = false, previas = [], ftpAuto = null }
   // Al terminar, el detalle (récords, métricas y gráficas) va plegado; desde el historial se abre ya desplegado.
   const det = $('#hoja-detalle');
   det.open = !resumen;
-  $('#hoja-detalle-titulo').textContent = recs.length + medallas.length
-    ? `Ver detalle · ${recs.length + medallas.length} ${recs.length + medallas.length === 1 ? 'novedad' : 'novedades'} y métricas`
-    : 'Ver detalle y métricas';
+  // D-5: la carrera y los retos de hoy van aquí dentro; el título dice qué hay.
+  const nov = recs.length + medallas.length;
+  const partes = [nov ? `${nov} ${nov === 1 ? 'novedad' : 'novedades'}` : '', s.rivales?.length || s.rival ? 'la carrera' : '', 'retos', 'métricas'].filter(Boolean);
+  $('#hoja-detalle-titulo').textContent = `Ver detalle · ${partes.slice(0, -1).join(', ')} y ${partes.at(-1)}`;
   if (det.open) requestAnimationFrame(() => dibujarHojaGraficas(s));
   $('#hoja-cerrar').focus();
 }
@@ -292,7 +294,7 @@ function pintarCapacidadSesion(s) {
   const intensidad = corta ? null : Cap.avisoIntensidad(s, a.tipo);
   const aviso = (intensidad ? `<p class="ayuda hc-plan">${intensidad}</p>` : plan && !corta ? `<p class="ayuda hc-plan">El plan era de ${(avanzado() ? plan.nombre : plan.simple).toLowerCase()}; abajo, lo que dicen tus watts.</p>` : '') + pulso;
   caja.innerHTML = `<div class="hc-cabecera">${cab}</div>${aviso}
-    <div class="metricas compacta">${a.datos.map((d) => `<div class="metrica" title="${escaparHtml(d.ayuda)}"><span class="etq">${escaparHtml(d.etq)}</span><span class="valor">${d.valor}</span></div>`).join('')}</div>
+    <div class="metricas compacta">${a.datos.map((d) => `<div class="metrica" title="${escaparHtml(d.ayuda)}"><span class="etq">${escaparHtml(d.etq).replace('/', '/<wbr>')}</span><span class="valor">${d.valor}</span></div>`).join('')}</div>
     ${intensidad ? '' : `<p class="ayuda">${a.lectura}</p>`}`;
 }
 // Gráficas de la hoja: se dibujan cuando el detalle está abierto (un lienzo plegado no tiene tamaño).

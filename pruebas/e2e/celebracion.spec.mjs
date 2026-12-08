@@ -36,6 +36,14 @@ test('subir de rango: tarjeta de momento con el retrato, sin confeti; lo épico,
   await expect(momento).toContainText('Momento');
   await expect(momento).toContainText('subes de rango');
   await expect(momento.locator('img')).toHaveAttribute('src', /vikingo_aprendiz_retrato/);
+  // D-5: sobre el pliegue, lo hecho, el esfuerzo, la XP en una línea y «Para la próxima»; la carrera y los retos, plegados.
+  const orden = await page.evaluate(() => ['#hoja-celebra', '#hoja-esfuerzo', '#hoja-xp', '#hoja-proxima'].map((q) => document.querySelector(q))
+    .every((e, i, l) => !i || !!(l[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)));
+  expect(orden).toBe(true);
+  await expect(page.locator('#hoja-detalle #hoja-podio')).toHaveCount(1);
+  await expect(page.locator('#hoja-detalle #hoja-atr')).toHaveCount(1);
+  await expect(page.locator('#hoja-xp .xp-linea .xp-total')).toBeVisible();
+  await expect(page.locator('#hoja-xp .xp-desglose')).not.toHaveAttribute('open', '');
   await page.waitForTimeout(1200);
   await expect(page.locator('canvas.confeti')).toHaveCount(0);
   await expect(page.locator('.celebra-epica')).toHaveCount(0);
@@ -52,6 +60,8 @@ test('subir de rango: tarjeta de momento con el retrato, sin confeti; lo épico,
   await expect(epica.locator('h2')).toHaveText('¡Jefe vencido!');
   await expect(epica).toContainText('Runa contra el draugr para tu bote');
   await expect(epica.locator('[data-celebra-seguir]')).toBeFocused();
+  // D-13: Compartir va dentro de la pantalla épica.
+  await expect(epica.locator('[data-celebra-compartir]')).toBeVisible();
   await page.waitForTimeout(900);
   await page.screenshot({ path: test.info().outputPath('epica.png') });
   await epica.locator('[data-celebra-seguir]').click();

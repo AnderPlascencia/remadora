@@ -1485,7 +1485,7 @@ body:has(#modo-remo:not([hidden])) .toast { top: auto; bottom: calc(96px + env(s
 .hoja-atr h3 { font-size: var(--t-m); margin: 6px 0 2px; }
 .hoja-atr h3:first-child { margin-top: 0; }
 .proxima { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--borde); }
-.proxima .etq { font-size: var(--t-xs); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--primario-claro); }
+:is(.proxima, .proxima-cerca) .etq { font-size: var(--t-xs); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--primario-claro); }
 .proxima p { margin: 2px 0 0; font-size: var(--t-s); }
 .proxima .boton { margin-top: 10px; }
 /* Semana de héroe */
@@ -2676,6 +2676,20 @@ html:has(#modo-remo:not([hidden])), html:has(#modo-remo:not([hidden])) body { ov
 .hoja-celebra { margin: 4px 0 12px; display: grid; gap: 10px; }
 .hoja-celebra[hidden] { display: none; }
 .hoja-celebra .celebra-momento { margin: 0; }
+.celebra-linea { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 14px; border-radius: var(--r-medio); font-size: var(--t-s); color: var(--texto);
+  border: 1px solid var(--laton, var(--acento)); background: color-mix(in srgb, var(--laton, var(--acento)) 10%, var(--panel)); }
+.celebra-linea .ico { width: 20px; height: 20px; flex: none; color: var(--laton, var(--moneda)); }
+.celebra-linea b { font-weight: 800; }
+:root[data-tema="contraste"] .celebra-linea { border: 2px solid var(--borde); background: var(--panel); }
+/* D-5: la XP en una línea, con el nivel; el resto del juego va en «Cómo la ganaste». */
+.xp-linea { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; }
+.xp-nivel-chip { margin-left: auto; font-size: var(--t-s); font-weight: 800; color: var(--texto-suave); }
+.proxima-cerca { margin-top: 8px; }
+#hoja-proxima > .proxima-cerca:first-child { margin-top: 0; }
+.hoja-capacidad .metricas.compacta { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hoja-capacidad .metrica .etq { white-space: normal; }
+.hoja-capacidad .metrica .valor { font-size: var(--t-m); overflow-wrap: anywhere; }
+#hoja-proxima > .proxima:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .celebra-cofre { border: 1px solid color-mix(in srgb, var(--laton, var(--acento)) 60%, var(--borde)); border-radius: var(--r-medio); background: var(--panel); overflow: hidden; }
 .cofre-boton { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 10px 14px; border: 0; background: none; color: var(--texto); font: inherit; text-align: left; cursor: pointer; }
 .cofre-boton:focus-visible { outline: 3px solid var(--laton, var(--acento)); outline-offset: -3px; }

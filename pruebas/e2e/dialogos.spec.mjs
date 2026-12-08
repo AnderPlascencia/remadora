@@ -126,7 +126,8 @@ test('carrera de 2000 m: sin voz de rivales tras la meta, el puesto nombra al de
   await expect(ui(page).hoja).toBeVisible();
   await avanzar(page, 3_000);
   if (await page.locator('.celebra-epica').isVisible()) await page.locator('[data-celebra-seguir]').click();
-  const podio500 = await page.locator('#hoja-podio').innerText();
+  // El podio va plegado en «Ver detalle» (D-5): se compara su texto, no lo que se ve.
+  const podio500 = (await page.locator('#hoja-podio').textContent()).trim();
   await ui(page).hojaCerrar.click();
   await avanzar(page, 2_000);
 
@@ -152,7 +153,7 @@ test('carrera de 2000 m: sin voz de rivales tras la meta, el puesto nombra al de
   await page.evaluate(() => {
     window.__podios = [];
     const caja = document.getElementById('hoja-podio');
-    new MutationObserver(() => { if (!caja.hidden && caja.textContent.trim()) window.__podios.push(caja.innerText); })
+    new MutationObserver(() => { if (!caja.hidden && caja.textContent.trim()) window.__podios.push(caja.textContent.trim()); })
       .observe(caja, { childList: true, subtree: true, characterData: true, attributes: true });
   });
   await page.locator('#fin-dialogo button').filter({ hasText: /Terminar/ }).first().click();
