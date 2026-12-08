@@ -186,6 +186,14 @@ export function delProgramaHoy(s) {
   return P.delPlanEnSuSemana(leerPrograma(), s) || undefined;
 }
 
+// D-15: ni con la semana completa ni dos días seguidos.
+function avisoSinHistorial(prog, sesiones, hoyClave) {
+  const ayer = E.claveDia(new Date(`${hoyClave}T12:00`).getTime() - 86_400_000);
+  if (prog.avisoSinHistorial === ayer) return false;
+  const { semana, pendientes } = P.semanaFlexible(prog, sesiones);
+  return !(semana.length && !pendientes.length);
+}
+
 // Tarjeta «Hoy»: lo que vas a remar al pulsar Empezar, y una sugerencia si hay algo mejor que hacer.
 let hoyTurno = 0;
 export async function pintarHoy(ent = estado.entrenamientoPrevio) {
@@ -319,7 +327,8 @@ export async function pintarHoy(ent = estado.entrenamientoPrevio) {
   if (prog?.proponerRehacer === E.claveDia(Date.now()) && prog.objetivo) {
     // Regreso tras 3 semanas o más (etapa 14): rehacer el plan desde hoy, a tu nivel de ahora.
     sug = { texto: A.textoRegreso('largo', prog.regreso?.dias ?? 21), boton: 'Rehacer plan', accion: () => rehacerPlan(prog, { ajustar: true, aviso: 'Rehice tu plan desde hoy' }) };
-  } else if (prog?.sinHistorial && prog.objetivo && desdePlan >= 4 && dia?.fuente !== 'terminado') {
+  } else if (prog?.sinHistorial && prog.objetivo && desdePlan >= 4 && dia?.fuente !== 'terminado' && avisoSinHistorial(prog, sesiones, hoyClave)) {
+    if (prog.avisoSinHistorial !== hoyClave) guardarPrograma({ ...leerPrograma(), avisoSinHistorial: hoyClave });
     sug = { texto: 'Tu plan se armó sin historial. ¿Lo ajusto a lo que remas ahora?', boton: 'Ajustar', accion: () => rehacerPlan(prog, { ajustar: true }) };
   } else if (riesgo) {
     // Riesgo de abandono (etapa 30): una sola vez, con una salida fácil y sin reproches.
