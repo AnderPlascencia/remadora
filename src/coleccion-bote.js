@@ -204,7 +204,7 @@ export const EFECTO_LEGENDARIO = {
   pirata: '+4 m cada vez que adelantas a un fantasma',
   samurai: '+1 m por cada minuto seguido remando sin pausas',
   polinesio: '+3 m cada 500 m',
-  romano: '+2 m por día de racha del plan (hasta 7)',
+  romano: '+2 m por día siguiendo tu plan (hasta 7)',
 };
 export function ventajaTexto(x, id = x?.id) {
   if (!x) return '';

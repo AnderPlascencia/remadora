@@ -1,12 +1,14 @@
 // Guía rápida y consejos de la primera visita a cada pestaña.
-import * as G from '../guia.js';
 import { $, ajustes, ico, toast } from '../ui.js';
 import { estado } from '../estado.js';
 import { irA } from '../navegacion.js';
 
 // ---------- Guía rápida y consejos de la primera visita a cada pestaña ----------
 const NOMBRE_VISTA = { entrenar: 'Entrenar', entrenamientos: 'Planes', heroe: 'Héroe', historial: 'Progreso', ajustes: 'Ajustes' };
-let temaGuia = G.TEMAS[0].clave;
+// La guía (textos de todas las pestañas) se baja la primera vez que hace falta: no va en la primera carga.
+let G = null;
+const cargarGuia = async () => (G ??= await import('../guia.js'));
+let temaGuia = null;
 function pintarGuia() {
   const t = G.tema(temaGuia) || G.TEMAS[0];
   const i = G.TEMAS.indexOf(t);
@@ -23,8 +25,9 @@ function pintarGuia() {
   </article>`;
   $('#guia-chips [aria-pressed="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
-function abrirGuia(clave = G.TEMAS[0].clave) {
-  temaGuia = clave;
+async function abrirGuia(clave) {
+  await cargarGuia();
+  temaGuia = clave || G.TEMAS[0].clave;
   pintarGuia();
   $('#guia').hidden = false;
   $('#guia .hoja').focus();
@@ -42,7 +45,8 @@ export function arrancarAyuda() {
   });
   $('#btn-guia').addEventListener('click', () => abrirGuia());
   $('#btn-repetir-inicio').addEventListener('click', async () => (await import('./inicio.js')).abrirInicio({ repetir: true }));
-  $('#btn-consejos').addEventListener('click', () => {
+  $('#btn-consejos').addEventListener('click', async () => {
+    await cargarGuia();
     for (const v of Object.keys(G.CONSEJO_DE_VISTA)) { ajustes.escribir(`consejo-${v}`, '0'); ajustes.escribir(`consejoVisto-${v}`, '0'); }
     ajustes.escribir('ayudaGestos', '0');
     toast('Los consejos vuelven a salir al abrir cada pestaña');
@@ -51,8 +55,12 @@ export function arrancarAyuda() {
 }
 export const CONSEJO_VISITAS = 2;
 // Una tarjeta arriba de la pestaña las primeras veces que la abres: qué hay aquí, con un botón a la guía.
-export function mostrarConsejo(vista) {
+let pedidoConsejo = 0;
+export async function mostrarConsejo(vista) {
   document.querySelectorAll('.consejo').forEach((x) => x.remove());
+  const pedido = ++pedidoConsejo;
+  await cargarGuia();
+  if (pedido !== pedidoConsejo) return; // entretanto se abrió otra pestaña
   const t = G.consejoDe(vista);
   // Ni a media sesión ni con el teléfono en horizontal: ahí cada línea de alto cuenta.
   // El día de la bienvenida, Entrenar va sin consejo: sale la próxima vez que abras la app.

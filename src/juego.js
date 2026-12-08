@@ -705,7 +705,7 @@ export const esClaveSugerida = (s) => esHistoriaNueva(s) && !s.delPrograma && TI
 export const ganaAltaMar = (s) => !s.carreraSinTerminar && (s.rivales || (s.rival ? [s.rival] : [])).some((r) => r.dificultad === 'altamar' && r.diferencia > 0);
 // Entrenamiento que prepara el botón «Enfrentar» de cada jefe.
 export const PRUEBA_JEFE = { p500: 'base:prueba-500', p2000: 'base:prueba-2000', pftp: 'base:prueba-ftp', mejor500: 'base:prueba-500', mejor2000: 'base:prueba-2000' };
-export const REQ_TEXTO = { sesiones: 'Sesiones', km: 'Kilómetros', z2min: 'Minutos en zona 2', z4min: 'Minutos en zona 4+', fantasmas: 'Fantasmas vencidos', racha: 'Días seguidos cumpliendo el plan' };
+export const REQ_TEXTO = { sesiones: 'Sesiones', km: 'Kilómetros', z2min: 'Minutos en zona 2', z4min: 'Minutos en zona 4+', fantasmas: 'Fantasmas vencidos', racha: 'Días siguiendo tu plan' };
 
 // «Vence a las 4 clases» desde v0.44.1: cuántas clases distintas puedes contar si cada carrera aporta una sola
 // (emparejamiento máximo entre carreras ganadas y clases vencidas en ellas). carreras = [[clase, …], …].

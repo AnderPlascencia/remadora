@@ -113,6 +113,14 @@ export function nuevosRecords(sesion, previas) {
   return lista;
 }
 
+// D-16: la voz nombra solo el récord principal (la primera vez en una distancia es «primera marca», no récord).
+const ORDEN_VOZ = ['t2000', 't5000', 't500', 'w20', 'w5', 'w1', 'dist', 'wmax'];
+const NOMBRE_VOZ = { t500: 'en 500 metros', t2000: 'en 2000 metros', t5000: 'en 5000 metros', w1: 'de potencia en 1 minuto', w5: 'de potencia en 5 minutos', w20: 'de potencia en 20 minutos', wmax: 'de potencia máxima', dist: 'de distancia' };
+export function recordHablado(recs) {
+  const r = ORDEN_VOZ.map((k) => recs.find((x) => x.clave === k && x.anterior != null)).find(Boolean);
+  return r ? `Nuevo récord ${NOMBRE_VOZ[r.clave]}` : '';
+}
+
 // Diferencias con la última vez que se hizo el mismo entrenamiento (o null si no hay).
 export function compararConAnterior(sesion, previas) {
   const anterior = previas
@@ -794,6 +802,9 @@ export function esExigente(s, ftp) {
 export function ftpAutomaticoDe(s, previas = [], { ftp = 0, estimado = false, dePerfil = false } = {}) {
   if (!s || s.pruebaWatts || (s.duracion || 0) < 600) return null;
   if (ftp > 0 && !estimado && !dePerfil) return null;
+  // C-16: con un FTP (de perfil o estimado) solo lo recalcula una prueba a tope de 2000 m o 20 min; un fondo no.
+  // Sin FTP, la primera sesión lo fija (sin él no hay rangos). Subirlo con lo remado se propone en Hoy (revisarFtp).
+  if (ftp > 0 && !/^Prueba (2000 m|20 min)/.test(s.entrenamiento || '')) return null;
   if (ftp > 0 && dePerfil) {
     if (!esExigente(s, ftp)) return null;
     const nuevo = Math.round(ftpDeSesion(s));

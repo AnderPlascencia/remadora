@@ -74,6 +74,6 @@ test('una sola racha y un solo «qué toca»: el resumen dice la próxima del pl
   await expect(page.locator('#hoja-proxima .proxima')).toContainText(/Próxima de tu plan: .+, (mañana|el \w+)/);
   await page.reload();
   await ui(page).tabProgreso.click();
-  await expect(page.locator('#racha-etq')).toHaveText(/cumpliendo tu plan/);
+  await expect(page.locator('#racha-etq')).toHaveText(/siguiendo tu plan/);
   await expect(page.locator('#vista-historial')).not.toContainText('días seguidos remando');
 });

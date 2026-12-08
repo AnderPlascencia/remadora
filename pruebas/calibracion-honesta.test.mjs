@@ -50,8 +50,9 @@ test('una prueba de 2000 m sí cuenta como marca, también desde el resumen', ()
   assert.equal(est.t, t);
 });
 
-test('un fondo suave nunca baja el FTP del perfil; uno exigente sí lo ajusta', () => {
-  const suave = sesion(AHORA, [[300, 100], [1200, 125], [300, 100]]);
+test('un fondo suave nunca baja el FTP del perfil; una prueba exigente sí lo ajusta', () => {
+  // C-16 (diálogos, dic-2026): con FTP, solo una prueba de 2000 m o 20 min lo recalcula; un fondo nunca.
+  const suave = sesion(AHORA, [[300, 100], [1200, 125], [300, 100]], { entrenamiento: 'Prueba 20 min' });
   const op = { ftp: 200, estimado: true, dePerfil: true };
   assert.equal(E.esExigente(suave, 200), false);
   assert.equal(E.ftpAutomaticoDe(suave, [], op), null, 'el FTP del perfil se queda');
@@ -59,8 +60,9 @@ test('un fondo suave nunca baja el FTP del perfil; uno exigente sí lo ajusta', 
   const duroPulso = { ...suave, rpePulso: 8 };
   assert.equal(E.ftpAutomaticoDe(duroPulso, [], op), Math.round(125 * 0.95));
   // Con watts por encima del perfil, sube.
-  const fuerte = sesion(AHORA, [[300, 100], [1200, 230], [300, 100]]);
+  const fuerte = sesion(AHORA, [[300, 100], [1200, 230], [300, 100]], { entrenamiento: 'Prueba 2000 m' });
   assert.equal(E.ftpAutomaticoDe(fuerte, [], op), Math.round(230 * 0.95));
+  assert.equal(E.ftpAutomaticoDe({ ...fuerte, entrenamiento: 'Fondo 25 min' }, [], op), null, 'un fondo no lo recalcula');
   // Con un FTP de prueba, nada lo cambia solo.
   assert.equal(E.ftpAutomaticoDe(fuerte, [], { ftp: 200 }), null);
   // Sin FTP, la primera sesión de 10 min o más lo fija.
@@ -69,7 +71,7 @@ test('un fondo suave nunca baja el FTP del perfil; uno exigente sí lo ajusta', 
 });
 
 test('el FTP estimado sube con la mediana de tus 3 mejores, no con un solo día bueno', () => {
-  const de = (w, dias) => sesion(AHORA - dias * DIA, [[300, 100], [1200, w], [300, 100]]);
+  const de = (w, dias) => sesion(AHORA - dias * DIA, [[300, 100], [1200, w], [300, 100]], { entrenamiento: 'Prueba 20 min' });
   const previas = [de(175, 9), de(180, 6), de(185, 3)];
   const op = { ftp: 180, estimado: true };
   // Un día de 260 W: las 3 mejores son 260, 185 y 180 → mediana 185·0,95 ≈ 176, no pasa de 180.

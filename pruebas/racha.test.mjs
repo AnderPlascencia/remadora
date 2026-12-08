@@ -75,7 +75,7 @@ const cal = { '2026-11-09': 'A', '2026-11-10': '', '2026-11-11': 'B', '2026-11-1
 }
 // «Mar abierto» pide 4 días seguidos cumpliendo el plan.
 assert.deepEqual(J.REQ_MAR_ABIERTO, ['racha', 4]);
-assert.equal(J.REQ_TEXTO.racha, 'Días seguidos cumpliendo el plan');
+assert.equal(J.REQ_TEXTO.racha, 'Días siguiendo tu plan');
 
 // F2 (diálogos, dic-2026): al volver tras semanas sin remar, los descansos de la semana nueva no hacen racha.
 // Antes, el miércoles 30-dic la voz decía «Si cumples hoy, llevas 3 días de racha» (lun y mar «descansos cumplidos»).
