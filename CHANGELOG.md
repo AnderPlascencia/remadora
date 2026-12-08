@@ -8,6 +8,7 @@ Diálogos, etapa 2: menos frases durante el entreno y en las primeras sesiones.
 
 - **La racha se llama «N días siguiendo tu plan»** (decisión de Ander): cuenta los descansos respetados, y «3 días de racha» tras remar lunes y miércoles parecía un error. Ya no se dice cada día al empezar: solo en sus hitos (7, 14, 21, 30… días).
 - **Antes de remar, dos frases**: el propósito y el primer bloque. Los fantasmas solo se nombran si hoy hay carrera. El jefe se dice al acabar el calentamiento, no al arrancar en frío; al elegir su prueba el aviso dice «Listo: hoy te enfrentas al draugr del muelle», y la tarjeta Hoy también lo nombra.
+- El menú de abajo vuelve a medir sus palabras cuando la fuente llega tarde: con la red lenta, a 360 px se quedaba solo con iconos aunque las palabras cupieran (y hacía fallar una prueba en CI).
 - Fuera «Tres cuartos de la sesión del plan. La misión Fiel al plan está cerca». La hazaña de tu clase se dice por voz solo al 50 %; el 100 % se celebra en el resumen.
 - **Frases de clase: como mucho una cada 8 minutos**, solo en calma o en los descansos y alternando con los consejos de técnica (decisión de Ander). Nunca en VO2, sprints ni pruebas. Fuera los ánimos genéricos («¡Fuerte! Cada palada cuenta»).
 - **Pruebas**: nada de «Aprieta» en el primer 60 %; después, una sola vez, «Mantén, el final se gana ahora», comparando con tu último 500 m.

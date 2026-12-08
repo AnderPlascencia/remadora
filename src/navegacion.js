@@ -72,7 +72,9 @@ function vigilarEtiquetas() {
   const ro = new ResizeObserver(() => { cancelAnimationFrame(pendiente); pendiente = requestAnimationFrame(revisar); });
   ro.observe($('.nav-inferior'));
   ro.observe(document.documentElement);
+  // Una fuente que llega tarde (Saga, red lenta) cambia el ancho de las palabras sin cambiar el del menú: se vuelve a medir.
   document.fonts?.ready.then(ajustarEtiquetas);
+  document.fonts?.addEventListener?.('loadingdone', ajustarEtiquetas);
 }
 
 // Ayudas de un toque («?»): explican un término sin llenar la pantalla de párrafos.

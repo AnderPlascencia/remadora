@@ -131,6 +131,19 @@ for (const c of CASOS) {
   });
 }
 
+test('si la fuente llega tarde, el menú vuelve a medir sus palabras y no se queda solo con iconos', { tag: '@diseno' }, async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 792 });
+  await abrirApp(page);
+  await completarBienvenida(page);
+  // Antes de cargar la fuente, la de reserva del sistema es más ancha (en Linux, DejaVu): se simula con espaciado.
+  const ancha = await page.addStyleTag({ content: '.nav-inferior [role=tab] span { letter-spacing: 4px; }' });
+  await page.evaluate(() => document.fonts.dispatchEvent(new Event('loadingdone')));
+  await expect(page.locator('.nav-inferior')).toHaveClass(/solo-iconos/);
+  await ancha.evaluate((e) => e.remove());
+  await page.evaluate(() => document.fonts.dispatchEvent(new Event('loadingdone')));
+  await expect(page.locator('.nav-inferior')).not.toHaveClass(/solo-iconos/);
+});
+
 test('de 360 a 1920 px de ancho ninguna pantalla se desborda y el contenido no queda bajo el menú', { tag: '@diseno' }, async ({ page }) => {
   test.setTimeout(180_000);
   await abrirApp(page);
