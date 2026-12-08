@@ -11,6 +11,7 @@ import * as O from '../objetos.js';
 import * as V from '../ventajas.js';
 import * as B from '../base.js';
 import * as C from '../consejos.js';
+import * as Cap from '../capacidades.js';
 import {
   $, ajustes, cargarVista, citaGuardada, contarHasta, descargar, escaparHtml, fechaCorta, formatoMeta, ftp, ico, miles, perfil, pestanasConTeclado, sinMovimiento, toast, vibrar,
 } from '../ui.js';
@@ -163,7 +164,6 @@ export function arrancarHeroe() {
     const { per, h } = await estadoHeroe();
     if (tienePaisaje(per, id)) {
       guardarPersonaje({ paisaje: id });
-      toast(`Tus carreras ahora son en: ${PAISAJES[id].nombre}.`);
     } else {
       const cambios = comprarPaisaje(per, id, h.monedas);
       if (!cambios) return;
@@ -189,10 +189,8 @@ export function arrancarHeroe() {
     const x = CB.PIEZAS[id] || VELAS[id];
     if (b.dataset.quitar != null) {
       guardarPersonaje(CB.equipar(per, clase, tipo, null));
-      toast(tipo === 'vela' ? 'Tu bote vuelve a su vela clásica.' : `Quitaste ${x.nombre}.`);
     } else if (CB.PIEZAS[id] ? CB.tienePieza(per, id, ctx) : tieneVelas(per, id)) {
       guardarPersonaje(CB.equipar(per, clase, tipo, id));
-      toast(`Tu bote ahora lleva: ${x.nombre}.`);
     } else {
       const cambios = CB.PIEZAS[id] ? CB.comprarPieza(per, id, h.monedas) : comprarVelas(per, id, h.monedas);
       if (!cambios) return;
@@ -517,6 +515,7 @@ export async function pintarAtrSesion(s, previas, resumen) {
   // Lo próximo va justo después del esfuerzo, antes del juego (etapa 6); los logros se quedan con la XP.
   $('#hoja-proxima').hidden = !prox;
   $('#hoja-proxima').innerHTML = prox;
+  if (r.fuera && s.muestras?.length && Cap.avisoIntensidad(s, Cap.tipoSesion(s, ftp()))) r.fuera = null;
   caja.hidden = !r.logros.length && !r.cerca.length && !r.fuera;
   // Fuera del plan (día suave remado fuerte): primero y en ámbar, sin puntos.
   const fuera = r.fuera ? `<p class="aviso fuera-plan">${ico(r.fuera.icono)}<span><b>${escaparHtml(r.fuera.titulo)}</b> ${escaparHtml(r.fuera.detalle)}</span></p>` : '';

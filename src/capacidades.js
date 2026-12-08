@@ -110,6 +110,13 @@ export function tituloCapacidad(tipo, tipoPlan) {
   return { etiqueta: plan ? 'Tus watts parecieron de' : 'Entrenaste', plan };
 }
 
+// C-17: un día suave remado duro lo dice solo el bloque de capacidad.
+export function avisoIntensidad(s, tipo) {
+  const { plan } = tituloCapacidad(tipo, s.tipoPlan);
+  if (!plan || DURAS.has(s.tipoPlan) || !DURAS.has(tipo)) return null;
+  return `Hoy tocaba ${plan.simple.toLowerCase()} y remaste a ritmo de ${TIPOS[tipo].simple.toLowerCase()}. Mañana, suave.`;
+}
+
 // Resumen honesto (ronda 2, UX2-17): una sesión del plan cortada antes del 80 % no se titula como si se hubiera
 // hecho («Fondo · 1 de 38 min»), y un fondo con el pulso medio en zona 4 o 5 lo dice sin regañar.
 // Devuelve { corta: { hechos, plan } (minutos) | null, zonaAlta: zona de pulso | null }.

@@ -242,6 +242,29 @@ export function enRango(bloque, watts, spm, ftp, split = 0, fc = 0) {
   return 'dentro';
 }
 
+// C-20: indicador con histéresis: cambia si sales con margen (3 % o 5 W) o tras 3 s al otro lado.
+export const HISTERESIS_S = 3;
+function conMargen(b, watts, spm, ftp, split, fc, k) {
+  return enRango(b, watts + k * Math.max(5, watts * 0.03), spm + k, ftp, split - k * split * 0.03, fc + 2 * k);
+}
+export function crearIndicadorRango() {
+  let bloque;
+  let mostrado = null;
+  let cand = null;
+  let desde = 0;
+  return (b, watts, spm, ftp, split = 0, fc = 0, t = Date.now() / 1000) => {
+    const crudo = enRango(b, watts, spm, ftp, split, fc);
+    if (b !== bloque || crudo == null || mostrado == null) { bloque = b; mostrado = crudo; cand = null; return mostrado; }
+    if (crudo === mostrado) { cand = null; return mostrado; }
+    const claro = crudo === 'dentro'
+      ? conMargen(b, watts, spm, ftp, split, fc, 1) === 'dentro' && conMargen(b, watts, spm, ftp, split, fc, -1) === 'dentro'
+      : conMargen(b, watts, spm, ftp, split, fc, crudo === 'alto' ? -1 : 1) === crudo;
+    if (cand !== crudo) { cand = crudo; desde = t; }
+    if (claro || t - desde >= HISTERESIS_S) { mostrado = crudo; cand = null; }
+    return mostrado;
+  };
+}
+
 // ---------- % del tiempo en rango ----------
 // Solo cuentan los bloques de trabajo: el calentamiento, los descansos y el enfriamiento tienen un rango de guía,
 // pero quedarse fuera ahí no dice nada de cómo hiciste la sesión (en un descanso de 15 s el volante ni siquiera

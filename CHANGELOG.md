@@ -2,6 +2,16 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.165.0 · 2026-12-08
+
+Diálogos, etapa 3 (primera parte): avisos más tranquilos.
+
+- **El indicador «Baja la potencia / En rango» ya no parpadea** cerca del borde (C-20). Cambia al momento si te sales con margen (3 % o 5 W) y, si no, tras 3 s seguidos al otro lado. Antes podía cambiar hasta 10 veces en 20 s. El % en rango de la sesión se mide igual que antes.
+- **«Batería anaeróbica al 20 %. Dosifica»** solo en pruebas y metas de distancia (C-8). En un VO2 o unos sprints, vaciarla es lo que se busca.
+- **Un solo mensaje sobre la intensidad** (C-17). Si un día suave del plan sale a ritmo de series, el bloque de capacidad lo dice una vez («Hoy tocaba fondo y remaste a ritmo de series fuertes. Mañana, suave») y el de atributos no lo repite.
+- «Tu plan se armó sin historial. ¿Lo ajusto?» ya no sale el día que la semana está completa ni dos días seguidos (D-15).
+- Tienda (D-8): comprar ya equipa y lo dice una vez; elegir, equipar o quitar no lleva aviso, porque el botón ya muestra «En uso».
+
 ## 0.164.0 · 2026-12-08
 
 Diálogos: retos de calidad en los días intensos (C-10 y C-11, propuesta del entrenador).

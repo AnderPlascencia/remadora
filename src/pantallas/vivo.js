@@ -68,6 +68,8 @@ function textoIndicador(rango, potencia) {
   return '';
 }
 
+const indicadorRango = Ent.crearIndicadorRango();
+
 // Calentamiento, enfriamiento, fondo y demás bloques suaves: salirse del rango es un aviso (ámbar), no una alarma (rojo).
 function bloqueSuave(b) {
   if (!b) return false;
@@ -433,7 +435,7 @@ function pintarRango() {
     $('#mr-rango-pie').textContent = pctSes != null ? `En rango ${pctSes}% de la sesión` : '';
     return;
   }
-  const indicador = Ent.enRango(b, actual.watts, actual.spm, ftp(), actual.split, actual.fc);
+  const indicador = indicadorRango(b, actual.watts, actual.spm, ftp(), actual.split, actual.fc);
   if (indicador) caja.classList.add(indicador);
   caja.classList.toggle('suave', bloqueSuave(b));
   $('#mr-rango-etq').textContent = m.etq;
@@ -519,7 +521,9 @@ export function vigilarTipoSesion(t) {
     const w = actual.watts;
     estado.sesion.wBal = Math.min(wPrima, w > cp ? estado.sesion.wBal - (w - cp) : estado.sesion.wBal + ((wPrima - estado.sesion.wBal) * (cp - w)) / wPrima);
     const pct = (100 * estado.sesion.wBal) / wPrima;
-    if (pct < 20 && !estado.sesion.avisoBateria) { estado.sesion.avisoBateria = true; hablar('Batería anaeróbica al 20 por ciento. Dosifica', { clave: 'bateria', cadaSeg: 60, capa: 2 }); }
+    // C-8: solo en pruebas y metas de distancia.
+    const dosificar = estado.sesion.tipoPlan === 'prueba' || estado.sesion.guion === 'prueba' || estado.entrenamientoActivo?.objetivo?.metrica === 'distancia';
+    if (pct < 20 && dosificar && !estado.sesion.avisoBateria) { estado.sesion.avisoBateria = true; hablar('Batería anaeróbica al 20 por ciento. Dosifica', { clave: 'bateria', cadaSeg: 60, capa: 2 }); }
     if (pct > 60) estado.sesion.avisoBateria = false;
   }
   // Al minuto 5: si el pulso va 5 lpm o más por encima de lo normal a los mismos watts, hoy los rangos bajan un 5 %.
@@ -828,7 +832,7 @@ function pintarBloque(t) {
   $('#mr-resta').textContent = resta;
   $('#mr-resta-etq').textContent = `Bloque ${i + 1}/${estado.sesion.plan.length} · ${siguiente ? `luego ${Ent.textoMeta(siguiente, f, fcRef())}` : 'el último'}`;
   $('#mr-barra').style.width = `${100 * info.fraccion}%`;
-  marcarRango(Ent.enRango(b, actual.watts, actual.spm, f, actual.split, actual.fc), !!Ent.rangoWatts(b, f), bloqueSuave(b));
+  marcarRango(indicadorRango(b, actual.watts, actual.spm, f, actual.split, actual.fc), !!Ent.rangoWatts(b, f), bloqueSuave(b));
 }
 
 // Las dos gráficas en vivo (Entrenar y modo remo) solo dibujan lo nuevo de cada segundo.

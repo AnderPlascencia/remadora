@@ -289,10 +289,11 @@ function pintarCapacidadSesion(s) {
   const cab = corta ? `<span class="etq">Empezaste</span><b>${nombre} · ${corta.hechos} de ${corta.plan} min</b>`
     : `<span class="etq">${etiqueta}</span><b>${nombre}</b>`;
   const pulso = zonaAlta ? `<p class="ayuda hc-pulso">Tu pulso medio fue de zona ${zonaAlta.n} (${zonaAlta.nombre.toLowerCase()}); los fondos rinden más en zona 2.</p>` : '';
-  const aviso = (plan && !corta ? `<p class="ayuda hc-plan">El plan era de ${(avanzado() ? plan.nombre : plan.simple).toLowerCase()}; abajo, lo que dicen tus watts.</p>` : '') + pulso;
+  const intensidad = corta ? null : Cap.avisoIntensidad(s, a.tipo);
+  const aviso = (intensidad ? `<p class="ayuda hc-plan">${intensidad}</p>` : plan && !corta ? `<p class="ayuda hc-plan">El plan era de ${(avanzado() ? plan.nombre : plan.simple).toLowerCase()}; abajo, lo que dicen tus watts.</p>` : '') + pulso;
   caja.innerHTML = `<div class="hc-cabecera">${cab}</div>${aviso}
     <div class="metricas compacta">${a.datos.map((d) => `<div class="metrica" title="${escaparHtml(d.ayuda)}"><span class="etq">${escaparHtml(d.etq)}</span><span class="valor">${d.valor}</span></div>`).join('')}</div>
-    <p class="ayuda">${a.lectura}</p>`;
+    ${intensidad ? '' : `<p class="ayuda">${a.lectura}</p>`}`;
 }
 // Gráficas de la hoja: se dibujan cuando el detalle está abierto (un lienzo plegado no tiene tamaño).
 function dibujarHojaGraficas(s) {
