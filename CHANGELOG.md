@@ -2,6 +2,14 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.164.0 · 2026-12-08
+
+Diálogos: retos de calidad en los días intensos (C-10 y C-11, propuesta del entrenador).
+
+- **En un VO2, unos sprints o un umbral, el reto ya no pide más carga.** Fuera «Un sprint de 20 s por encima de X W, al final» y «Aguanta 2 min por encima de X W»: sumaban series fuera del plan y empujaban a salirse del rango. Ahora el reto es **series parejas**: que la última serie no baje más de un 10 % de la primera, con la sesión completa y en rango el 70 % o más. Da +5 de Agilidad en VO2 y sprints, y +5 de Fuerza en umbral. Cuenta desde hoy; lo anterior no cambia.
+- El resumen lo dice primero («Series parejas: la última, solo un 3 % por debajo de la primera») y, si la última cayó, «Sal un poco más contenido en la primera». Ya no ofrece «Un sprint de 20 s al final ya cuenta».
+- La cadencia estable ya la premia la Técnica (potencia pareja y cadencia estable en cada ventana de 30 s), así que no se duplica como reto.
+
 ## 0.163.0 · 2026-12-08
 
 Diálogos, etapa 2: menos frases durante el entreno y en las primeras sesiones.

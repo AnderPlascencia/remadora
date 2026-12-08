@@ -4,7 +4,7 @@
 // Nada de esto cambia tus métricas reales: solo el juego.
 /** @import { Capitulo, Hazana, OpcionesAtributos, OpcionesJuego, OpcionesRivales } from '../tipos/datos' */
 import { VIKINGO_PALADA_DESDE, CLASES_JUSTAS_DESDE, SLOTS_SENDA, NIVEL_SENDA, grado, sendaEn, gradosEn, puntosDeNivel, puntosGastados, xpTalentos, SLOTS, GRADOS_MAX, costeDe, motivoBloqueo, puntosSobrantes, MONEDAS_POR_PUNTO } from './talentos.js';
-import { estres, claveDia, RECORDS, mejorTiempoDe, factorIntensidadDe, mejoraPct, SOLO_TU_DESDE, nMuestras, segundosCon, ftpDeSesion } from './estadisticas.js';
+import { estres, claveDia, RECORDS, mejorTiempoDe, factorIntensidadDe, mejoraPct, SOLO_TU_DESDE, nMuestras, segundosCon, ftpDeSesion, sumaEn } from './estadisticas.js';
 import { tipoSesion } from './capacidades.js';
 import * as XC from './xp-carga.js';
 import { tecnicaDeSesion, TOPE_MIN as TOPE_TECNICA_MIN } from './tecnica.js';
@@ -75,6 +75,41 @@ export const esEconomia2 = (fecha) => claveDia(fecha) >= ECONOMIA_DESDE;
 // Monedas de un logro el día que se gana: los de las primeras semanas (monedas2) pagan la mitad desde ECONOMIA_DESDE.
 export const monedasHazana = (h, fecha = Date.now()) => (h.monedas2 != null && esEconomia2(fecha) ? h.monedas2 : h.monedas);
 export const TIPOS_INTENSOS = new Set(['umbral', 'vo2', 'sprint', 'prueba']);
+// C-10 (diálogos, decisión del entrenador): en los días intensos, el reto es la calidad de las series, no sumar carga.
+// Series parejas: la última serie de trabajo a menos del 10 % de la primera, la sesión completa y (si tiene rango) en
+// rango el 70 % o más. Suma Agilidad en VO2 y sprints y Fuerza en umbral. Desde este día; lo anterior no cambia.
+export const CALIDAD_DESDE = '2026-12-08';
+export const CAIDA_MAX = 0.1;
+export const PUNTOS_PAREJAS = 5;
+const NO_SERIE = /calentamiento|enfriamiento|descanso|activaci|recupera/i;
+// Índices de las series de trabajo: los bloques con la meta más alta (en split, la más rápida), sin calentamiento ni descansos.
+export function seriesDeTrabajo(bloques) {
+  const t = (bloques || []).map((b, i) => ({ b, i })).filter(({ b }) => b.metrica && b.metrica !== 'spm' && !/^fc/.test(b.metrica) && !NO_SERIE.test(b.nombre || ''));
+  const k = ({ b }) => (b.metrica === 'split' ? -b.min : b.min) || 0;
+  const tope = Math.max(...t.map(k));
+  return t.filter((x) => k(x) === tope).map((x) => x.i);
+}
+// { n, caida } de las series de una sesión (con las muestras o con s.res.bw), o null si no tiene 2 series medibles.
+export function seriesParejas(s) {
+  const idx = seriesDeTrabajo(s.bloques);
+  if (idx.length < 2) return null;
+  let bw = s.res?.bw;
+  if (s.muestras?.length) {
+    let t = 0;
+    bw = s.bloques.map((b) => { const ini = t; t += b.duracion || 0; return sumaEn(s.muestras, ini, t); });
+  }
+  const media = (i) => (bw?.[i]?.[0] >= 10 ? bw[i][1] / bw[i][0] : 0);
+  const a = media(idx[0]);
+  const z = media(idx.at(-1));
+  return a && z ? { n: idx.length, caida: 1 - z / a } : null;
+}
+export const atributoParejas = (tipo) => (tipo === 'vo2' || tipo === 'sprint' ? 'agilidad' : 'fuerza');
+function parejasCumplidas(s) {
+  if (claveDia(s.fecha) < CALIDAD_DESDE || !TIPOS_INTENSOS.has(s.tipoPlan) || s.tiempoMeta == null) return 0;
+  if (s.pctEnRango != null && s.pctEnRango < 70) return 0;
+  const p = seriesParejas(s);
+  return p && p.caida < CAIDA_MAX ? 1 : 0;
+}
 export const esSuaveDelPlan = (s) => claveDia(s.fecha) >= SUAVE_SIN_ZONAS_DESDE && !!s.delPrograma && !!s.tipoPlan && !TIPOS_INTENSOS.has(s.tipoPlan);
 export const XP_MEJORA_REAL = 250;
 export const MONEDAS_MEJORA_REAL = 50;
@@ -98,8 +133,8 @@ export const REGRESO_SESIONES = 3;
 const vatios = (f, pct) => (f ? `${Math.round(f * pct)} W` : `el ${Math.round(pct * 100)} % de tu FTP`);
 export function comoSubir(clave, f = 0) {
   return {
-    fuerza: [`Cada minuto por encima de ${vatios(f, 0.91)} (zona 4 o más): +1,2`, 'Ganar una carrera en Alta mar: +3'],
-    agilidad: [`Cada 20 s por encima de ${vatios(f, 1.06)}: +1`, 'Un 500 m a fondo en menos de 2:30: +5', 'Cada fantasma que vences: +2'],
+    fuerza: [`Cada minuto por encima de ${vatios(f, 0.91)} (zona 4 o más): +1,2`, 'Ganar una carrera en Alta mar: +3', 'Series parejas en un umbral (la última a menos del 10 % de la primera): +5'],
+    agilidad: [`Cada 20 s por encima de ${vatios(f, 1.06)}: +1`, 'Un 500 m a fondo en menos de 2:30: +5', 'Cada fantasma que vences: +2', 'Series parejas en un VO2 o sprints (la última a menos del 10 % de la primera): +5'],
     resistencia: [`Cada minuto entre ${vatios(f, 0.56)} y ${vatios(f, 0.9)} (zonas 2 y 3): +0,5`, 'Sesiones de 20 min o más: +4'],
     recuperacion: ['Un día de descanso después de un día duro: +4', `Una sesión suave (media por debajo de ${vatios(f, 0.75)}): +2, o +5 si ayer fue duro`, 'Volver a remar tras 1 o 2 días de descanso: +3', 'Con banda de pulso: +3 por cada descanso en que el pulso baja 20 lpm en un minuto'],
     tecnica: [`Cada minuto con la potencia pareja (±8 %) y la cadencia estable, por encima de ${vatios(f, 0.55)}: +0,6 (hasta ${TOPE_TECNICA_MIN} min)`, 'Con el 70 % de la sesión así (10 min o más): +3', 'Si el bloque pide una cadencia, solo cuenta remando a esa cadencia'],
@@ -934,6 +969,7 @@ export function medidas(s, ftpActual) {
     altamar: rivales.some((r) => r.diferencia > 0 && r.dificultad === 'altamar') ? 1 : 0,
     completo: s.entrenamiento && s.tiempoMeta != null ? 1 : 0,
     prueba: /^Prueba/.test(s.entrenamiento || '') && s.tiempoMeta != null ? 1 : 0,
+    parejas: parejasCumplidas(s),
   };
 }
 
@@ -1031,6 +1067,7 @@ function gananciaSesion(s, m, ctx) {
     at.agilidad += 2 * (m.marcapasos || 0);
     at.fuerza += 3 * (m.altamar || 0);
   }
+  if (m.parejas) at[atributoParejas(s.tipoPlan)] += PUNTOS_PAREJAS;
 
   const carga = s.estres ?? estres(s, m.f) ?? Math.round(m.min * 0.8);
   if (nueva) return gananciaCarga(s, m, ctx, at, carga);
