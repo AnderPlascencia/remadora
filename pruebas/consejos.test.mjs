@@ -22,10 +22,14 @@ const opc = { ftp: 180, clase: 'samurai', ctx: { pctMedio: 62, mppPromedio: 9.5,
   assert.ok(!ritmo.extras.some((x) => x.clave === 'rango' || x.clave === 'mpp'));
   assert.equal(fondo.riesgo.puntos, -Math.round(3 * 1), 'dejarlo a medias quita el bono de Voluntad');
 }
-// El atributo débil va primero en los extras (en una sesión dura, que es donde se puede apretar).
+// El atributo débil va primero en los extras (en una sesión dura, el reto de series parejas lo da).
+// Desde C-10 un umbral ya no ofrece un sprint de Agilidad: sus series parejas suman Fuerza.
 {
-  const p = C.prevision(porId('base:pot-mant'), { ...opc, debil: 'agilidad' });
+  const p = C.prevision(porId('base:pot-mejora'), { ...opc, debil: 'agilidad' });
   assert.equal(p.extras[0].atributo, 'agilidad');
+  const u = C.prevision(porId('base:pot-mant'), { ...opc, debil: 'fuerza' });
+  assert.equal(u.extras[0].atributo, 'fuerza');
+  assert.ok(!C.prevision(porId('base:pot-mant'), { ...opc, debil: 'agilidad' }).extras.some((x) => x.atributo === 'agilidad'));
 }
 // Día suave: ni sprints, ni zona 4, ni «rema fuerte», aunque tu atributo débil sea la Agilidad.
 for (const id of ['base:dis-mant', 'base:dis-suave', 'base:rit-suave', 'base:pal-suave', 'base:cal-mant']) {

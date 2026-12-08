@@ -6,6 +6,7 @@ import * as Ent from './entrenamientos.js';
 import * as J from './juego.js';
 import { tipoPlan } from './capacidades.js';
 import { tecnicaDeSesion, BONO_PCT } from './tecnica.js';
+import { claveDia } from './estadisticas.js';
 
 // Tipos de sesión hechos para apretar. En el resto (fondo, técnica, calorías, remo libre) los retos no piden
 // sprints ni minutos en zona 4: romperían el día suave, que es lo que deja fresco para la próxima dura.
@@ -61,7 +62,6 @@ export function prevision(ent, { ftp = 0, clase = null, ctx = {}, debil = null, 
     if (d >= 0.5) extras.push({ clave: 'rango', icono: 'i-diana', titulo: 'Mantén el rango el 85 % del tiempo', detalle: ctx.pctMedio != null ? `Tu media es ${ctx.pctMedio} %. Sigue el indicador verde.` : 'Sigue el indicador verde en cada tramo.', atributo: 'tecnica', puntos: d });
   }
   if (prueba500) extras.push({ clave: '500', icono: 'i-reloj', titulo: 'Bájalo de 2:30', detalle: 'Un 500 m en menos de 2:30 suma Agilidad.', atributo: 'agilidad', puntos: 5 * fa('agilidad') });
-  const w106 = vatios(f, 1.06);
   const intenso = esIntenso(tipoPlan(ent));
   if (!intenso) {
     // Día suave: lo que suma es remar suave de verdad (Recuperación), el tiempo, la técnica y terminarlo.
@@ -72,10 +72,12 @@ export function prevision(ent, { ftp = 0, clase = null, ctx = {}, debil = null, 
       extras.push({ clave: 'suave', icono: 'i-corazon', titulo: `Media por debajo de ${vatios(f, 0.75)} W`, detalle: 'Rema suave de verdad: así te recuperas para la próxima dura.', atributo: 'recuperacion', puntos: pts * fa('recuperacion') });
     }
   }
-  if (intenso && !prueba500) extras.push(seg.agilidad < 0.5
-    ? { clave: 'sprint', icono: 'i-rayo', titulo: `Un sprint de 20 s por encima de ${w106} W`, detalle: 'Al final, cuando ya estás caliente.', atributo: 'agilidad', puntos: fa('agilidad') }
-    : { clave: 'sprint', icono: 'i-rayo', titulo: `Cada 20 s más por encima de ${w106} W`, detalle: 'Aprieta un poco más en las series fuertes.', atributo: 'agilidad', puntos: fa('agilidad') });
-  if (intenso && seg.fuerza < 3) extras.push({ clave: 'zona4', icono: 'i-fuego', titulo: `Aguanta 2 min por encima de ${vatios(f, 0.91)} W`, detalle: 'Un tramo en zona 4 a mitad de la sesión.', atributo: 'fuerza', puntos: 2.4 * fa('fuerza') });
+  // C-10: en un día intenso el reto es la calidad (series parejas), nunca salirte del rango ni sumar series.
+  const tipo = tipoPlan(ent);
+  if (intenso && J.seriesDeTrabajo(ent?.bloques).length >= 2) {
+    const at = J.atributoParejas(tipo);
+    extras.push({ clave: 'parejas', icono: at === 'agilidad' ? 'i-rayo' : 'i-fuego', titulo: 'Series parejas', detalle: 'Que la última serie no baje más de un 10 % de la primera, sin salirte del rango: sal contenido.', atributo: at, puntos: J.PUNTOS_PAREJAS * fa(at) });
+  }
   if (base.duracion < 1200 && !/^Prueba/.test(ent?.nombre || '')) {
     const min = Math.ceil((1200 - base.duracion) / 60);
     extras.push({ clave: '20min', icono: 'i-reloj', titulo: `Rema ${min} min más, suave`, detalle: 'Las sesiones de 20 min o más suman Resistencia.', atributo: 'resistencia', puntos: 4 * fa('resistencia') });
@@ -192,7 +194,14 @@ export function analisis(s, { ftp = 0, clase = null, ctx = {} } = {}) {
     ? { icono: 'i-aviso', titulo: `${Math.round(m.z4min)} min por encima de ${w91} W`, detalle: 'Hoy tocaba suave: ir más fuerte no suma Fuerza ni Agilidad y te quita frescura para la próxima dura.' } : null;
   if (fuera) { /* va aparte: no es un logro ni algo que quedó cerca */ } else if (m.z4min >= 1) logros.push({ icono: 'i-fuego', titulo: `${Math.round(m.z4min)} min en zona 4`, detalle: `Por encima de ${w91} W.`, atributo: 'fuerza', puntos: real.fuerza });
   if (suavePlan) { /* sin premio por ir rápido en un día suave */ } else if (agiSeg >= 20) logros.push({ icono: 'i-rayo', titulo: `${agiSeg} s por encima de ${w106} W`, atributo: 'agilidad', puntos: (agiSeg / 20) * fa('agilidad') });
-  else if (s.muestras?.length && esIntenso(s.tipoPlan)) cerca.push({ icono: 'i-rayo', titulo: agiSeg ? `Solo ${agiSeg} s por encima de ${w106} W` : `Nada por encima de ${w106} W`, detalle: 'Un sprint de 20 s al final ya cuenta.', atributo: 'agilidad', puntos: fa('agilidad') });
+  // C-10/C-11: en un día intenso se mira la calidad de las series; nunca se pide un sprint extra.
+  const series = !suavePlan && claveDia(s.fecha) >= J.CALIDAD_DESDE && esIntenso(s.tipoPlan) ? J.seriesParejas(s) : null;
+  if (series) {
+    const at = J.atributoParejas(s.tipoPlan);
+    const caida = Math.round(series.caida * 100);
+    if (m.parejas) logros.push({ calidad: true, icono: 'i-diana', titulo: caida > 0 ? `Series parejas: la última, solo un ${caida} % por debajo de la primera` : 'Series parejas: la última, tan fuerte como la primera', atributo: at, puntos: J.PUNTOS_PAREJAS * fa(at) });
+    else if (series.caida >= J.CAIDA_MAX && s.tiempoMeta != null) cerca.push({ calidad: true, icono: 'i-diana', titulo: `La última serie bajó un ${caida} %`, detalle: 'Sal un poco más contenido en la primera: con las series parejas (menos del 10 %) sumas.', atributo: at, puntos: J.PUNTOS_PAREJAS * fa(at) });
+  }
   if (J.esEtapa12(s.fecha)) {
     const t = tecnicaDeSesion(s, f);
     if (t.minutos >= 1) logros.push({ icono: 'i-diana', titulo: `${Math.round(t.minutos)} min con la potencia pareja y la cadencia estable`, atributo: 'tecnica', puntos: real.tecnica });
@@ -223,7 +232,8 @@ export function analisis(s, { ftp = 0, clase = null, ctx = {} } = {}) {
     else if (mpp > meta * 0.95) cerca.push({ icono: 'i-sube', titulo: `${coma(mpp)} m por palada (meta ${coma(meta)})`, detalle: 'Palada más larga, sin subir la cadencia.', atributo: 'tecnica', puntos: 3 * fa('tecnica') });
   }
   if (real.recuperacion >= 1) logros.push({ icono: 'i-corazon', titulo: 'Sesión de recuperación', atributo: 'recuperacion', puntos: real.recuperacion });
-  const fino = (l) => l.map((x) => ({ ...x, puntos: Math.max(1, Math.round(x.puntos)) })).sort((a, b) => b.puntos - a.puntos).slice(0, 3);
+  // La calidad de las series (C-10) va primero: es el reto del día intenso.
+  const fino = (l) => l.map((x) => ({ ...x, puntos: Math.max(1, Math.round(x.puntos)) })).sort((a, b) => !!b.calidad - !!a.calidad || b.puntos - a.puntos).slice(0, 3);
   return { logros: fino(logros), cerca: fino(cerca), fuera };
 }
 
