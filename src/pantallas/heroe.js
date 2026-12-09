@@ -448,8 +448,10 @@ function citaDeAhora() {
 function citaResumen() {
   const c = citaDeAhora();
   if (!c) return '';
-  return `<div class="cita-resumen" id="cita-resumen"><p>¿Cuándo remas la próxima? <b id="cita-texto">${escaparHtml(Ci.textoCita(c))}</b></p>
-    <div class="acciones"><button type="button" class="boton chico" data-cita="ics">Añadir a mi calendario</button><button type="button" class="boton chico secundario" data-cita="mover">Cambiar</button></div>
+  // D-5b: una fila (antes, el texto y dos botones debajo): «Cambiar» va junto a la hora y el calendario es un icono.
+  return `<div class="cita-resumen" id="cita-resumen"><div class="cita-fila"><p>¿Cuándo remas la próxima? <b id="cita-texto">${escaparHtml(Ci.textoCita(c))}</b>
+    <button type="button" class="enlace-boton" data-cita="mover">Cambiar</button></p>
+    <button type="button" class="boton icono" data-cita="ics" aria-label="Añadir a mi calendario" title="Añadir a mi calendario">${ico('i-calendario')}</button></div>
     <div class="cita-mover" id="cita-mover" hidden></div></div>`;
 }
 function accionCita(accion) {

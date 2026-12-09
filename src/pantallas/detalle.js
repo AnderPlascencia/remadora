@@ -21,6 +21,8 @@ import { pintarXpSesion } from './resumen-xp.js';
 // Escala CR10: los cinco botones grandes caen en 2, 4, 6, 8 y 10 con el mismo nombre.
 const TEXTO_RPE = ['', 'Muy fácil', 'Fácil', 'Fácil', 'Moderado', 'Moderado', 'Duro', 'Duro', 'Muy duro', 'Muy duro', 'Máximo'];
 const RPE_GRANDE = [[2, 'Fácil'], [4, 'Moderado'], [6, 'Duro'], [8, 'Muy duro'], [10, 'Máximo']];
+// El botón grande que lleva el mismo nombre que el valor fino: un 7 («Duro») marca Duro (6), no Muy duro (8).
+const grandeDe = (v) => Math.max(2, Math.min(10, Math.floor(v / 2) * 2));
 
 async function guardarSesionAbierta() {
   if (estado.sesionAbierta?.id != null) await H.guardar(estado.sesionAbierta);
@@ -33,14 +35,17 @@ function pintarRpe() {
   const tuyo = E.rpeSentido(s);
   const pulso = E.rpePulsoDe(s);
   $('#hoja-esfuerzo-titulo').textContent = '¿Qué tan duro se sintió?';
+  // Etapa D-5b: la sugerencia del pulso es una línea, y su botón lleva un borde punteado (antes, una caja de 4 líneas).
   $('#rpe-auto').hidden = !pulso;
   if (pulso) {
-    $('#rpe-auto').innerHTML = `<b class="rpe-valor">${pulso}</b><span>de 10 según tu pulso · ${TEXTO_RPE[pulso]}<small>Pulso medio al ${s.rpePct} % de tu máximo${fcMaxima() ? '' : ' (aproximado: pon tu edad en Ajustes › Pulso y zonas)'}. Es una sugerencia: marca abajo cómo lo sentiste tú.</small></span>`;
+    $('#rpe-auto').innerHTML = `Según tu pulso: <b>${pulso} · ${TEXTO_RPE[pulso]}</b> <span>(${s.rpePct} % del máx.${fcMaxima() ? '' : ', aprox.'})</span>`;
+    $('#rpe-auto').title = fcMaxima() ? '' : 'Pon tu edad en Ajustes › Pulso y zonas para afinarlo';
   }
   $('#rpe').hidden = false;
   // Cinco botones grandes que se guardan en la escala CR10 (2, 4, 6, 8 y 10); «Afinar» da el 1 a 10 entero.
-  const grande = tuyo ? Math.min(10, Math.ceil(tuyo / 2) * 2) : null;
-  $('#rpe').innerHTML = RPE_GRANDE.map(([v, t]) => `<button type="button" class="boton rpe-grande${grande === v ? ' activo' : ''}" data-rpe="${v}" aria-pressed="${grande === v}"><span>${t}</span><small>${v}</small></button>`).join('');
+  const grande = tuyo ? grandeDe(tuyo) : null;
+  const sugerido = !tuyo && pulso ? grandeDe(pulso) : null;
+  $('#rpe').innerHTML = RPE_GRANDE.map(([v, t]) => `<button type="button" class="boton rpe-grande${grande === v ? ' activo' : ''}${sugerido === v ? ' sugerido' : ''}" data-rpe="${v}" aria-pressed="${grande === v}"><span>${t}</span><small>${v}</small>${sugerido === v ? '<span class="solo-lector">, lo que sugiere tu pulso</span>' : ''}</button>`).join('');
   $('#rpe-fino').innerHTML = Array.from({ length: 10 }, (_, i) => `<button type="button" class="boton${tuyo === i + 1 ? ' activo' : ''}" data-rpe="${i + 1}" aria-pressed="${tuyo === i + 1}">${i + 1}</button>`).join('');
   // Tras una sesión dura sin tu esfuerzo, se pide destacado: es lo que deja subir tus rangos del plan (E17).
   const pide = Cap.pideEsfuerzo(s, s.ftp || ftp());
@@ -61,6 +66,11 @@ function pintarRpe() {
   });
 }
 
+function afinar(abrir) {
+  $('#rpe-fino').hidden = !abrir;
+  $('#rpe-afinar').setAttribute('aria-expanded', String(abrir));
+}
+
 // Al arrancar la app (en orden, desde app.js).
 // Los oyentes se ponen al cargar el módulo (ya no va en la primera carga: ronda 2, QA-F4).
 let arrancado = false;
@@ -70,6 +80,8 @@ export function arrancarDetalle() {
   arrancarPerfilPorPartes();
   // El hito de la sesión abre la misma imagen para compartir, ya con su plantilla.
   $('#btn-hito-compartir').addEventListener('click', () => $('#btn-compartir-img').click());
+  // «Afinar de 1 a 10», en la fila del título: abre y cierra la escala fina debajo de los 5 botones.
+  $('#rpe-afinar').addEventListener('click', () => afinar($('#rpe-fino').hidden));
   $('#in-notas').addEventListener('change', async () => {
     if (!estado.sesionAbierta) return;
     estado.sesionAbierta.notas = $('#in-notas').value.trim();
@@ -184,6 +196,13 @@ export function abrirSesion(s, { resumen = false, previas = [], ftpAuto = null }
   if (resumen && nivelCel < 4) {
     hitoSesion(s, previas).then((hito) => {
       if (!hito || estado.sesionAbierta !== s) return;
+      // D-5b: con una tarjeta de momento arriba, Compartir va dentro de ella y no en una caja más.
+      const momento = $('#hoja-celebra .celebra-momento');
+      if (momento) {
+        momento.insertAdjacentHTML('beforeend', `<button type="button" class="boton icono celebra-compartir" aria-label="Compartir: ${escaparHtml(hito.boton)}" title="Compartir">${ico('i-descarga')}</button>`);
+        momento.querySelector('.celebra-compartir').onclick = () => $('#btn-compartir-img').click();
+        return;
+      }
       $('#hoja-hito-texto').textContent = hito.boton;
       $('#hoja-hito').hidden = false;
     }).catch(() => { /* sin hito */ });
@@ -247,6 +266,7 @@ export function abrirSesion(s, { resumen = false, previas = [], ftpAuto = null }
   $('#hoja-piernas').hidden = !piernas;
   if (piernas) $('#hoja-piernas').textContent = `Piernas cansadas: entre el minuto ${Math.round(piernas.ini / 60)} y el ${Math.round(piernas.fin / 60)} sostuviste los watts subiendo la cadencia, pero cada palada movió un ${piernas.caida} % menos. Si se repite, toca más descanso o fondos más largos y suaves.`;
 
+  afinar(false);
   pintarRpe();
   $('#in-notas').value = s.notas || '';
   $('#hoja-notas').open = !resumen && !!s.notas;

@@ -2,6 +2,17 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.167.0 · 2026-12-08
+
+Diálogos, etapa 3 (tercera parte): la hoja de resumen cabe en 1,5 pantallas (meta de D-5).
+
+- **El esfuerzo, más corto.** La sugerencia del pulso pasa de una caja de 4 líneas a una sola («Según tu pulso: 7 · Duro (82 % del máx.)»), y su botón lleva un borde punteado. «Afinar de 1 a 10» va en la fila del título.
+- **Un 7 marca «Duro», no «Muy duro».** Al afinar, el botón grande que se ilumina es el que tiene el mismo nombre que el valor fino.
+- **La cita, en una fila**: «¿Cuándo remas la próxima? mañana, 19:00 Cambiar», con el calendario como icono.
+- **Con una tarjeta de momento (subir de rango), Compartir va dentro de ella**, como en la pantalla épica. Ya no sale una caja aparte.
+- Los datos de la capacidad van en una línea, y «Notas» y «Exportar o borrar» comparten la última fila.
+- A 412 px, una sesión normal pasa de 1,51 a 1,24 pantallas (1,65 a 1,28 con pulso). A 360 px, de 1,71 a 1,42 (1,89 a 1,46 con pulso). Al subir de rango a 360 px queda en 1,56 (antes 1,99). Una prueba nueva lo vigila.
+
 ## 0.166.0 · 2026-12-08
 
 Diálogos, etapa 3 (segunda parte): la hoja de resumen, más corta.
