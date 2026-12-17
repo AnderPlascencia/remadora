@@ -15,6 +15,20 @@ test('Saga es el único estilo: sin interruptor y con su letra aunque antes se h
   await expect(page.locator('#in-saga')).toHaveCount(0);
 });
 
+// UX4-20 (0.173.0): Cinzel solo en títulos cortos. El nombre de la sesión de hoy y las secciones plegables van en
+// Source Sans 3; los títulos de pantalla siguen en Cinzel.
+test('Cinzel solo en títulos cortos: ni el nombre de la sesión ni las secciones plegables', { tag: '@diseno' }, async ({ page }) => {
+  await abrirApp(page);
+  await completarBienvenida(page);
+  const letra = (sel) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).fontFamily);
+  await expect(page.locator('#hoy-nombre')).toBeVisible();
+  expect(await letra('#hoy-nombre')).not.toMatch(/Cinzel/);
+  await page.locator('#tab-ajustes').click();
+  await expect(page.locator('#vista-ajustes summary h2').first()).toBeVisible();
+  expect(await letra('#vista-ajustes summary h2')).toMatch(/^["']?Source Sans 3/);
+  expect(await letra('main h2:not(summary h2)')).toMatch(/Cinzel/);
+});
+
 for (const tema of ['oscuro', 'claro', 'contraste']) {
   test(`Saga en tema ${tema}: las pantallas principales pasan axe`, { tag: '@diseno' }, async ({ page }) => {
     test.setTimeout(120_000);
