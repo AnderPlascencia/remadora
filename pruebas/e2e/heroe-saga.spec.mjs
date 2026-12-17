@@ -1,6 +1,7 @@
 // Ronda 3, R3-4 (UX3-6): con el estilo Saga, Héroe se ordena en tres pilares (Tu leyenda, Tu bote, Tu mejora) con
 // «Qué gano hoy» arriba. Las misiones de hoy van en la tira, la semana y los logros plegados, y el capítulo con su
-// jefe en Tu leyenda. Desde 0.170.0 es la única forma de Héroe.
+// jefe en Tu leyenda. Desde 0.170.0 es la única forma de Héroe. Desde 0.172.0 (UX4-13) la tira enseña una sola misión
+// de hoy y el camino solo lo cercano, con «Ver todo el camino» para el resto.
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, abrirApp, completarBienvenida, avanzar, ui } from './ayuda.mjs';
 
