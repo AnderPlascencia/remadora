@@ -1441,16 +1441,6 @@ body:has(#modo-remo:not([hidden])) .toast { top: auto; bottom: calc(96px + env(s
 .mr-atr b { color: var(--xp); }
 .modo-remo.vista-grafica .mr-principal { flex-wrap: wrap; }
 .modo-remo.vista-grafica .mr-atr { flex-basis: 100%; padding: 0 0 2px; font-size: var(--t-s); }
-.atr-pop { position: fixed; left: 16px; right: 16px; bottom: calc(var(--nav) + 76px + env(safe-area-inset-bottom)); z-index: 61; display: flex; align-items: center; gap: 10px;
-  padding: 10px 14px; border-radius: var(--r-medio); background: color-mix(in srgb, var(--exito) 18%, var(--panel)); border: 1px solid var(--exito); box-shadow: 0 8px 24px color-mix(in srgb, var(--c-negro) 40%, transparent);
-  max-width: 480px; margin: 0 auto; animation: pop-atr .3s ease-out; }
-.atr-pop[hidden] { display: none; }
-.atr-pop:not(.en-remo) { bottom: auto; top: calc(72px + env(safe-area-inset-top)); }
-.atr-pop.en-remo { bottom: calc(84px + env(safe-area-inset-bottom)); }
-.atr-pop > .ico { width: 30px; height: 30px; padding: 5px; border-radius: var(--r-chico); background: var(--exito); color: var(--c-verde-950); flex: none; }
-.atr-pop b { display: block; font-size: var(--t-m); }
-.atr-pop small { display: block; font-size: var(--t-s); color: var(--texto-suave); }
-@keyframes pop-atr { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
 /* Al terminar */
 .hoja-atr { margin: 12px 0; padding: 12px 14px; border-radius: var(--radio); background: var(--panel); border: 1px solid var(--borde); }
 .hoja-atr[hidden] { display: none; }
@@ -1479,14 +1469,6 @@ body:has(#modo-remo:not([hidden])) .toast { top: auto; bottom: calc(96px + env(s
 .titulo-cerca b { color: var(--acento); }
 .atr-titulo { grid-column: 1 / -1; font-size: var(--t-xs); color: var(--texto-tenue); }
 .atr-titulo b { color: var(--texto-suave); font-size: inherit; font-weight: 700; }
-@media (orientation: landscape) and (max-height: 560px) {
-  /* En horizontal el aviso va arriba al centro y angosto, donde no tapa números. */
-  .atr-pop, .atr-pop.en-remo, .atr-pop:not(.en-remo) { top: max(10px, env(safe-area-inset-top)); bottom: auto; left: 50%; right: auto; transform: translateX(-50%); width: min(380px, 44vw); margin: 0; padding: 6px 12px; }
-  .atr-pop b { font-size: var(--t-m); }
-  .atr-pop small { font-size: var(--t-s); }
-  .atr-pop > .ico { width: 24px; height: 24px; padding: 3px; }
-  @keyframes pop-atr { from { opacity: 0; } to { opacity: 1; } }
-}
 
 /* ---------- Limpieza 0.29: menos ruido y más aire ---------- */
 /* Ritmo vertical: secciones separadas por 32 px y tarjetas por 12 px. */

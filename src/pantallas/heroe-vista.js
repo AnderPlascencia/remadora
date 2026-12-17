@@ -415,7 +415,7 @@ function pintarCamino(h, per, clase) {
   // Ronda 2, UX2-24: el hito destacado es el próximo alcanzable. Con el jefe abierto, el jefe; si el siguiente hito
   // está a más de 8 sesiones, tu próximo punto de talento (y el hito grande queda como «después»).
   const punto = h.nivel < J.NIVEL_MAX ? Math.max(PRIMER_PUNTO, (Math.floor(h.nivel / 3) + 1) * 3) : null;
-  const sesionesA = (n) => (h.xpPorSesion > 0 ? (J.xpParaNivel(n) - h.xp) / h.xpPorSesion : 0);
+  const sesionesA = (n) => (h.xpPorSesion > 0 ? (J.xpParaNivelDe(h, n) - h.xp) / h.xpPorSesion : 0);
   const cap = h.capitulo?.listo ? h.capitulo : null;
   const despues = sig ? `Después: nivel ${sig.nivel}, ${sig.nivel === J.NIVEL_SENDA && S ? 'eliges tu senda' : sig.titulo.charAt(0).toLowerCase() + sig.titulo.slice(1)}.` : '';
   if (!sinElegir && cap) {
@@ -423,14 +423,14 @@ function pintarCamino(h, per, clase) {
       <p>El capítulo ${cap.n} está abierto: lo vences con ${escaparHtml(NOMBRE_PRUEBA[cap.preparar] || 'su prueba')} o con una sesión dura cumplida. ${escaparHtml(despues)}</p>`;
   } else if (!sinElegir && sig && punto && punto < sig.nivel && sesionesA(sig.nivel) > 8) {
     const primero = J.puntosDeNivel(h.nivel) === 0;
-    const cuando = enSesiones(J.xpParaNivel(punto) - h.xp, h);
+    const cuando = enSesiones(J.xpParaNivelDe(h, punto) - h.xp, h);
     caja.innerHTML = `<div class="eti">Siguiente hito · nivel ${punto}${cuando ? ` · ${cuando}` : ''}</div><h3>${primero ? 'Tu primer punto de talento' : 'Un punto de talento más'}</h3>
       <p>Lo repartes en Talentos y senda: XP o metros de ventaja con lo que más remas. ${escaparHtml(despues)}</p>`;
   } else if (sinElegir) {
     caja.innerHTML = `<div class="eti">Nivel ${J.NIVEL_SENDA} · ${escaparHtml(J.nombreRango(J.NIVEL_SENDA, clave))}</div><h3>Elige tu senda</h3>
       <p>Cambia tus mejoras 3, 4 y la maestría. Cambiar es gratis; cada senda sube sus propios grados, así que siempre te queda dónde gastar puntos.</p>${tarjetaSendas(clave, senda, h.nivel, true)}`;
   } else if (sig) {
-    const falta = J.xpParaNivel(sig.nivel) - h.xp;
+    const falta = J.xpParaNivelDe(h, sig.nivel) - h.xp;
     const cuando = enSesiones(falta, h);
     const resumen = sig.etqs.filter((e) => e.tipo !== 'jefe').map((e) => e.txt).join(' · ');
     const jefe = sig.etqs.find((e) => e.tipo === 'jefe');

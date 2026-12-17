@@ -2,6 +2,13 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.168.0 · 2026-12-17
+
+Recompensas: dos arreglos de la ronda 4 de UX (UX4-2 y UX4-3).
+
+- **Ningún premio salta mientras remas.** Se quita el aviso verde «+1 Agilidad · 20 s por encima de 159 W», que salía también en el calentamiento de los fondos suaves y animaba a salirse del rango. El reto de atributo sigue diciendo qué hacer ahora; los puntos ganados se ven en el resumen.
+- **El «Siguiente hito» de Héroe cuenta con la misma curva que la barra.** Con sesiones de antes del cambio de curva, la cabecera y el hito daban plazos distintos («≈ 2 sesiones» frente a «≈ 20 sesiones»). Ahora los dos usan la tabla de XP que rige a tu héroe.
+
 ## 0.167.0 · 2026-12-08
 
 Diálogos, etapa 3 (tercera parte): la hoja de resumen cabe en 1,5 pantallas (meta de D-5).

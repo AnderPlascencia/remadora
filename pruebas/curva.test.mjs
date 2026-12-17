@@ -33,6 +33,12 @@ const ses = (k, extra = {}) => ({ fecha: dia(k), duracion: 1800, distancia: 7000
   const antes = J.estadoJuego(viejas, { ftp: 200, ahora: dia('2026-11-10', 22) });
   const despues = J.estadoJuego(viejas, { ftp: 200, ahora: dia('2026-11-12', 9) });
   assert.equal(antes.ajusteCurva, 0);
+  // UX4-3: el hito de Héroe cuenta con la misma tabla que la barra de la cabecera, con la curva de antes y con la nueva.
+  assert.equal(antes.curvaNueva, false);
+  assert.equal(J.xpParaNivelDe(antes, antes.nivel), antes.desde);
+  assert.equal(J.xpParaNivelDe(antes, antes.nivel + 1), antes.hasta);
+  assert.equal(J.xpParaNivelDe(despues, despues.nivel + 1), despues.hasta);
+  assert.equal(J.xpParaNivelDe(despues, 5), J.xpParaNivel(5));
   assert.equal(despues.nivel, antes.nivel, 'conservas el nivel');
   assert.ok(despues.xp >= antes.xp, 'nadie pierde XP');
   assert.ok(despues.ajusteCurva > 0);
