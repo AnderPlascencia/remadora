@@ -445,6 +445,9 @@ select:focus-visible, input:focus-visible, button:focus-visible, summary:focus-v
 textarea { font: inherit; color: var(--texto); background: var(--panel); border: 1px solid var(--borde); border-radius: var(--r-medio); padding: 10px 12px; width: 100%; display: block; margin-top: 6px; resize: vertical; }
 .hoja textarea { background: var(--panel); }
 .fila-dos .campo { min-width: 0; }
+/* En dos columnas los campos quedan a la misma altura aunque uno lleve pista y el otro no (UX4-21). */
+.fila-dos .campo { display: flex; flex-direction: column; gap: 6px; }
+.fila-dos .campo > :is(input, select) { margin-top: auto; }
 
 .rival { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: var(--t-l); border-radius: var(--r-medio); padding: 8px 12px; margin: 8px 0; background: var(--panel); font-variant-numeric: tabular-nums; }
 .rival.adelante { color: var(--ok-texto); background: color-mix(in srgb, var(--c-verde-500) 10%, transparent); }
