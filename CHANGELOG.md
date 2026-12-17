@@ -2,6 +2,13 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.170.0 · 2026-12-17
+
+UX/UI ronda 4, etapa 2: la sesión, más fácil de leer de reojo.
+
+- **Un reloj menos en la carrera del modo remo** (UX4-4). Arriba de la pista ya no salen a la vez el tiempo remado y lo que falta: solo «fin en 37:23». El tiempo del bloque sigue en grande a la derecha. Antes había tres relojes con la misma letra y se confundían.
+- **La tarjeta del bloque, sin hueco abajo** (UX4-8). Si no hay aviso de rango, ya no deja 30 px vacíos.
+
 ## 0.169.0 · 2026-12-17
 
 Recompensas: dos arreglos de la ronda 4 de UX (UX4-2 y UX4-3).

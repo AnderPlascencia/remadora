@@ -882,12 +882,11 @@ function trozos(ctx, partes, x, y, medir = false) {
 }
 
 function partesReloj(r) {
-  const p = [['⏱ ', '700 13px system-ui, sans-serif', '#CBD5E1'], [reloj(r.lleva), '800 15px system-ui, sans-serif', '#F8FAFC']];
-  if (r.falta != null) {
-    // Lo que falta de la sesión entera (el del bloque va arriba, con su etiqueta «Bloque 1/3»).
-    p.push(['   fin en ', '600 12px system-ui, sans-serif', '#CBD5E1']);
-    p.push([`${r.porRitmo ? '≈' : ''}${reloj(r.falta)}`, '800 15px system-ui, sans-serif', '#FDE047']);
-  }
+  // Ronda 4 (UX4-4): con lo que falta de la sesión, solo «fin en …». El tiempo remado ya está en los datos y el del
+  // bloque va arriba en grande: tres relojes iguales se confundían de reojo.
+  const p = r.falta != null
+    ? [['fin en ', '600 12px system-ui, sans-serif', '#CBD5E1'], [`${r.porRitmo ? '≈' : ''}${reloj(r.falta)}`, '700 15px system-ui, sans-serif', '#FDE047']]
+    : [['⏱ ', '700 13px system-ui, sans-serif', '#CBD5E1'], [reloj(r.lleva), '700 15px system-ui, sans-serif', '#F8FAFC']];
   if (r.lugar && r.falta) p.push([`  · a este ritmo, ${r.lugar}º`, '600 12px system-ui, sans-serif', '#CBD5E1']);
   return p;
 }
