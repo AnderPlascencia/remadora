@@ -6,7 +6,7 @@ Lo que cambia en cada versión de Rower. La versión de la app vive en `src/vers
 
 UX/UI ronda 4, etapa 4: Héroe más corto (UX4-13 y UX4-16).
 
-- **«Qué gano hoy» enseña una sola misión de hoy**, la que tiene «Hacer ahora». Las otras de hoy pasan al desplegable, que ahora se llama «Más misiones y logros» y dice cuántas quedan («2 de hoy · 4 de la semana»).
+- **«Qué gano hoy» enseña una sola misión de hoy**, la que tiene «Hacer ahora». Las otras de hoy pasan al desplegable, que ahora se llama «Más misiones» (también guarda los logros) y dice cuántas quedan («2 de hoy · 4 de la semana»).
 - **Tu camino enseña solo lo cercano:** el último hito que pasaste, «Estás aquí» y los dos siguientes. «Ver todo el camino, hasta el nivel 88» abre la línea entera.
 - **En horizontal, la tarjeta del héroe y «Qué gano hoy» van juntos a la izquierda** y las pestañas arriba a la derecha. La columna ya no se queda fija: en 360 px de alto no cabía. Al bajar vuelve la cabecera compacta.
 - En Tu bote, «Te faltan 575» pasa a «Faltan 575» y no se parte en varias líneas.

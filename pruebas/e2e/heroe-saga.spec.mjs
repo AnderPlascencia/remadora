@@ -22,11 +22,28 @@ test('Héroe tiene Qué gano hoy y tres pilares, también para quien había apag
   await expect(page.locator('#tab-hp-camino')).toHaveAttribute('aria-selected', 'true');
   const tira = page.locator('#que-gano');
   await expect(tira.getByRole('heading', { name: 'Qué gano hoy' })).toBeVisible();
-  await expect(tira.locator('#mis-diarias li').first()).toBeVisible();
+  // UX4-13: a la vista, una sola misión de hoy; las otras de hoy y la semana, en el desplegable.
+  await expect(tira.locator('#mis-diarias li')).toHaveCount(1);
+  await expect(tira.locator('#mis-diarias li')).toBeVisible();
   await expect(tira.locator('#mis-semanales')).toBeHidden();
+  await expect(tira.locator('#que-gano-mas > summary')).toHaveText(/^Más misiones /);
+  await expect(tira.locator('#que-gano-resumen')).toContainText('de la semana');
   await tira.locator('#que-gano-mas > summary').click();
+  await expect(tira.locator('#mis-diarias-mas li').first()).toBeVisible();
   await expect(tira.locator('#mis-semanales li').first()).toBeVisible();
   await expect(page.locator('#hp-camino #mis-capitulo')).toContainText('Jefe');
+  // El camino enseña lo cercano y «Ver todo el camino» abre los hitos lejanos.
+  const linea = page.locator('#camino-linea');
+  const todo = page.locator('#camino-todo');
+  await expect(linea.locator('.hito.lejano').first()).toBeHidden();
+  await expect(linea.locator('[aria-current="step"]')).toBeVisible();
+  await expect(todo).toHaveAttribute('aria-expanded', 'false');
+  await todo.click();
+  await expect(todo).toHaveAttribute('aria-expanded', 'true');
+  await expect(linea.locator('.hito').last()).toBeVisible();
+  await expect(linea.locator('.hito').last()).toContainText('Jefe final');
+  await todo.click();
+  await expect(linea.locator('.hito').last()).toBeHidden();
   await page.locator('[data-hp="tienda"]').click();
   await expect(page.locator('[data-tienda="bote"]')).toHaveText('Piezas');
   // La tira sigue arriba en los tres pilares.
