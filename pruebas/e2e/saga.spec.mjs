@@ -4,37 +4,22 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, abrirApp, completarBienvenida, avanzar, remar, terminar, ui } from './ayuda.mjs';
 
-const interruptorSaga = async (page) => {
-  // Con la suite cargada, la bienvenida aún puede volver a Entrenar justo después del primer toque.
-  await expect(async () => {
-    await ui(page).tabAjustes.click();
-    await expect(page.locator('#vista-ajustes')).toHaveClass(/activa/, { timeout: 1_000 });
-  }).toPass();
-  await page.locator('details[data-seccion="apariencia"], details:has(#in-saga)').first().evaluate((d) => { d.open = true; });
-  return page.locator('#in-saga');
-};
-
-test('encendido por defecto; al apagarlo vuelve la letra de antes y se recuerda al volver a abrir', { tag: '@diseno' }, async ({ page }) => {
+// Desde 0.170.0 Saga es el único estilo: el interruptor de Ajustes › Apariencia ya no existe y quien lo apagó lo ve igual.
+test('Saga es el único estilo: sin interruptor y con su letra aunque antes se hubiera apagado', { tag: '@diseno' }, async ({ page }) => {
   await abrirApp(page);
-  await completarBienvenida(page);
-  expect(await page.evaluate(() => document.documentElement.dataset.estilo)).toBe('saga');
-  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/Source Sans 3/);
-  const saga = await interruptorSaga(page);
-  await expect(saga).toBeChecked();
-  await saga.uncheck();
-  expect(await page.evaluate(() => document.documentElement.dataset.estilo)).toBeUndefined();
-  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).not.toMatch(/Source Sans 3/);
+  await page.evaluate(() => localStorage.setItem('estiloSaga', '0'));
   await page.reload();
-  await expect(page.locator('#in-saga')).not.toBeChecked();
-  expect(await page.evaluate(() => document.documentElement.dataset.estilo)).toBeUndefined();
-  expect(await page.evaluate(() => localStorage.getItem('estiloSaga'))).toBe('0');
+  await completarBienvenida(page);
+  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/Source Sans 3/);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('main h2') || document.body).getPropertyValue('--titulo'))).toMatch(/Cinzel/);
+  await expect(page.locator('#in-saga')).toHaveCount(0);
 });
 
 for (const tema of ['oscuro', 'claro', 'contraste']) {
   test(`Saga en tema ${tema}: las pantallas principales pasan axe`, { tag: '@diseno' }, async ({ page }) => {
     test.setTimeout(120_000);
     await abrirApp(page);
-    await page.evaluate((t) => { localStorage.setItem('tema', t); localStorage.setItem('estiloSaga', '1'); }, tema);
+    await page.evaluate((t) => { localStorage.setItem('tema', t); }, tema);
     await page.reload();
     await completarBienvenida(page);
     await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
@@ -53,7 +38,7 @@ for (const tema of ['oscuro', 'claro', 'contraste']) {
   test(`Saga en tema ${tema}: Planes envuelve los tipos, no baja de 14 px y pasa axe`, { tag: '@diseno' }, async ({ page }) => {
     test.setTimeout(120_000);
     await abrirApp(page);
-    await page.evaluate((t) => { localStorage.setItem('tema', t); localStorage.setItem('estiloSaga', '1'); }, tema);
+    await page.evaluate((t) => { localStorage.setItem('tema', t); }, tema);
     await page.reload();
     await completarBienvenida(page);
     await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
@@ -91,7 +76,7 @@ for (const tema of ['oscuro', 'claro', 'contraste']) {
   test(`Saga en tema ${tema}: Progreso no baja de 14 px y pasa axe`, { tag: '@diseno' }, async ({ page }) => {
     test.setTimeout(120_000);
     await abrirApp(page);
-    await page.evaluate((t) => { localStorage.setItem('tema', t); localStorage.setItem('estiloSaga', '1'); }, tema);
+    await page.evaluate((t) => { localStorage.setItem('tema', t); }, tema);
     await page.reload();
     await completarBienvenida(page);
     await remar(page, 30_000);

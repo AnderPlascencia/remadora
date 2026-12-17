@@ -106,7 +106,7 @@ export async function pintarHeroe() {
   $('#heroe-mini').innerHTML = `<img src="${srcHeroe(clase.clave, h.nivel, true)}" width="28" height="28" alt=""><b>${per.nombre || clase.nombre}</b><span class="mini-nivel">Nivel ${h.nivel}${ly ? ` · ★ ${ly.estrellas}` : ''}</span><span class="mini-xp"><span style="width:${pct}%"></span></span>`;
   vigilarCabecera();
   pintarAvisosHeroe(h, sesiones);
-  const saga = estructuraSaga();
+  estructuraSaga();
   for (const b of document.querySelectorAll('.heroe-tabs button')) {
     b.classList.toggle('activa', b.dataset.hp === vh.seccion);
     b.setAttribute('aria-selected', String(b.dataset.hp === vh.seccion));
@@ -114,46 +114,31 @@ export async function pintarHeroe() {
   marcarPestanas($('.heroe-tabs'));
   for (const el of document.querySelectorAll('.hp')) el.hidden = el.id !== `hp-${vh.seccion}`;
   ({ ficha: pintarFicha, camino: pintarCamino, misiones: pintarMisiones, tienda: pintarTienda })[vh.seccion](h, per, clase, sesiones);
-  // Con Saga, «Qué gano hoy» y el capítulo se ven en cualquier pilar: las misiones se pintan siempre.
-  if (saga && vh.seccion !== 'misiones') pintarMisiones(h);
-  if (saga) {
-    const pend = h.semanales.filter((m) => !m.hecha);
-    $('#que-gano-resumen').textContent = pend.length ? `${pend.length} por hacer` : 'semana hecha';
-  }
+  // «Qué gano hoy» y el capítulo se ven en cualquier pilar: las misiones se pintan siempre.
+  if (vh.seccion !== 'misiones') pintarMisiones(h);
+  const pend = h.semanales.filter((m) => !m.hecha);
+  $('#que-gano-resumen').textContent = pend.length ? `${pend.length} por hacer` : 'semana hecha';
 }
 
-// R3-4 (estilo Saga): Héroe en tres pilares con «Qué gano hoy» arriba. No cambia lo que se calcula, solo dónde va:
-// las misiones de hoy suben a la tira, la semana y los logros van plegados debajo, el capítulo y su jefe pasan a
-// Tu leyenda (el Camino) y la tripulación a Tu mejora (la Ficha). Sin Saga todo vuelve a su sitio de siempre.
+// R3-4: Héroe en tres pilares con «Qué gano hoy» arriba. No cambia lo que se calcula, solo dónde va: las misiones de
+// hoy suben a la tira, la semana y los logros van plegados debajo, el capítulo y su jefe pasan a Tu leyenda (el
+// Camino) y la tripulación a Tu mejora (la Ficha). Desde 0.170.0 es la única forma de Héroe (sin interruptor).
 const PILARES = { camino: 'Tu leyenda', tienda: 'Tu bote', ficha: 'Tu mejora' };
 function estructuraSaga() {
-  const saga = ajustes.si('estiloSaga', true);
   const raiz = $('#que-gano');
-  if (saga && vh.seccion === 'misiones') vh.seccion = 'camino';
-  if (raiz.dataset.saga === String(saga)) return saga;
-  raiz.dataset.saga = String(saga);
-  raiz.hidden = !saga;
-  const mis = $('#hp-misiones');
-  if (saga) {
-    $('#camino-siguiente').after($('#mis-capitulo'));
-    $('#que-gano-hoy').append($('#mis-hoy'));
-    $('#que-gano-mas').append($('#mis-resto'));
-    $('#hp-ficha').prepend($('#heroe-aguas'));
-  } else {
-    mis.append($('#mis-capitulo'), $('#mis-hoy'), $('#mis-resto'));
-    $('.heroe-datos').append($('#heroe-aguas'));
-  }
-  for (const b of document.querySelectorAll('.heroe-tabs [data-hp]')) {
-    b.dataset.nombre ??= b.textContent;
-    b.textContent = saga ? PILARES[b.dataset.hp] || b.dataset.nombre : b.dataset.nombre;
-  }
-  $('#tab-hp-misiones').hidden = saga;
-  $('.heroe-tabs').classList.toggle('pilares', saga);
+  if (vh.seccion === 'misiones') vh.seccion = 'camino';
+  if (raiz.dataset.saga) return;
+  raiz.dataset.saga = 'true';
+  raiz.hidden = false;
+  $('#camino-siguiente').after($('#mis-capitulo'));
+  $('#que-gano-hoy').append($('#mis-hoy'));
+  $('#que-gano-mas').append($('#mis-resto'));
+  $('#hp-ficha').prepend($('#heroe-aguas'));
+  for (const b of document.querySelectorAll('.heroe-tabs [data-hp]')) b.textContent = PILARES[b.dataset.hp] || b.textContent;
+  $('#tab-hp-misiones').hidden = true;
+  $('.heroe-tabs').classList.add('pilares');
   // En la tienda, «Tu bote» ya es el nombre del pilar: la sección de piezas se llama «Piezas».
-  const seg = document.querySelector('[data-tienda="bote"]');
-  seg.dataset.nombre ??= seg.textContent;
-  seg.textContent = saga ? 'Piezas' : seg.dataset.nombre;
-  return saga;
+  document.querySelector('[data-tienda="bote"]').textContent = 'Piezas';
 }
 
 // Aviso arriba del héroe: el cambio a la mitad de XP (una vez, y solo en Ficha: en las otras subpestañas tapaba el contenido).
