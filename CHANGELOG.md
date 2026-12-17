@@ -2,6 +2,15 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.173.0 · 2026-12-17
+
+UX/UI ronda 4, etapa 5: Cinzel solo en títulos cortos y fuera de la primera carga (UX4-20).
+
+- **El nombre de la sesión de hoy pasa a Source Sans 3.** En Cinzel se partía a menudo en dos líneas («Remo libre contra 3 fantasmas») y era lo único con esa letra en la primera pantalla.
+- **Las secciones plegables también** (las de Ajustes, Progreso y Héroe, como «Tu perfil» o «Talentos y senda»): son filas de una lista, no títulos de pantalla, y van en Source Sans 3 con el color del texto.
+- Cinzel se queda en los títulos de pantalla, el nombre del héroe y el cierre de la sesión.
+- **La primera carga baja unos 15 KB:** Cinzel ya no se descarga al abrir la app, solo cuando se pinta un título suyo. La prueba de rendimiento lo comprueba.
+
 ## 0.172.0 · 2026-12-17
 
 UX/UI ronda 4, etapa 4: Héroe más corto (UX4-13 y UX4-16).
