@@ -34,7 +34,7 @@ test('antes de remar: responder cambia el estado de hoy, se pliega y desaparece 
   const guardado = await page.evaluate(() => JSON.parse(localStorage.getItem('antesDeRemar')));
   expect([guardado.sueno, guardado.dolor]).toEqual(['mal', 'si']);
 
-  // «Cambiar ›» vuelve a abrir las preguntas con lo que respondiste marcado.
+  // «Cambiar» vuelve a abrir las preguntas con lo que respondiste marcado.
   await page.locator('#antes-cambiar').click();
   await expect(caja.locator('[data-antes="dolor"][data-valor="si"]')).toHaveAttribute('aria-pressed', 'true');
   await caja.locator('[data-antes="dolor"][data-valor="no"]').click();

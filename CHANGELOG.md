@@ -2,6 +2,18 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.168.0 · 2026-12-17
+
+UX/UI ronda 4, etapa 1: limpieza con unslop-ui. Menos adornos, nada cambia de sitio.
+
+- **Fuera las franjas de color en un solo lado.** Las tarjetas de watts y split ya no llevan la raya de arriba, el bloque de capacidad del resumen lleva un borde fino como las demás tarjetas, y las tarjetas de ayuda de cada pestaña pierden la raya azul.
+- **Rótulos sin mayúsculas espaciadas:** «Hoy toca», «Para la próxima», «Siguiente hito · nivel 3», la dificultad de Planes, «Watts» en el modo remo y los rótulos de capítulo y de celebración se escriben como se leen.
+- **Sin flecha al final de los enlaces de texto** («Hacer ahora», «Cambiar», «Planes › Programa», «Ver tu plan…», «Tripulación…»). En Progreso, la flecha de las insignias ya no se queda sola en una línea, y con una insignia dice «1 ganada».
+- «Siguiente hito» y las barras de atributo van en un color liso, sin degradado. En Tu mejora, «Atributos» lleva solo «últimas 6 semanas».
+- **Contraste:** en el tema claro, el número de «casi lo tienes» en Tu mejora no llegaba a 4,5:1 (4,26). Ahora pasa con 6,1:1.
+- Las reglas que pedían letra de peso 800 piden 700, el más grueso que traen las letras: se ve igual.
+- El CSS de la primera carga baja unos 180 bytes comprimido.
+
 ## 0.167.0 · 2026-12-08
 
 Diálogos, etapa 3 (tercera parte): la hoja de resumen cabe en 1,5 pantallas (meta de D-5).

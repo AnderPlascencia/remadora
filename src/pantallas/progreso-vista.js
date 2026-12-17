@@ -146,7 +146,7 @@ function pintarCapacidades() {
     return `<details class="capacidad ${c.pct > 0 ? 'sube' : c.pct < 0 ? 'baja' : ''}"><summary><div class="etq">${titulo}${sub}</div>
       <div class="valor">${pct}</div>${miniLinea(hist[c.clave])}${valor}</summary>
       <div class="sub como-subir">Para subirla: ${c.entrena.toLowerCase()}.</div></details>`;
-  }).join('') + (vacias.length ? `<details class="capacidades-vacias"><summary>${vacias.length === 1 ? `${nombre(vacias[0])} aún sin dato` : `${vacias.length} medidas aún sin dato`} ›</summary>
+  }).join('') + (vacias.length ? `<details class="capacidades-vacias"><summary>${vacias.length === 1 ? `${nombre(vacias[0])} aún sin dato` : `${vacias.length} medidas aún sin dato`}</summary>
     <ul>${vacias.map((c) => `<li><b>${nombre(c)}</b> · ${c.falta}</li>`).join('')}</ul></details>` : '');
   const suben = caps.filter((c) => c.mejora).length;
   $('#capacidades-resumen').textContent = suben ? `${suben} ${suben === 1 ? 'sube' : 'suben'}` : '';
@@ -347,7 +347,8 @@ export async function pintarHistorial() {
 
   // R2-18: las insignias de entrenamiento viven en la vitrina de Héroe › Ficha; aquí solo el enlace con la cuenta.
   const ins = E.insignias(lista, { primeraSemanaPlan: h.racha?.primeraSemanaPlan ?? null });
-  $('#insignias-resumen').textContent = `(${ins.filter((x) => x.ganada).length + h.insignias.size} ganadas)`;
+  const ganadas = ins.filter((x) => x.ganada).length + h.insignias.size;
+  $('#insignias-resumen').textContent = `(${ganadas} ${ganadas === 1 ? 'ganada' : 'ganadas'})`;
 
   const recs = E.calcularRecords(lista);
   // Cuatro récords a la vista; el resto, al tocar «Ver todos».
