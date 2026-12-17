@@ -285,7 +285,7 @@ export function pintarClasificacion(sesiones = null) {
     <p class="trip-linea"><b>${c.nombre}</b>${c.siguiente ? ` · te faltan <b>${c.faltaW} W</b> de FTP para ${c.siguiente.nombre}` : ' · el puesto más alto'}</p>
     <button type="button" class="boton chico" data-trip>Qué es y cómo subir</button>`;
   $('#heroe-aguas').hidden = false;
-  $('#heroe-aguas').textContent = `Tripulación: ${c.nombre} ›`;
+  $('#heroe-aguas').textContent = `Tripulación: ${c.nombre}`;
   $('#heroe-aguas').setAttribute('aria-label', `Tu puesto en la tripulación: ${c.nombre}. Ver qué significa`);
   const vista = Number(ajustes.leer('clasificacionVista', '-1'));
   if (c.indice > vista) {

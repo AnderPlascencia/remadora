@@ -106,7 +106,7 @@ for (const tema of ['oscuro', 'claro', 'contraste']) {
     await ui(page).tabProgreso.click();
     for (const d of await page.locator('#vista-historial details.seccion:not([open])').all()) if (await d.isVisible()) await d.locator('summary').first().click();
     await avanzar(page, 500);
-    expect(await page.locator('#ir-insignias').innerText()).toMatch(/Héroe › Tu mejora ›/);
+    expect(await page.locator('#ir-insignias').innerText()).toMatch(/Héroe › Tu mejora$/);
     const min = await page.evaluate(() => {
       let px = Infinity; let texto = '';
       const w = document.createTreeWalker(document.querySelector('#vista-historial'), NodeFilter.SHOW_TEXT);
