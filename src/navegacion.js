@@ -61,12 +61,12 @@ function vigilarEtiquetas() {
   ajustarEtiquetas();
   if (typeof ResizeObserver !== 'function') { window.addEventListener('resize', ajustarEtiquetas); return; }
   // El menú cambia de ancho al girar el teléfono; el documento, al cambiar la letra del sistema.
-  // Solo se vuelve a medir si cambió el ancho del menú, la letra o el estilo (Saga usa otra fuente): la página cambia de alto a menudo mientras remas.
+  // Solo se vuelve a medir si cambió el ancho del menú, o la letra: la página cambia de alto a menudo mientras remas.
   let pendiente = 0;
   let clave = '';
   const revisar = () => {
     const raiz = document.documentElement;
-    const nueva = `${$('.nav-inferior').clientWidth}|${getComputedStyle(raiz).fontSize}|${raiz.dataset.estilo}`;
+    const nueva = `${$('.nav-inferior').clientWidth}|${getComputedStyle(raiz).fontSize}`;
     if (nueva !== clave) { clave = nueva; ajustarEtiquetas(); }
   };
   const ro = new ResizeObserver(() => { cancelAnimationFrame(pendiente); pendiente = requestAnimationFrame(revisar); });

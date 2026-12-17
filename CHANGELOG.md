@@ -2,6 +2,15 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.171.0 · 2026-12-17
+
+UX/UI ronda 4, etapa 3: Saga es el único estilo (Ander lo aprobó el 17 de diciembre).
+
+- **Fuera el interruptor «Estilo Saga»** de Ajustes › Apariencia. Quien lo había apagado pasa a verlo como todos: azul noche, latón, Source Sans 3 y títulos en Cinzel. Héroe va siempre en tres pilares.
+- **El alto contraste vuelve a ser negro y blanco.** Con Saga, el fondo, los bordes y el texto del alto contraste salían con los colores de Saga (fondo azul noche, bordes grises), porque sus tokens pisaban los del tema. Ahora ese tema usa sus propios colores, con bordes blancos, como antes de Saga.
+- Los temas oscuro y claro no cambian: comparados píxel a píxel en las cinco pestañas a 360 px, en Entrenar, el resumen y el modo remo, salen iguales.
+- **El CSS de la primera carga baja unos 680 bytes comprimido** (de 44,4 a 43,7 KB, con un tope de 45 KB). Los tokens de Saga pasan a los bloques de cada tema y se borran las reglas del estilo anterior que Saga pisaba (las franjas de color de Planes y el fondo blanco de la cabecera y la barra inferior en tema claro, entre otras).
+
 ## 0.170.0 · 2026-12-17
 
 UX/UI ronda 4, etapa 2: la sesión, más fácil de leer de reojo.

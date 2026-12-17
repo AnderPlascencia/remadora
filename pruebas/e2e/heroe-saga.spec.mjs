@@ -1,6 +1,6 @@
 // Ronda 3, R3-4 (UX3-6): con el estilo Saga, Héroe se ordena en tres pilares (Tu leyenda, Tu bote, Tu mejora) con
 // «Qué gano hoy» arriba. Las misiones de hoy van en la tira, la semana y los logros plegados, y el capítulo con su
-// jefe en Tu leyenda. Saga viene encendido desde 0.156.0; apagado, Héroe vuelve a sus cuatro pestañas de antes.
+// jefe en Tu leyenda. Desde 0.170.0 es la única forma de Héroe.
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, abrirApp, completarBienvenida, avanzar, ui } from './ayuda.mjs';
 
@@ -13,7 +13,7 @@ const abrirHeroe = (page) => expect(async () => {
 }).toPass();
 const pestanasVisibles = (page) => page.locator('.heroe-tabs [role=tab]:visible');
 
-test('con Saga (por defecto), Héroe tiene Qué gano hoy y tres pilares; al apagarlo vuelve a sus cuatro pestañas', { tag: '@diseno' }, async ({ page }) => {
+test('Héroe tiene Qué gano hoy y tres pilares, también para quien había apagado Saga', { tag: '@diseno' }, async ({ page }) => {
   test.setTimeout(120_000);
   await abrirApp(page);
   await completarBienvenida(page);
@@ -33,19 +33,8 @@ test('con Saga (por defecto), Héroe tiene Qué gano hoy y tres pilares; al apag
   await page.locator('[data-hp="ficha"]').click();
   await expect(tira).toBeVisible();
 
-  // Apagado (Ajustes › Apariencia guarda «0»), las misiones y el capítulo vuelven a su pestaña.
+  // Con el «0» que guardaba el interruptor de antes de 0.170.0, Héroe sigue en tres pilares.
   await page.evaluate(() => localStorage.setItem('estiloSaga', '0'));
-  await page.reload();
-  await abrirHeroe(page);
-  await expect(pestanasVisibles(page)).toHaveText(['Camino', 'Misiones', 'Tienda', 'Ficha']);
-  await expect(page.locator('#que-gano')).toBeHidden();
-  await page.locator('[data-hp="misiones"]').click();
-  await expect(page.locator('#hp-misiones #mis-capitulo')).toContainText('Jefe');
-  await expect(page.locator('#hp-misiones #mis-semanales li').first()).toBeVisible();
-  await expect(page.locator('#hp-misiones #mis-diarias li').first()).toBeVisible();
-
-  // Encendido otra vez, aunque la última pestaña abierta fuera Misiones, se abre Tu leyenda.
-  await page.evaluate(() => localStorage.setItem('estiloSaga', '1'));
   await page.reload();
   await abrirHeroe(page);
   await expect(pestanasVisibles(page)).toHaveText(['Tu leyenda', 'Tu bote', 'Tu mejora']);
@@ -55,7 +44,7 @@ for (const tema of ['oscuro', 'claro', 'contraste']) {
   test(`Saga en tema ${tema}: los tres pilares de Héroe pasan axe`, { tag: '@diseno' }, async ({ page }) => {
     test.setTimeout(120_000);
     await abrirApp(page);
-    await page.evaluate((t) => { localStorage.setItem('tema', t); localStorage.setItem('estiloSaga', '1'); }, tema);
+    await page.evaluate((t) => { localStorage.setItem('tema', t); }, tema);
     await page.reload();
     await completarBienvenida(page);
     await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
