@@ -197,7 +197,8 @@ export async function exportarCitas() {
 }
 // Campo de cada dato del perfil y su pista corta (una línea a 360 px; la versión larga está en perfil.js USOS).
 const CONTROL_PERFIL = { edad: '#in-edad', sexo: '#sel-sexo', peso: '#in-peso', altura: '#in-altura', experiencia: '#sel-experiencia', minutos: '#sel-minutos' };
-const PISTA_PERFIL = { edad: 'Para tus zonas', sexo: 'Para tus calorías', peso: 'Para tus W/kg', altura: 'Para tus calorías', experiencia: 'Para tu primer plan', minutos: 'Tope de cada sesión' };
+// UX4-21: la pista solo donde el para qué no se adivina; el resto lo dicen el rótulo y el ejemplo (la razón larga sigue en el title).
+const PISTA_PERFIL = { peso: 'Para tus W/kg', experiencia: 'Para tu primer plan' };
 // Qué falta del perfil y para qué sirve; si tu plan no coincide con tus días o tu tiempo, ofrece rehacerlo.
 export function pintarPerfil() {
   const p = perfil();
@@ -215,7 +216,7 @@ export function pintarPerfil() {
     if (!pista) { pista = document.createElement('small'); pista.className = 'pista-campo'; label.insertBefore(pista, label.querySelector('input, select')); }
     pista.textContent = PISTA_PERFIL[u.clave] || '';
     pista.title = u.texto;
-    pista.hidden = !u.falta(p);
+    pista.hidden = !u.falta(p) || !pista.textContent;
   }
   const prog = leerPrograma();
   const hoy = E.claveDia(Date.now());

@@ -2,6 +2,15 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.174.0 · 2026-12-17
+
+UX/UI ronda 4, etapa 6: el resto de la ronda (UX4-18, UX4-21, UX4-23 y UX4-26).
+
+- **Progreso sin gráfica vacía:** con menos de dos semanas (o meses) con metros, en vez de una gráfica con una barra de 0,2 sale una línea: «0.2 km esta semana. Con dos semanas remando verás aquí cómo cambian».
+- **Tu perfil, menos texto:** la pista bajo el rótulo («Para tus zonas», «Para tus calorías»…) queda solo en Peso y Experiencia, donde el para qué no se adivina.
+- **Las tarjetas de ayuda de cada pestaña ya no llevan icono:** repetía el de la pestaña abierta. Siguen saliendo solo las dos primeras visitas.
+- **Tema claro a 7:1 (AAA):** el latón de los títulos pasa de `#7A5216` a `#6A4612` y el gris de ayuda de `#3F535E` a `#34464F`.
+
 ## 0.173.0 · 2026-12-17
 
 UX/UI ronda 4, etapa 5: Cinzel solo en títulos cortos y fuera de la primera carga (UX4-20).

@@ -239,6 +239,7 @@ select:focus-visible, input:focus-visible, button:focus-visible, summary:focus-v
 /* ---------- Gráficas ---------- */
 .grafica { display: block; width: 100%; height: 190px; background: var(--panel); border-radius: var(--r-medio); }
 .grafica.baja { height: 150px; }
+.grafica[hidden] { display: none; }
 .leyenda { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--t-s); color: var(--texto-suave); margin: 4px 0 6px; }
 .leyenda span::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: var(--r-chico); margin-right: 6px; vertical-align: -1px; }
 .leyenda .lr::before { background: color-mix(in srgb, var(--c-verde-500) 70%, transparent); }
@@ -560,13 +561,14 @@ details.seccion[open] { padding-bottom: 8px; }
 /* ---------- Temas ---------- */
 :root[data-tema="claro"] {
   --fondo: #E7EDEF; --panel: #F9FBFB; --panel-2: #DCE5E8; --borde: #BFCDD3; --borde-control: #6F8692; --foco: #8A520C;
-  --texto: #0F1E28; --texto-suave: #2F434F; --texto-tenue: #3F535E; --rejilla: #DCE5E8;
+  --texto: #0F1E28; --texto-suave: #2F434F; --texto-tenue: #34464F; --rejilla: #DCE5E8;
   --primario: #D9912F; --primario-osc: #9A6A24; --primario-claro: #8A5A12; --sobre-primario: #1A1206; --acento: var(--c-laton-800); --exito: #15803D; --peligro: #DC2626;
   --watts: #C2410C; --spm: #0284C7; --split: #7C3AED; --fondo-remo: #F4F7F8;
   --xp: #115E59; --moneda: #8A520C; --info: #075985;
   --ok-texto: #14532D; --mal-texto: #B91C1C;
   color-scheme: light;
-  --laton: #7A5216;
+  /* UX4-26: latón y gris de ayuda del claro a 7:1 (AAA) sobre el panel. */
+  --laton: #6A4612;
 }
 :root[data-tema="claro"] .mr-estado { color: var(--c-cielo-700); }
 :root[data-tema="claro"] .aviso { color: var(--c-ambar-800); background: var(--c-amarillo-100); border-color: var(--c-amarillo-400); }
@@ -1767,7 +1769,6 @@ details.mas-detalle[hidden] { display: none; }
 }
 
 .consejo { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; padding: 6px 6px 6px 12px; border-radius: var(--radio); border: 1px solid var(--borde); background: var(--panel); animation: subir .25s ease-out; }
-.consejo > .ico { color: var(--info); width: 22px; height: 22px; }
 .consejo-texto { flex: 1; font-size: var(--t-s); color: var(--texto-suave); line-height: 1.35; }
 .consejo .boton.icono { flex: none; min-width: 44px; min-height: 44px; padding: 0; font-weight: 700; font-size: var(--t-m); }
 
