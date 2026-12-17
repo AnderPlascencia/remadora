@@ -74,7 +74,8 @@ export async function mostrarConsejo(vista) {
   el.className = 'consejo';
   el.setAttribute('role', 'note');
   // Una línea: el nombre de la pestaña ya está en la barra; «?» abre la guía y la × la oculta para siempre.
-  el.innerHTML = `${ico(t.icono)}<span class="consejo-texto">${t.resumen}</span>
+  // Sin icono: repetía el de la pestaña abierta (UX4-18).
+  el.innerHTML = `<span class="consejo-texto">${t.resumen}</span>
     <button type="button" class="boton icono chico" data-guia="${t.clave}" aria-label="Cómo funciona ${t.titulo}">?</button><button type="button" class="boton icono chico" data-entendido aria-label="Entendido, ocultar">${ico('i-cerrar')}</button>`;
   el.addEventListener('click', (e) => {
     const g = e.target.closest('[data-guia]');

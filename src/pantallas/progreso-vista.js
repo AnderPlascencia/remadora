@@ -26,6 +26,17 @@ export function pintarPeriodos() {
     valor: Math.round(p.metros / 100) / 10,
     resaltar: i === arr.length - 1,
   }));
+  // UX4-23: con menos de dos periodos con metros, una gráfica casi vacía no dice nada: una línea de texto en su lugar.
+  const conMetros = datos.filter((d) => d.valor > 0).length;
+  const vacio = $('#periodos-vacio');
+  $('#grafica-periodos').hidden = conMetros < 2;
+  vacio.hidden = conMetros >= 2;
+  if (conMetros < 2) {
+    const ultimo = datos.at(-1)?.valor || 0;
+    const semana = vp.periodo === 'semana';
+    vacio.textContent = `${ultimo.toLocaleString('es-MX')} km ${semana ? 'esta semana' : 'este mes'}. Con dos ${semana ? 'semanas' : 'meses'} remando verás aquí cómo cambian.`;
+    return;
+  }
   dibujarBarras($('#grafica-periodos'), datos, { color: color('--info'), formato: (v) => `${v}` });
   $('#grafica-periodos').setAttribute('aria-label', `Kilómetros por ${vp.periodo}: ${datos.map((d) => `${d.etiqueta} ${d.valor}`).join(', ')}`);
 }
