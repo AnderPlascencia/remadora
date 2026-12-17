@@ -31,7 +31,7 @@ test('la tienda ofrece los cinco paisajes nuevos, ordenados por precio y con su 
   expect(numeros).toEqual([...numeros].sort((a, b) => a - b));
   // Sin monedas no hay botón: la tarjeta dice cuánto falta
   await expect(page.locator('#tienda-paisajes [data-paisaje="glaciar"]')).toHaveCount(0);
-  await expect(tarjetas.filter({ hasText: 'Bahía glaciar' }).locator('.faltan')).toContainText('Te faltan');
+  await expect(tarjetas.filter({ hasText: 'Bahía glaciar' }).locator('.faltan')).toContainText('Faltan');
   for (const id of Object.keys(COLECCION)) {
     const img = tarjetas.filter({ hasText: COLECCION[id] }).locator('img');
     await img.scrollIntoViewIfNeeded();

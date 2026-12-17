@@ -116,8 +116,10 @@ export async function pintarHeroe() {
   ({ ficha: pintarFicha, camino: pintarCamino, misiones: pintarMisiones, tienda: pintarTienda })[vh.seccion](h, per, clase, sesiones);
   // «Qué gano hoy» y el capítulo se ven en cualquier pilar: las misiones se pintan siempre.
   if (vh.seccion !== 'misiones') pintarMisiones(h);
-  const pend = h.semanales.filter((m) => !m.hecha);
-  $('#que-gano-resumen').textContent = pend.length ? `${pend.length} por hacer` : 'semana hecha';
+  // Lo que queda por hacer en el desplegable: las otras misiones de hoy y las de la semana.
+  const hoyMas = Math.max(0, h.diarias.filter((m) => !m.hecha).length - 1);
+  const pend = h.semanales.filter((m) => !m.hecha).length;
+  $('#que-gano-resumen').textContent = [hoyMas ? `${hoyMas} de hoy` : '', pend ? `${pend} de la semana` : 'semana hecha'].filter(Boolean).join(' · ');
 }
 
 // R3-4: Héroe en tres pilares con «Qué gano hoy» arriba. No cambia lo que se calcula, solo dónde va: las misiones de
@@ -438,18 +440,33 @@ function pintarCamino(h, per, clase) {
   const sigPunto = h.nivel < J.NIVEL_MAX ? Math.max(PRIMER_PUNTO, (Math.floor(h.nivel / 3) + 1) * 3) : null;
   const aqui = `<li class="hito aqui" aria-current="step"><span class="hito-nodo">${h.nivel}</span><div class="hito-cuerpo"><b>Estás aquí</b>
     <small>${sigPunto && sigPunto <= J.NIVEL_MAX ? `Siguiente punto de talento en el nivel ${sigPunto}` : 'Nivel máximo'}</small></div></li>`;
+  // UX4-13: a la vista, el último hito pasado, «Estás aquí» y los dos siguientes; el resto, tras «Ver todo el camino».
+  const pasados = hitos.filter((x) => x.nivel < h.nivel).length;
+  const enNivel = hitos.some((x) => x.nivel === h.nivel) ? 1 : 0;
+  const cerca = (i) => i >= pasados - 1 && i < pasados + enNivel + 2;
   let html = '';
   let puesto = false;
-  for (const x of hitos) {
+  hitos.forEach((x, i) => {
     if (!puesto && x.nivel > h.nivel) { html += aqui; puesto = true; }
     if (x.nivel === h.nivel) puesto = true;
     const hecho = x.nivel <= h.nivel;
     const img = x.rango ? `<img src="assets/heroes/${clave}_${x.rango}_retrato.webp" width="36" height="36" alt="" loading="lazy">` : '';
-    html += `<li class="hito ${hecho ? 'hecho' : 'futuro'}${x.nivel === h.nivel ? ' aqui' : ''}"${x.nivel === h.nivel ? ' aria-current="step"' : ''}><span class="hito-nodo">${x.nivel}</span>
+    html += `<li class="hito ${hecho ? 'hecho' : 'futuro'}${x.nivel === h.nivel ? ' aqui' : ''}${cerca(i) ? '' : ' lejano'}"${x.nivel === h.nivel ? ' aria-current="step"' : ''}><span class="hito-nodo">${x.nivel}</span>
       <div class="hito-cuerpo"><b>${img}${escaparHtml(x.titulo)}</b>${x.nivel === h.nivel && sigPunto ? `<small>Estás aquí · siguiente punto de talento en el nivel ${sigPunto}</small>` : ''}${etiquetasHito(x, h.nivel)}</div></li>`;
-  }
+  });
   if (!puesto) html += aqui;
-  $('#camino-linea').innerHTML = html;
+  const linea = $('#camino-linea');
+  linea.innerHTML = html;
+  const todo = $('#camino-todo');
+  const lejanos = hitos.length - hitos.filter((x, i) => cerca(i)).length;
+  todo.hidden = !lejanos;
+  const mostrar = (completa) => {
+    linea.classList.toggle('completa', completa);
+    todo.setAttribute('aria-expanded', String(completa));
+    todo.textContent = completa ? 'Ver solo lo cercano' : `Ver todo el camino, hasta el nivel ${hitos.at(-1)?.nivel ?? J.NIVEL_MAX}`;
+  };
+  mostrar(linea.classList.contains('completa'));
+  todo.onclick = () => mostrar(!linea.classList.contains('completa'));
 
   const det = $('#camino-talentos');
   const pts = h.talentosPorRepartir;
@@ -496,7 +513,11 @@ function pintarMisiones(h) {
   // Ronda 2, UX2-25: un solo «Hacer ahora», en la primera misión pendiente (la de hoy antes que la de la semana).
   const conAtajo = [...pendientesPrimero(h.diarias), ...pendientesPrimero(h.semanales)].find((m) => !m.hecha && m.preparar != null);
   const fila = (m) => filaMision(m === conAtajo ? m : { ...m, preparar: null });
-  $('#mis-diarias').innerHTML = pendientesPrimero(h.diarias).map(fila).join('');
+  // UX4-13: en «Qué gano hoy» se ve una sola misión de hoy, la del atajo si la hay; las demás van al desplegable.
+  const hoy = pendientesPrimero(h.diarias).sort((a, b) => (b === conAtajo) - (a === conAtajo));
+  $('#mis-diarias').innerHTML = hoy.slice(0, 1).map(fila).join('');
+  $('#mis-diarias-mas').innerHTML = hoy.slice(1).map(fila).join('');
+  $('#mis-diarias-mas-caja').hidden = hoy.length < 2;
   $('#mis-semanales').innerHTML = pendientesPrimero(h.semanales).map(fila).join('');
   const c = h.capitulo;
   $('#mis-capitulo').innerHTML = c ? `<div class="cap-cabecera"><span class="etq">Capítulo ${c.n} de ${J.CAPITULOS.length}</span><b>${c.nombre}</b><details class="cap-historia"><summary>La historia</summary><p>${c.historia}</p></details>${c.pendiente ? '<p class="cap-avance">Ya lo venciste antes de tiempo: en cuanto se desbloquee, el capítulo es tuyo con tu próxima sesión.</p>' : ''}</div>
@@ -584,7 +605,8 @@ function pintarColeccion(h, per) {
 }
 
 // Sin monedas suficientes, en lugar de un «Comprar» apagado: cuánto te falta.
-const faltan = (precio, monedas) => `<span class="bloqueada faltan">Te faltan ${icoMoneda}${miles(precio - monedas)}</span>`;
+// UX4-16: «Faltan» y la cifra en una línea, también en las tarjetas de tres columnas a 360 px.
+const faltan = (precio, monedas) => `<span class="bloqueada faltan">Faltan ${icoMoneda}${miles(precio - monedas)}</span>`;
 // Una tarjeta de la tienda: la cara (muestra y nombre) abre el detalle; precio y botón siempre a la vista.
 let detalles = 0;
 function tarjeta(clases, cara, estado, boton, detalle) {

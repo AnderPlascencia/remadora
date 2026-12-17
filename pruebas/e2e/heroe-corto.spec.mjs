@@ -40,7 +40,7 @@ test('Tu mejora cabe en dos pantallas; al bajar queda la línea del héroe sobre
   await expect(ui(page).heroeMini).toBeVisible();
   await expect(ui(page).heroeMini).toContainText('Nivel');
   // Un solo «Hacer ahora» entre las misiones de hoy y las de la semana.
-  await expect(page.locator('#mis-diarias .enlace-boton, #mis-semanales .enlace-boton')).toHaveCount(1);
+  await expect(page.locator('#mis-diarias .enlace-boton, #mis-diarias-mas .enlace-boton, #mis-semanales .enlace-boton')).toHaveCount(1);
 });
 
 test('el consejo de una pestaña sale dos veces y después se va solo', async ({ page }) => {

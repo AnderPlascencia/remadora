@@ -2,6 +2,16 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.172.0 · 2026-12-17
+
+UX/UI ronda 4, etapa 4: Héroe más corto (UX4-13 y UX4-16).
+
+- **«Qué gano hoy» enseña una sola misión de hoy**, la que tiene «Hacer ahora». Las otras de hoy pasan al desplegable, que ahora se llama «Más misiones y logros» y dice cuántas quedan («2 de hoy · 4 de la semana»).
+- **Tu camino enseña solo lo cercano:** el último hito que pasaste, «Estás aquí» y los dos siguientes. «Ver todo el camino, hasta el nivel 88» abre la línea entera.
+- **En horizontal, la tarjeta del héroe y «Qué gano hoy» van juntos a la izquierda** y las pestañas arriba a la derecha. La columna ya no se queda fija: en 360 px de alto no cabía. Al bajar vuelve la cabecera compacta.
+- En Tu bote, «Te faltan 575» pasa a «Faltan 575» y no se parte en varias líneas.
+- Tu leyenda a 412 px baja de 3,1 a 2,3 pantallas, y en horizontal (792 × 360) de 6,2 a 3,9. Tu bote baja de 4,5 a 3,8 en horizontal y Tu mejora de 5,1 a 4,3.
+
 ## 0.171.0 · 2026-12-17
 
 UX/UI ronda 4, etapa 3: Saga es el único estilo (Ander lo aprobó el 17 de diciembre).
