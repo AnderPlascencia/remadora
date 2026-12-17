@@ -421,6 +421,8 @@
         <div class="fila-botones"><button id="btn-crear-heroe" class="boton primario grande" disabled>Crear héroe</button></div>
       </div>
       <div id="heroe-ficha" hidden>
+        <!-- En horizontal, la tarjeta y «Qué gano hoy» van juntos en la columna izquierda (UX4-13). -->
+        <div class="heroe-lado">
         <div class="heroe-tarjeta">
           <div id="heroe-avatar" class="heroe-avatar" role="button" tabindex="0" aria-label="Oír a tu héroe" title="Toca para oír a tu héroe"></div>
           <div class="crece">
@@ -434,16 +436,17 @@
             <p class="ayuda heroe-xp-fila"><span id="heroe-xp-texto"></span> <button type="button" class="ayuda-q" data-ayuda="xp" aria-label="¿Cómo se gana XP?">?</button></p>
           </div>
         </div>
-        <div id="heroe-avisos" class="heroe-avisos"></div>
-        <!-- R3-4 (estilo Saga): «Qué gano hoy» arriba de los tres pilares. Con Saga, las misiones de hoy se mudan aquí
-             y lo de la semana y los logros van plegados; sin Saga queda vacío y oculto (heroe-vista.js, estructuraSaga). -->
+        <!-- R3-4: «Qué gano hoy» arriba de los tres pilares. La primera misión de hoy se muda aquí; las otras de hoy, las
+             de la semana y los logros van plegados (heroe-vista.js, estructuraSaga y pintarMisiones). -->
         <section id="que-gano" class="que-gano" aria-labelledby="que-gano-titulo" hidden>
           <h2 id="que-gano-titulo">Qué gano hoy</h2>
           <div id="que-gano-hoy"></div>
           <details id="que-gano-mas" class="que-gano-mas">
-            <summary>Esta semana y logros <span id="que-gano-resumen" class="seccion-resumen"></span></summary>
+            <summary>Más misiones <span id="que-gano-resumen" class="seccion-resumen"></span></summary>
           </details>
         </section>
+        </div>
+        <div id="heroe-avisos" class="heroe-avisos"></div>
         <div class="heroe-pegajosa">
         <div id="heroe-mini" class="heroe-mini" aria-hidden="true"></div>
         <div class="heroe-tabs" role="tablist" aria-label="Secciones del héroe">
@@ -487,6 +490,7 @@
           </details>
           <h2>Tu camino</h2>
           <ol id="camino-linea" class="camino-linea" aria-label="Camino de tu clase, del nivel 1 al 90"></ol>
+          <button type="button" id="camino-todo" class="enlace-boton camino-todo" aria-controls="camino-linea" aria-expanded="false" hidden></button>
           <p class="camino-nota">Talentos, habilidad y bote solo dan XP y metros frente a los fantasmas: tus métricas, récords y pruebas no cambian.</p>
         </div>
         <div id="hp-misiones" class="hp" role="tabpanel" aria-labelledby="tab-hp-misiones" hidden>
@@ -496,6 +500,10 @@
             <ul id="mis-diarias" class="lista misiones"></ul>
           </div>
           <div id="mis-resto">
+            <div id="mis-diarias-mas-caja" hidden>
+              <h2>Más de hoy</h2>
+              <ul id="mis-diarias-mas" class="lista misiones"></ul>
+            </div>
             <h2>Esta semana</h2>
             <ul id="mis-semanales" class="lista misiones"></ul>
             <h2>Logros</h2>

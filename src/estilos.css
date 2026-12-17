@@ -915,6 +915,9 @@ details.seccion[open] { padding-bottom: 8px; }
 .hito { position: relative; display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding-bottom: 14px; }
 .hito::before { content: ''; position: absolute; left: 21px; top: 30px; bottom: -2px; width: 2px; background: var(--borde); }
 .hito:last-child::before { display: none; }
+/* UX4-13: lo lejano del camino, plegado tras «Ver todo el camino». */
+.camino-linea:not(.completa) .hito.lejano { display: none; }
+.camino-todo { display: flex; align-items: center; min-height: 44px; margin: -6px 0 8px 54px; padding: 0; border: 0; font-weight: 600; cursor: pointer; }
 .hito.hecho::before { background: var(--xp); }
 .hito-nodo { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-family: 'Barlow Condensed', system-ui, sans-serif; font-size: var(--t-l); font-weight: 700; background: var(--panel-2); border: 2px solid var(--borde); color: var(--texto-suave); z-index: 1; font-variant-numeric: tabular-nums; }
 .hito.hecho .hito-nodo { border-color: var(--xp); color: var(--xp); }
@@ -2304,7 +2307,7 @@ body:has(#modo-remo:not([hidden])) .toast { top: calc(8px + env(safe-area-inset-
 .mini-xp > span { display: block; height: 100%; background: var(--xp); }
 .heroe-pegajosa.compacta .heroe-tabs { margin-top: 4px; }
 /* UX2-28: sin monedas, la tarjeta dice cuánto falta en lugar de un «Comprar» apagado. */
-.objeto .bloqueada.faltan { font-size: var(--t-s); font-weight: 700; color: var(--texto-suave); padding: 6px 0; text-align: center; margin-top: auto; display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
+.objeto .bloqueada.faltan { font-size: var(--t-s); font-weight: 700; color: var(--texto-suave); padding: 6px 0; text-align: center; margin-top: auto; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
 .objeto.velas .bloqueada.faltan::before { content: none; }
 .bloqueada.faltan .moneda { width: 14px; height: 14px; }
 .logros-hechos { display: flex; align-items: center; gap: 6px; font-size: var(--t-s); color: var(--texto-suave); margin: 12px 0 6px; }
@@ -2400,14 +2403,15 @@ html:has(#modo-remo:not([hidden])), html:has(#modo-remo:not([hidden])) body { ov
 }
 /* UX2-35: Héroe en horizontal, con la tarjeta fija a la izquierda y las pestañas a la derecha. */
 @media (orientation: landscape) and (max-height: 560px) and (min-width: 700px) {
-  #heroe-ficha:not([hidden]) { display: grid; grid-template-columns: minmax(190px, .75fr) minmax(0, 2fr); column-gap: 16px; align-items: start; }
+  /* UX4-13: «Qué gano hoy» va debajo de la tarjeta, en la misma columna. La columna ya no es fija (no cabe en 360 px
+     de alto): al bajar vuelve la cabecera compacta. */
+  #heroe-ficha:not([hidden]) { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(0, 1.9fr); column-gap: 16px; align-items: start; }
   #heroe-ficha > * { grid-column: 2; min-width: 0; }
-  #heroe-ficha > .heroe-tarjeta { grid-column: 1; grid-row: 1 / span 20; position: sticky; top: 8px; flex-wrap: wrap; margin-top: 0; }
-  #heroe-ficha > .heroe-tarjeta .heroe-xp-caja { flex-basis: 100%; order: 4; }
-  #heroe-ficha > .heroe-tarjeta > .crece { flex-basis: 100%; order: 3; }
-  #heroe-ficha > .heroe-tarjeta > .heroe-nivel { margin-left: auto; }
-  /* La tarjeta ya queda a la vista: la cabecera compacta sobra. */
-  #heroe-ficha #heroe-mini { display: none; }
+  #heroe-ficha > .heroe-lado { grid-column: 1; grid-row: 1 / span 20; }
+  .heroe-lado > .heroe-tarjeta { flex-wrap: wrap; margin-top: 0; }
+  .heroe-lado > .heroe-tarjeta .heroe-xp-caja { flex-basis: 100%; order: 4; }
+  .heroe-lado > .heroe-tarjeta > .crece { flex-basis: 100%; order: 3; }
+  .heroe-lado > .heroe-tarjeta > .heroe-nivel { margin-left: auto; }
 }
 
 /* Ronda 2, etapa 12 (R2-18, UX2-30): una sola vitrina de insignias en Héroe › Ficha, con dos filas. */
@@ -2488,7 +2492,7 @@ main .que-gano > h2 { margin: 0 0 4px; font-size: var(--t-m); }
 .que-gano-mas { margin: 2px 0 6px; }
 .que-gano-mas > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 700; color: var(--texto); }
 .que-gano-mas > summary .seccion-resumen { margin-left: auto; font-weight: 600; color: var(--texto-suave); font-size: var(--t-s); }
-.que-gano-mas #mis-resto > h2 { font-size: var(--t-s); margin: 10px 0 4px; }
+.que-gano-mas #mis-resto h2 { font-size: var(--t-s); margin: 10px 0 4px; }
 .heroe-tabs.pilares { grid-template-columns: repeat(3, 1fr); }
 .heroe-tabs button.activa { box-shadow: inset 0 -3px 0 var(--laton); }
 :root[data-tema="contraste"] .heroe-tabs button.activa { box-shadow: inset 0 -3px 0 var(--texto); }
