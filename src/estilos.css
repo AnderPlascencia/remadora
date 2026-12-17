@@ -569,8 +569,6 @@ details.seccion[open] { padding-bottom: 8px; }
   --laton: #7A5216;
 }
 :root[data-tema="claro"] .mr-estado { color: var(--c-cielo-700); }
-:root[data-tema="claro"] .barra { background: color-mix(in srgb, var(--c-blanco) 92%, transparent); }
-:root[data-tema="claro"] .nav-inferior { background: color-mix(in srgb, var(--c-blanco) 96%, transparent); }
 :root[data-tema="claro"] .aviso { color: var(--c-ambar-800); background: var(--c-amarillo-100); border-color: var(--c-amarillo-400); }
 :root[data-tema="claro"] .aviso.suave-aviso { color: var(--c-cielo-800); background: var(--c-cielo-100); border-color: var(--c-cielo-300); }
 :root[data-tema="claro"] .aviso.exito { color: var(--c-verde-800); background: var(--c-verde-100); border-color: var(--c-verde-400); }
