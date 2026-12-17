@@ -35,7 +35,7 @@ async function prepararCapturas(page) {
     });
     const css = `${Object.entries(fuentes).map(([w, f]) => `@font-face { font-family: RobotoPrueba; font-weight: ${w}; src: url(/__fuente/${f}.woff2) format('woff2'); }`).join('\n')}
       body, button, input, select, textarea { font-family: RobotoPrueba, sans-serif; }
-      #toast, #atr-pop, .confeti { visibility: hidden !important; }`;
+      #toast, .confeti { visibility: hidden !important; }`;
     document.addEventListener('DOMContentLoaded', () => {
       const s = document.createElement('style');
       s.textContent = css;

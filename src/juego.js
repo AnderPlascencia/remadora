@@ -186,6 +186,9 @@ const nivelCon = (tabla) => (xp) => {
 export const xpParaNivel = (n) => XP_ACUMULADA[Math.min(Math.max(1, n), NIVEL_MAX)];
 export const nivelDe = nivelCon(XP_ACUMULADA);
 export const nivelCurvaAntes = nivelCon(XP_ACUMULADA_ANTES);
+// XP total para un nivel con la curva que rige al héroe (la de antes mientras no pasó a la nueva): la misma tabla que
+// da h.desde y h.hasta, para que el hito y la barra de la cabecera cuenten igual (UX4-3).
+export const xpParaNivelDe = (h, n) => (h?.curvaNueva === false ? XP_ACUMULADA_ANTES : XP_ACUMULADA)[Math.min(Math.max(1, n), NIVEL_MAX)];
 // Paso a la curva nueva: conservas tu nivel y lo que llevabas del siguiente. Si la curva nueva te da más XP para
 // ese punto, se suma la diferencia; nunca se quita XP (quien ya valía un nivel mayor con la curva nueva, lo sube).
 export function ajusteDeCurva(xp) {
@@ -1664,6 +1667,7 @@ export function estadoJuego(sesiones, { ftp = 0, per = {}, ahora = Date.now(), c
     titulo: tituloDe(nivel, per.clase),
     maestria: Object.fromEntries(CLASES.map((c) => [c.clave, maestriaDe(sesClase[c.clave] || 0)])),
     rango: { numero: numeroRango(nivel), nombre: nombreRango(nivel, per.clase), comun: rangoDe(nivel).nombre },
+    curvaNueva,
     desde: tablaXp[nivel],
     hasta: nivel >= NIVEL_MAX ? null : tablaXp[nivel + 1],
     // Tras el nivel máximo: estrellas de leyenda y la XP de la siguiente (null antes del 90 o de LEYENDA_DESDE).

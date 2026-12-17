@@ -675,7 +675,8 @@ function avanzarSesion() {
   } else avanceBloque(t);
 }
 
-// Atributos en vivo: lo que llevas de los que se ganan remando, el siguiente punto y un aviso al sumar.
+// Atributos en vivo: el reto de ahora (qué hacer para sumar). Sin aviso al sumar: ningún premio salta mientras remas
+// (UX3-3, UX4-2); los puntos ganados se ven en el resumen.
 const ATR_VIVO = ['fuerza', 'agilidad', 'resistencia', 'tecnica'];
 async function prepararAtrVivo() {
   $('#atr-vivo').hidden = true;
@@ -683,7 +684,7 @@ async function prepararAtrVivo() {
   if (!estado.sesion || ajustes.leer('atrVivo', '1') !== '1') return;
   const { per, h } = await estadoHeroe();
   if (!estado.sesion) return;
-  estado.sesion.atr = { opc: { ftp: ftp() || estimarFtp(await H.sinMuestras()) || 150, clase: per.clase || null, ctx: h.contexto }, vistos: {}, ultimoPop: -99 };
+  estado.sesion.atr = { opc: { ftp: ftp() || estimarFtp(await H.sinMuestras()) || 150, clase: per.clase || null, ctx: h.contexto } };
 }
 function actualizarAtrVivo() {
   const a = estado.sesion?.atr;
@@ -696,15 +697,6 @@ function actualizarAtrVivo() {
     delPlan: !!estado.sesion.xpCtx?.delPlanSemana,
   });
   if (!v) return;
-  const subidas = ATR_VIVO.filter((k) => v.puntos[k] > (a.vistos[k] || 0));
-  if (subidas.length && estado.sesion.t - a.ultimoPop >= 15) {
-    const k = subidas.includes(v.reto.atributo) ? v.reto.atributo : subidas[0];
-    const f = a.opc.ftp;
-    const porque = { fuerza: `Otro tramo por encima de ${Math.round(f * 0.91)} W`, agilidad: `20 s por encima de ${Math.round(f * 1.06)} W`, resistencia: 'Minutos en zonas 2 y 3', tecnica: pct != null ? `En rango el ${pct} % del tiempo` : 'Buena palada' }[k];
-    mostrarPopAtr(`+${v.puntos[k] - (a.vistos[k] || 0)} ${nombreAtributo(k)}`, `${porque}. Llevas +${v.puntos[k]} hoy.`);
-    a.ultimoPop = estado.sesion.t;
-  }
-  for (const k of ATR_VIVO) a.vistos[k] = Math.max(a.vistos[k] || 0, v.puntos[k]);
   // Un bloque con meta de golpes o de pulso: el reto de watts no compite con ella, va en segundo plano (UX2-5).
   pintarAtrVivo(v, !!(b?.metrica && !rw));
 }
@@ -735,16 +727,6 @@ function pintarAtrVivo(v, otraMeta = false) {
   mr.innerHTML = `${anillo}<span><b>${meta}</b>${total}</span>`;
   mr.title = `El anillo es lo que te falta para ${r.faltanSeg ? `+1 ${n}` : 'el próximo punto'}`;
 }
-let popAtrTimer = 0;
-function mostrarPopAtr(titulo, detalle) {
-  const el = $('#atr-pop');
-  el.innerHTML = `${ico('i-sube')}<div><b>${titulo}</b><small>${escaparHtml(detalle)}</small></div>`;
-  el.hidden = false;
-  el.classList.toggle('en-remo', !$('#modo-remo').hidden);
-  clearTimeout(popAtrTimer);
-  popAtrTimer = setTimeout(() => { el.hidden = true; }, 2800);
-}
-
 // Talentos de carrera: solo la cifra en la pista; en días suaves, nada.
 function avisarTalentos() {
   const v = estado.sesion.ventaja;
