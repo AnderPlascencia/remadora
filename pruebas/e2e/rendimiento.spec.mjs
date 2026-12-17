@@ -10,7 +10,8 @@ import { FPS_MAX, DPR_MAX } from '../../src/carrera.js';
 // En 0.156.0 el estilo Saga pasa a venir encendido y sus cuatro letras (Cinzel 700 y Source Sans 3 400, 600 y 700,
 // unos 62 KB en woff2) entran en la primera carga: de 486 a 546 KB y de 69 a 73 archivos en local, y 561 KB en el CI,
 // que además baja los dos pesos de Barlow Condensed (92 KB de letras). El tope sube a 575 KB y 75 archivos, y las
-// letras tienen el suyo (100 KB). Deuda: cargar Cinzel (solo títulos) después del primer pintado.
+// letras tienen el suyo (100 KB). En 0.173.0 (UX4-20) el nombre de la sesión de hoy pasa a Source Sans 3 y Cinzel
+// (15 KB) ya no baja en la primera carga: solo cuando se pinta un título suyo.
 const BYTES_MAX = 575_000;
 // JS: de vuelta a 380 KB (2026-11-23, 0.106.0) al cargar Héroe y Progreso al abrirlos: 359,6 KB. Solo la
 // infraestructura cambia este tope. En 0.126.0 había vuelto a 377,7 KB; en 0.126.4 la bienvenida y el detalle de la
@@ -68,6 +69,7 @@ test('la primera carga pesa menos de 575 KB comprimida y no baja videos', async 
   console.log('primera carga en bytes comprimidos:', total, JSON.stringify(porTipo));
   expect(total, `primera carga de ${total} bytes; los más grandes: ${grandes.join(', ')}`).toBeLessThanOrEqual(BYTES_MAX);
   for (const [tipo, max] of Object.entries(BYTES_MAX_TIPO)) expect(porTipo[tipo] || 0, `${tipo}: ${porTipo[tipo]} bytes`).toBeLessThanOrEqual(max);
+  expect(archivos.map((f) => new URL(f.url).pathname).filter((r) => r.includes('cinzel')), 'Cinzel no entra en la primera carga').toEqual([]);
   expect(archivos.length).toBeLessThanOrEqual(ARCHIVOS_MAX);
   expect(archivos.filter((f) => /\.(mp4|webm)$/.test(f.url)).map((f) => f.url)).toEqual([]);
 });
