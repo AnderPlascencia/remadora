@@ -498,7 +498,7 @@ function avanceMision(m) {
 function filaMision(m) {
   const pct = Math.min(100, (100 * m.valor) / m.meta);
   // Las misiones del día y de la semana tienen un atajo a Entrenar con lo que piden.
-  const atajo = m.preparar != null && !m.hecha ? `<button type="button" class="enlace-boton" data-preparar="${m.preparar}">Hacer ahora ›</button>` : '';
+  const atajo = m.preparar != null && !m.hecha ? `<button type="button" class="enlace-boton" data-preparar="${m.preparar}">Hacer ahora</button>` : '';
   // Nombre y premio en una línea; lo que pide, debajo en pequeño.
   return `<li class="${m.hecha ? 'hecha' : ''}"><div class="mision-fila"><span>${m.hecha ? ico('i-check') : ''}${m.nombre ? `<b>${m.nombre}</b>` : m.texto}</span>
     <span class="recompensa">${m.xp ? `<span class="xp">+${miles(m.xp)} XP</span>` : ''}${m.monedas ? `<span class="monedas">${icoMoneda}${m.monedas}</span>` : ''}</span></div>${m.nombre ? `<small class="mision-texto">${m.texto}</small>` : ''}

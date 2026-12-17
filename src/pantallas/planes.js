@@ -122,7 +122,7 @@ export async function pintarEntrenamientos() {
   // Vacío en una línea: «Copiar y editar» está dentro de cada entrenamiento de arriba.
   const vacio = `<li class="vacio">${seccion === 'mios' ? 'Aún no has creado entrenamientos.' : 'Aún no tienes propios aquí.'}</li>`;
   ul.innerHTML = (tuyos.length ? tuyos.map(fila).join('') : vacio)
-    + (prog ? '<li class="separador-plan"><button type="button" class="enlace-boton" id="btn-ver-del-plan">Las sesiones de tu plan están en Programa ›</button></li>' : '');
+    + (prog ? '<li class="separador-plan"><button type="button" class="enlace-boton" id="btn-ver-del-plan">Las sesiones de tu plan están en Programa</button></li>' : '');
   await llenarSelectorEntrenamientos();
 }
 

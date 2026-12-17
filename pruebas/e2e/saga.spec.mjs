@@ -106,7 +106,7 @@ for (const tema of ['oscuro', 'claro', 'contraste']) {
     await ui(page).tabProgreso.click();
     for (const d of await page.locator('#vista-historial details.seccion:not([open])').all()) if (await d.isVisible()) await d.locator('summary').first().click();
     await avanzar(page, 500);
-    expect(await page.locator('#ir-insignias').innerText()).toMatch(/Héroe › Tu mejora ›/);
+    expect(await page.locator('#ir-insignias').innerText()).toMatch(/Héroe › Tu mejora$/);
     const min = await page.evaluate(() => {
       let px = Infinity; let texto = '';
       const w = document.createTreeWalker(document.querySelector('#vista-historial'), NodeFilter.SHOW_TEXT);
@@ -136,4 +136,30 @@ test('con Saga, mientras remas Entrenar enseña el reto pero no los puntos que l
   await expect(page.locator('#atr-vivo-chips')).toBeHidden();
   await expect(page.locator('#atr-vivo > .etq')).toBeHidden();
   expect(await page.locator('#atr-reto').evaluate((e) => getComputedStyle(e).borderTopStyle)).not.toBe('dashed');
+});
+
+// Ronda 4, etapa 1 (unslop-ui U1 y U21): ningún texto visible va en mayúsculas espaciadas y ningún botón de texto
+// termina en «›». Se quedan los separadores de ruta («Héroe › Tu mejora») y la flecha de las filas que se tocan
+// enteras, que va en su propio elemento con aria-hidden.
+test('sin rótulos en mayúsculas ni flechas al final de los botones de texto en las cinco pestañas', { tag: '@diseno' }, async ({ page }) => {
+  await abrirApp(page);
+  await completarBienvenida(page);
+  for (const tab of ['tabEntrenar', 'tabPlanes', 'tabHeroe', 'tabProgreso', 'tabAjustes']) {
+    await ui(page)[tab].click();
+    await avanzar(page, 800);
+    const malos = await page.evaluate(() => [...document.querySelectorAll('main *')]
+      .filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest('[aria-hidden="true"]'))
+      .flatMap((e) => {
+        const t = e.textContent.trim();
+        if (!t) return [];
+        if (getComputedStyle(e).textTransform === 'uppercase') return [`mayúsculas: ${t.slice(0, 30)}`];
+        if (e.matches('button, a, summary')) {
+          const c = e.cloneNode(true);
+          c.querySelectorAll('[aria-hidden="true"]').forEach((x) => x.remove());
+          if (/›$/.test(c.textContent.trim())) return [`flecha: ${t.slice(0, 30)}`];
+        }
+        return [];
+      }));
+    expect(malos, tab).toEqual([]);
+  }
 });
