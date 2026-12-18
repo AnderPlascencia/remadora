@@ -262,25 +262,24 @@ const selGuiado = $('#sel-guiado');
 const inRitmo = $('#in-ritmo');
 export const ritmoObjetivo = () => leerMmss(ajustes.leer('ritmoObjetivo', '')) || 0;
 
-// Clasificación de tripulación por FTP (Grumete … Capitán): en la Ficha y en Ajustes, con aviso al subir.
+// Clasificación de tripulación por FTP (Grumete … Capitán): en Héroe › Tu mejora (botón «Tripulación»), con aviso
+// al subir. Desde 0.177.0 (UX4-21) ya no se repite en Ajustes › Tu perfil.
 export function pintarClasificacion(sesiones = null) {
-  // Sin FTP escrito se estima con el historial, igual que en la Ficha, para que Ajustes no diga otra cosa.
+  // Sin FTP escrito se estima con el historial, como en la Ficha.
   if (!sesiones && !ftp()) { H.sinMuestras().then((s) => pintarClasificacion(s)); return; }
   const peso = ajustes.num('peso', 75);
   const w = ftp() || (sesiones ? estimarFtp(sesiones) : 0);
-  const caja = $('#clasificacion-ftp');
   if (!w) {
-    caja.innerHTML = '<p class="ayuda">Tu puesto en la tripulación sale de tu FTP, que se calcula solo al remar.</p><button type="button" class="boton chico" data-trip>Ver los 5 puestos</button>';
-    $('#heroe-aguas').hidden = true;
+    // Sin FTP aún: el botón de Héroe enseña los 5 puestos y cómo se gana el primero.
+    $('#heroe-aguas').hidden = false;
+    $('#heroe-aguas').textContent = 'Tripulación: los 5 puestos';
+    $('#heroe-aguas').setAttribute('aria-label', 'Tripulación: los 5 puestos. Tu puesto sale de tu FTP, que se calcula solo al remar');
     estado.escalaTrip = J.escalaTripulacion(0, peso, Pf.factorClasificacion(ajustes.leer('sexo', '')));
     estado.escalaTrip.sinFtp = true;
     return;
   }
   const c = J.escalaTripulacion(w, peso, Pf.factorClasificacion(ajustes.leer('sexo', '')));
   estado.escalaTrip = { ...c, ftp: w, peso, estimado: !ftp() || ajustes.si('ftpEstimado', false) };
-  caja.innerHTML = `<span class="etq-campo">Tu puesto en la tripulación</span>${htmlTripMini(c)}
-    <p class="trip-linea"><b>${c.nombre}</b>${c.siguiente ? ` · te faltan <b>${c.faltaW} W</b> de FTP para ${c.siguiente.nombre}` : ' · el puesto más alto'}</p>
-    <button type="button" class="boton chico" data-trip>Qué es y cómo subir</button>`;
   $('#heroe-aguas').hidden = false;
   $('#heroe-aguas').textContent = `Tripulación: ${c.nombre}`;
   $('#heroe-aguas').setAttribute('aria-label', `Tu puesto en la tripulación: ${c.nombre}. Ver qué significa`);

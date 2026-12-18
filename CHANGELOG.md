@@ -2,6 +2,13 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.177.0 · 2026-12-18
+
+UX/UI ronda 4, pendientes: la tripulación sale de Ajustes (UX4-21).
+
+- **Ajustes › Tu perfil ya no lleva la tarjeta «Tu puesto en la tripulación»:** repetía lo que se ve en Héroe › Tu mejora con el botón «Tripulación», que abre la escalera de los 5 puestos. Tu perfil queda solo con tus datos.
+- Sin FTP todavía, ese botón de Héroe ya no se oculta: dice «Tripulación: los 5 puestos» y enseña cómo se gana el primero.
+
 ## 0.176.0 · 2026-12-18
 
 UX/UI ronda 4, pendientes: piezas del bote con su forma (UX4-16).
