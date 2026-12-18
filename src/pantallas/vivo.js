@@ -596,7 +596,8 @@ function pintarGraficaRemo(t) {
     const bloques = estado.sesion ? estado.sesion.bloques : paraPerfil(plan.bloques);
     // «Rango objetivo» solo si algún bloque pide watts: en un plan libre o por golpes, la gráfica no marca rango (UX2-8).
     const conRango = bloques.some((b) => b.metrica === 'watts');
-    leyenda(`${conRango ? '<span class="lr">Rango objetivo</span>' : ''}<span class="lf">${conRango ? 'Fuera de rango' : 'Libre, golpes o pulso'}</span><span class="lp">Tu potencia</span>`);
+    // UX4-9: el rango, lo libre y «Tu potencia» se rotulan dentro de la gráfica.
+    leyenda('');
     canvas.setAttribute('aria-label', 'Plan de potencia con tu potencia real');
     graficaRemo.reiniciar();
     // En vivo, 10 min que siguen a «ahora» (antes la sesión entera, y tu línea era una astilla al principio).
@@ -609,12 +610,12 @@ function pintarGraficaRemo(t) {
     graficaRemo.reiniciar();
     dibujarAvance(canvas, estado.sesion ? estado.sesion.avance : [], plan.objetivo.valor, p && !p.completo && p.estimadoSeg != null ? t + p.estimadoSeg : null);
   } else {
-    leyenda('<span class="lw">Watts</span><span class="ls">Golpes/min</span>');
+    leyenda('');
     canvas.setAttribute('aria-label', 'Watts y golpes por minuto de los últimos 5 minutos');
     graficaRemo(canvas, [
-      { color: color('--watts'), eje: 'izq', puntos: vivo.watts },
-      { color: color('--spm'), eje: 'der', puntos: vivo.spm },
-    ], { ventana: 300 });
+      { nombre: 'Watts', color: color('--watts'), eje: 'izq', puntos: vivo.watts },
+      { nombre: 'Golpes/min', color: color('--spm'), eje: 'der', puntos: vivo.spm },
+    ], { ventana: 300, rotulos: true });
   }
 }
 
@@ -848,7 +849,7 @@ export function dibujarVivo() {
   graficaEntrenar($('#grafica-vivo'), [
     { nombre: 'Watts', color: color('--watts'), eje: 'izq', puntos: vivo.watts },
     { nombre: 'Golpes/min', color: color('--spm'), eje: 'der', puntos: vivo.spm },
-  ], { ventana: 300, metas });
+  ], { ventana: 300, metas, rotulos: true });
 }
 
 // Muestra la meta del entrenamiento elegido antes de iniciar la sesión.

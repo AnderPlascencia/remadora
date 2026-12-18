@@ -365,13 +365,6 @@ function abrirDetalleEnt(ent) {
   pintarBloquesEnt(ent, $('#he-perfil'), $('#he-bloques'), $('#he-leyenda'));
   $('#hoja-ent .hoja').focus();
 }
-// Leyenda del perfil: solo lo que aparece en este entrenamiento.
-export function leyendaPerfil(bloques, conPotencia = false) {
-  const conRango = bloques.some((b) => ['ftp', 'watts', 'split'].includes(b.metrica));
-  const libres = bloques.some((b) => !['ftp', 'watts', 'split'].includes(b.metrica));
-  const sinTiempo = bloques.some((b) => Ent.finDe(b) !== 'tiempo');
-  return `${conRango ? '<span class="lr">Rango de potencia</span><span class="lf">Fuera de rango</span>' : ''}${libres ? '<span class="ll">Cualquier potencia</span>' : ''}${sinTiempo ? '<span class="ld">Sin tiempo fijo (≈)</span>' : ''}${conPotencia ? '<span class="lp">Tu potencia</span>' : ''}`;
-}
 // Perfil y bloques de un entrenamiento (en la hoja de detalle y en la tarjeta «Hoy»). El lienzo debe estar visible.
 export function pintarBloquesEnt(ent, canvas, lista, leyenda) {
   const intervalos = Ent.tipoDe(ent) === 'intervalos';
@@ -381,9 +374,9 @@ export function pintarBloquesEnt(ent, canvas, lista, leyenda) {
     lista.innerHTML = `<li>Meta: <b>${miles(ent.objetivo.valor)} ${m.unidad}</b> <span class="suave">al ritmo que quieras; termina al llegar.</span></li>`;
   }
   canvas.hidden = !intervalos;
-  leyenda.hidden = !intervalos;
+  // UX4-9: el rango y lo libre se rotulan dentro de la gráfica; la leyenda queda vacía y oculta.
+  leyenda.hidden = true;
   if (!intervalos) return;
-  leyenda.innerHTML = leyendaPerfil(ent.bloques);
   dibujarPerfil(canvas, paraPerfil(ent.bloques));
 }
 function cerrarDetalleEnt() { $('#hoja-ent').hidden = true; entDetalle = null; }

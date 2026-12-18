@@ -26,7 +26,7 @@ import {
 } from './vivo.js';
 import { agregarLog } from '../registro.js';
 import { datoRecibido, fijarFuenteBle, iniciarBateria, numerosPintados, reiniciarDiagnostico } from '../diagnostico.js';
-import { leyendaPerfil, obtenerEnt } from './planes.js';
+import { obtenerEnt } from './planes.js';
 import { pintarConstancia, pintarCurva, pintarForma, pintarGasto, pintarMotor, pintarTendencia } from './progreso.js';
 import { estadoHeroe, inventario, leerPersonaje, nombreAtributo } from './heroe.js';
 import { contextoXp, factorDelPlan, ftpDelPlan } from './programa.js';
@@ -392,7 +392,6 @@ async function iniciarSesion(reanudar = null) {
   const plan = reanudar ? reanudar.plan || null
     : intervalos ? Ent.normalizarBloques(Ent.conCalentamientoMinimo(Ent.conCalentamiento(estado.entrenamientoActivo.bloques, calMin, enfMin), P.esDura(estado.entrenamientoActivo)), ftpDelPlan(estado.entrenamientoActivo), fcRef(), { factorSplit: factorDelPlan(estado.entrenamientoActivo) }) : null;
   $('#perfil-vivo').hidden = !plan;
-  if (plan) $('#vivo-leyenda').innerHTML = leyendaPerfil(estado.entrenamientoActivo.bloques, true);
   const rivales = reanudar ? [] : await crearRivales(estado.entrenamientoActivo);
   const referencias = reanudar ? [] : await crearReferencias(estado.entrenamientoActivo);
   const rival = rivales[0] || null;

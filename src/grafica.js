@@ -59,6 +59,8 @@ export function marco(series, opciones = {}) {
 }
 
 const MARGEN = { izq: 40, der: 40, arr: 10, aba: 22 };
+// UX4-9: con `rotulos`, el nombre de cada serie va encima de su eje, en su color, en vez de en una leyenda aparte.
+const margenDe = (opciones) => (opciones.rotulos ? { ...MARGEN, arr: 24 } : MARGEN);
 
 export function dibujar(canvas, series, opciones = {}) {
   const dpr = densidad();
@@ -72,7 +74,7 @@ export function dibujar(canvas, series, opciones = {}) {
   const colorTexto = token('--texto-suave', '#888');
   const colorRejilla = token('--rejilla', '#333');
 
-  const m = MARGEN;
+  const m = margenDe(opciones);
   const w = ancho - m.izq - m.der;
   const h = alto - m.arr - m.aba;
 
@@ -94,6 +96,19 @@ export function dibujar(canvas, series, opciones = {}) {
     if (series.some((s) => s.eje === 'izq')) ctx.fillText(num(escalas.izq * frac), m.izq - 6, y + 4);
     ctx.textAlign = 'left';
     if (series.some((s) => s.eje === 'der')) ctx.fillText(numD(escalas.der * frac), m.izq + w + 6, y + 4);
+  }
+
+  if (opciones.rotulos) {
+    ctx.font = '600 12px system-ui, sans-serif';
+    for (const eje of ['izq', 'der']) {
+      const s = series.find((x) => x.eje === eje && x.nombre);
+      if (!s) continue;
+      ctx.fillStyle = s.color;
+      ctx.textAlign = eje === 'izq' ? 'left' : 'right';
+      ctx.fillText(s.nombre, eje === 'izq' ? 4 : ancho - 4, 14);
+    }
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.fillStyle = colorTexto;
   }
 
   ctx.textAlign = 'center';
@@ -202,7 +217,7 @@ export function crearGraficaVivo() {
     else if (plan === 'nuevo') {
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const m = MARGEN;
+      const m = margenDe(op);
       const w = canvas.clientWidth - m.izq - m.der;
       const h = canvas.clientHeight - m.arr - m.aba;
       const X = (t) => m.izq + ((t - rango[0]) / (rango[1] - rango[0])) * w;
@@ -297,6 +312,12 @@ export function dibujarPerfil(canvas, bloques, puntos = [], ahora = null, { vent
       ctx.fillRect(x0, m.arr, x1 - x0, h);
       ctx.fillStyle = activo ? 'rgba(34, 197, 94, 0.8)' : 'rgba(34, 197, 94, 0.5)';
       ctx.fillRect(x0, Y(max), x1 - x0, Y(b.min) - Y(max));
+      // UX4-9: el rango se lee en la gráfica, como «18–22 g/min» en los bloques sin watts; ya no hace falta leyenda.
+      const etqW = b.max ? `${b.min}–${b.max} W` : `${b.min} W o más`;
+      if (x1 - x0 >= ctx.measureText(etqW).width + 6) {
+        ctx.fillStyle = colorTexto;
+        ctx.fillText(etqW, (x0 + x1) / 2, m.arr + h - 8);
+      }
     } else {
       ctx.fillStyle = gris(activo);
       ctx.fillRect(x0, m.arr, x1 - x0, h);
@@ -359,6 +380,16 @@ export function dibujarPerfil(canvas, bloques, puntos = [], ahora = null, { vent
       if (empezado) ctx.lineTo(X(t), Y(v)); else { ctx.moveTo(X(t), Y(v)); empezado = true; }
     }
     ctx.stroke();
+    // UX4-9: «Tu potencia» junto al final de tu línea, en vez de en la leyenda.
+    const ult = puntos.filter(([t]) => t >= t0 && t <= t1).at(-1);
+    if (ult) {
+      ctx.font = '600 11px system-ui, sans-serif';
+      ctx.fillStyle = token('--texto', '#fff');
+      const x = X(ult[0]);
+      const ancho1 = ctx.measureText('Tu potencia').width;
+      ctx.textAlign = x + 6 + ancho1 > m.izq + w ? 'right' : 'left';
+      ctx.fillText('Tu potencia', ctx.textAlign === 'right' ? x - 6 : x + 6, Math.max(m.arr + 11, Y(ult[1]) - 6));
+    }
   }
 
   // Marca de "ahora"
