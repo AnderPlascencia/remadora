@@ -13,7 +13,7 @@ import { arrancarProgreso, pintarHistorial } from './pantallas/progreso.js';
 import { arrancarHeroe, pintarLineaNivel, precargarRecursos } from './pantallas/heroe.js';
 import { VERSION } from './version.js';
 import { arrancarPrograma, limpiarSobrantesDePlan, pintarPrograma, revisarPlanAuto } from './pantallas/programa.js';
-import { arrancarAyuda, mostrarConsejo } from './pantallas/ayuda.js';
+import { arrancarAyuda } from './pantallas/ayuda.js';
 
 arrancarNavegacion();
 arrancarAjustes1();
@@ -32,7 +32,7 @@ arrancarPlanes2();
 arrancarSesion2();
 // Ronda 2 (QA-F4): la bienvenida y el detalle de una sesión ya no van en la primera carga. La bienvenida se baja solo
 // si falta hacerla; el detalle, al abrir una sesión (pone sus oyentes al cargarse).
-if (ajustes.si('inicioHecho', false)) { ofrecerRecuperar(); mostrarConsejo('entrenar'); }
+if (ajustes.si('inicioHecho', false)) ofrecerRecuperar();
 else import('./pantallas/inicio.js').then((m) => m.arrancarInicio());
 arrancarAyuda();
 pintarPerfil();

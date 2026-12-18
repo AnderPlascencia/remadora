@@ -5,8 +5,7 @@ test('primer día sin ruido y Empezar desde el modo remo, con pulsación larga y
   await abrirApp(page);
   await completarBienvenida(page);
   await esperarAviso(page, /^Tu plan está listo/);
-  // El primer día: ni consejo de la pestaña ni opciones de carrera; las preguntas de antes de remar, encima de Empezar.
-  await expect(page.locator('#vista-entrenar .consejo')).toHaveCount(0);
+  // El primer día: sin opciones de carrera; las preguntas de antes de remar, encima de Empezar.
   await expect(page.locator('#opciones-carrera')).toBeHidden();
   expect(await page.evaluate(() => !!(document.querySelector('#antes-remar').compareDocumentPosition(document.querySelector('#btn-grabar')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
 

@@ -2,6 +2,14 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.179.0 · 2026-12-18
+
+UX/UI ronda 4, lo que quedaba de UX4-18: un «?» en la barra en vez de la tarjeta de ayuda.
+
+- **Arriba de Planes, Héroe, Progreso y Ajustes ya no sale la tarjeta «qué es esto»** con su «?» y su ×. Ocupaba la primera línea de cada pestaña en las dos primeras visitas.
+- **En su lugar, un «?» fijo en la barra de arriba**, junto al estado de la remadora. Abre la guía rápida en el tema de la pestaña en la que estás, y se puede usar siempre, no solo las primeras veces.
+- Ajustes › Ayuda pierde «Ver consejos otra vez», que solo servía para volver a sacar esas tarjetas.
+
 ## 0.178.0 · 2026-12-18
 
 UX/UI ronda 4, lo que quedaba de UX4-9: tampoco Progreso, la hoja de la sesión ni la carrera llevan leyenda aparte.

@@ -16,7 +16,6 @@ import { actualizarBotones, ofrecerRecuperar, remadora } from './sesion.js';
 import { llenarSelectorEntrenamientos } from './planes.js';
 import { guardarPersonaje, leerPersonaje, nombreAtributo, pintarLineaNivel, srcHeroe } from './heroe.js';
 import { contextoPlan, guardarEntrenamientosDePlan, guardarPrograma, leerPrograma } from './programa.js';
-import { mostrarConsejo } from './ayuda.js';
 import * as Ci from '../cita.js';
 
 // ---------- Bienvenida ----------
@@ -147,9 +146,9 @@ function escucharInicio() {
 export function arrancarInicio() {
   escucharInicio();
   (async () => {
-    if (ajustes.si('inicioHecho', false)) { ofrecerRecuperar(); mostrarConsejo('entrenar'); return; }
+    if (ajustes.si('inicioHecho', false)) { ofrecerRecuperar(); return; }
     // Solo para quien empieza de cero: con héroe o sesiones guardadas, ya pasó por aquí.
-    if (leerPersonaje().clase || (await H.sinMuestras()).length) { ajustes.escribir('inicioHecho', '1'); mostrarConsejo('entrenar'); return; }
+    if (leerPersonaje().clase || (await H.sinMuestras()).length) { ajustes.escribir('inicioHecho', '1'); return; }
     abrirInicio();
   })();
 }
