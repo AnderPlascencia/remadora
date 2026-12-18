@@ -2,6 +2,12 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.176.0 · 2026-12-18
+
+UX/UI ronda 4, pendientes: piezas del bote con su forma (UX4-16).
+
+- **En Tu bote, cada pieza se ve con su forma** en vez de un rectángulo de dos colores: la vela sobre el casco, las dos palas, el mascarón o la bandera, con sus colores. Las piezas de jefe siguen con su ilustración.
+
 ## 0.175.0 · 2026-12-18
 
 UX/UI ronda 4, pendientes: rótulos en vez de leyendas en las gráficas del entrenamiento (UX4-9).
