@@ -2,6 +2,16 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.178.0 · 2026-12-18
+
+UX/UI ronda 4, lo que quedaba de UX4-9: tampoco Progreso, la hoja de la sesión ni la carrera llevan leyenda aparte.
+
+- **Progreso › Forma y Curva de potencia:** «Condición», «Fatiga», «Frescura», «Últimas 6 semanas» y «Antes» van junto al final de su línea, en su color. Si dos acaban a la misma altura, se separan para no pisarse.
+- **Progreso › Tendencia:** el nombre de cada serie va encima de su eje, como en «Últimos 5 minutos».
+- **Hoja de la sesión:** «Watts», «Golpes/min» y «Pulso» van al final de su línea.
+- **Modo remo con meta:** «Meta 5000 m», «Llevas» y «Proyección» se leen dentro de la gráfica.
+- **Carrera en el modo remo:** sin la fila «Tú · rivales» arriba; cada carril ya lleva su nombre junto al bote.
+
 ## 0.177.0 · 2026-12-18
 
 UX/UI ronda 4, pendientes: la tripulación sale de Ajustes (UX4-21).

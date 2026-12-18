@@ -1,6 +1,6 @@
 // Sesión en vivo: carrera, números grandes, modo remo, gráficas y retos durante la sesión.
 import { formatoSplit, formatoTiempo } from '../protocolo.js';
-import { crearGraficaVivo, dibujarAvance, dibujarPerfil } from '../grafica.js';
+import { crearGraficaVivo, dibujarPerfil } from '../grafica.js';
 import { crearCarrera } from '../carrera.js';
 import * as F from '../fantasma.js';
 import * as H from '../historial.js';
@@ -574,16 +574,11 @@ function vistaRemo() {
   return v;
 }
 const vistaGrafica = () => vistaRemo() === 'grafica' || vistaRemo() === 'carrera';
-let leyendaRemo = '';
-function leyenda(html) {
-  if (html !== leyendaRemo) { $('#mr-leyenda').innerHTML = html; leyendaRemo = html; }
-}
 
+let avance = null;
 function pintarGraficaRemo(t) {
   const canvas = $('#mr-grafica');
   if (vistaRemo() === 'carrera') {
-    const clases = ['lcar', 'lcar2', 'lcar3'];
-    leyenda(`<span class="lw">Tú</span>${estado.sesion.rivales.map((r, i) => `<span class="${clases[i]}">${escaparHtml(r.nombre.replace(/^Fantasma /, ''))}</span>`).join('')}`);
     canvas.setAttribute('aria-label', $('#mr-rival-texto').textContent);
     carreraRemo.actualizar(carreraActual().estado);
     return;
@@ -594,23 +589,21 @@ function pintarGraficaRemo(t) {
   const plan = ent || previa;
   if (plan && Ent.tipoDe(plan) === 'intervalos') {
     const bloques = estado.sesion ? estado.sesion.bloques : paraPerfil(plan.bloques);
-    // «Rango objetivo» solo si algún bloque pide watts: en un plan libre o por golpes, la gráfica no marca rango (UX2-8).
-    const conRango = bloques.some((b) => b.metrica === 'watts');
     // UX4-9: el rango, lo libre y «Tu potencia» se rotulan dentro de la gráfica.
-    leyenda('');
     canvas.setAttribute('aria-label', 'Plan de potencia con tu potencia real');
     graficaRemo.reiniciar();
     // En vivo, 10 min que siguen a «ahora» (antes la sesión entera, y tu línea era una astilla al principio).
     dibujarPerfil(canvas, bloques, estado.sesion ? estado.sesion.muestras.map((x) => [x.t, x.w]) : [], estado.sesion ? t : null, { ventana: estado.sesion ? 600 : null });
   } else if (plan) {
     const unidad = Ent.METRICAS_OBJETIVO[plan.objetivo.metrica].unidad;
-    leyenda(`<span class="lw">Llevas (${unidad})</span><span class="lr">Meta ${plan.objetivo.valor} ${unidad}</span><span class="lp">Proyección a tu ritmo</span>`);
+    // UX4-9: «Llevas», «Meta …» y «Proyección» se rotulan dentro de la gráfica.
     canvas.setAttribute('aria-label', `Avance hacia la meta de ${plan.objetivo.valor} ${unidad}`);
     const p = estado.sesion ? progresoActual(t) : null;
     graficaRemo.reiniciar();
-    dibujarAvance(canvas, estado.sesion ? estado.sesion.avance : [], plan.objetivo.valor, p && !p.completo && p.estimadoSeg != null ? t + p.estimadoSeg : null);
+    // La gráfica de meta se baja la primera vez que hace falta: no va en la primera carga.
+    if (!avance) { import('../grafica-avance.js').then((m) => { avance = m; pintarGraficaRemo(t); }); return; }
+    avance.dibujarAvance(canvas, estado.sesion ? estado.sesion.avance : [], plan.objetivo.valor, p && !p.completo && p.estimadoSeg != null ? t + p.estimadoSeg : null, { unidad });
   } else {
-    leyenda('');
     canvas.setAttribute('aria-label', 'Watts y golpes por minuto de los últimos 5 minutos');
     graficaRemo(canvas, [
       { nombre: 'Watts', color: color('--watts'), eje: 'izq', puntos: vivo.watts },

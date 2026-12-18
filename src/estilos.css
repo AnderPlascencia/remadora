@@ -242,13 +242,7 @@ select:focus-visible, input:focus-visible, button:focus-visible, summary:focus-v
 .grafica[hidden] { display: none; }
 .leyenda { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--t-s); color: var(--texto-suave); margin: 4px 0 6px; }
 .leyenda span::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: var(--r-chico); margin-right: 6px; vertical-align: -1px; }
-.leyenda .lr::before { background: color-mix(in srgb, var(--c-verde-500) 70%, transparent); }
-.leyenda .lf::before { background: color-mix(in srgb, var(--c-pizarra-400) 35%, transparent); }
 .leyenda:empty { display: none; }
-.leyenda .lp::before { background: var(--texto); height: 3px; vertical-align: 3px; }
-.leyenda .lw::before { background: var(--watts); height: 3px; vertical-align: 3px; }
-.leyenda .ls::before { background: var(--spm); height: 3px; vertical-align: 3px; }
-.leyenda .lt::before { background: var(--split); height: 3px; vertical-align: 3px; }
 
 /* ---------- Listas ---------- */
 .lista { list-style: none; padding: 0; margin: 12px 0; display: flex; flex-direction: column; gap: 8px; }
@@ -377,7 +371,6 @@ select:focus-visible, input:focus-visible, button:focus-visible, summary:focus-v
 .mr-botones .boton { padding-left: 8px; padding-right: 8px; overflow: hidden; }
 .mr-zona-grafica { display: none; }
 .modo-remo.vista-grafica .mr-zona-grafica { display: flex; flex-direction: column; flex: 1; min-height: 0; background: var(--fondo); border-radius: var(--r-medio); padding: 8px 8px 4px; }
-.mr-zona-grafica .leyenda { margin: 0 4px 6px; }
 .mr-grafica { flex: 1; min-height: 0; width: 100%; height: 100%; display: block; }
 .modo-remo.vista-grafica .mr-perfil { display: none; }
 .modo-remo.vista-grafica .mr-principal { flex: none; flex-direction: row; justify-content: space-between; padding: 6px 16px; border-radius: var(--r-medio); }
@@ -479,12 +472,6 @@ textarea { font: inherit; color: var(--texto); background: var(--panel); border:
 .cal-leyenda .c-perdido::before { background: color-mix(in srgb, var(--c-rojo-500) 50%, transparent); }
 .cal-leyenda .c-hoy::before { background: var(--primario); }
 .cal-leyenda .c-pendiente::before { background: var(--panel-2); }
-.leyenda .lfc::before { background: var(--fc); height: 3px; vertical-align: 3px; }
-.leyenda .lcond::before { background: var(--cond); height: 3px; vertical-align: 3px; }
-.leyenda .lfat::before { background: var(--fat); height: 3px; vertical-align: 3px; }
-.leyenda .lfres::before { background: var(--fres); height: 3px; vertical-align: 3px; }
-.leyenda .lmpp::before { background: var(--exito); height: 3px; vertical-align: 3px; }
-.leyenda .ljp::before { background: var(--split); height: 3px; vertical-align: 3px; }
 
 .rpe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .rpe-fino { grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 6px; }
@@ -506,9 +493,6 @@ textarea { font: inherit; color: var(--texto); background: var(--panel); border:
 .grafica.carrera[hidden] { display: none; }
 #mr-vista .ico-txt { font-weight: 700; font-size: var(--t-s); }
 .modo-remo.vista-carrera .mr-rival { display: none; }
-.leyenda .lcar::before { background: var(--c-indigo-300); }
-.leyenda .lcar2::before { background: var(--c-rosa-300); }
-.leyenda .lcar3::before { background: var(--c-turquesa-300); }
 .etq-campo small { color: var(--texto-tenue); font-weight: 500; }
 .fantasmas[hidden] { display: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
@@ -1092,8 +1076,6 @@ details.seccion[open] { padding-bottom: 8px; }
 .rpe-auto b { color: var(--acento); font-weight: 700; }
 .rpe-auto span { color: var(--texto-tenue); }
 .rpe .rpe-grande.sugerido:not(.activo) { border: 2px dashed var(--acento); }
-.leyenda .ll::before { background: color-mix(in srgb, var(--c-verde-500) 30%, transparent); }
-.leyenda .ld::before { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--c-pizarra-400) 55%, transparent) 0 2px, transparent 2px 5px); border: 1px solid color-mix(in srgb, var(--c-pizarra-400) 40%, transparent); }
 .leyenda[hidden] { display: none; }
 .hoy-detalle-caja { margin-top: 4px; }
 .hoy-detalle-caja[hidden] { display: none; }
@@ -1605,7 +1587,6 @@ details.mas-detalle[hidden] { display: none; }
 /* «luego Libre a 18–22 golpes/min» pasa a dos líneas en vez de comerse el nombre del bloque («1/3 ·…»). */
 .modo-remo.vista-carrera .mr-tiempo .mr-etq { display: block; white-space: normal; line-height: 1.2; }
 .modo-remo.vista-carrera .mr-nombre { -webkit-line-clamp: 2; }
-.modo-remo.vista-carrera #mr-leyenda { display: none; }
 /* Franja de métricas: cuatro casillas del mismo alto. */
 .modo-remo.vista-carrera .mr-principal {
   flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: center; gap: 0;
