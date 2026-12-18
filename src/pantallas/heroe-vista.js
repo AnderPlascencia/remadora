@@ -552,10 +552,17 @@ function pintarMisiones(h) {
     + (partes.length ? `<li class="hechos-grupo"><details><summary>Ver ${partes.join(' y ')}</summary>${resto > 0 ? `<ul class="lista misiones">${faltan.slice(aLaVista).map(logro).join('')}</ul>` : ''}${hechos.length ? `<h3 class="logros-hechos">${ico('i-check')}Completados</h3><ul class="lista misiones">${hechos.map(logro).join('')}</ul>` : ''}</details></li>` : '');
 }
 
-// Muestra de la pieza: su ilustración (piezas de jefe) o sus dos colores
-const muestraDe = (x) => (x.imagen
+// Muestra de la pieza: su ilustración (piezas de jefe) o su forma con sus dos colores (UX4-16): una vela sobre el
+// casco, un par de palas, un mascarón o una bandera, en vez de un rectángulo de color.
+const FORMA_PIEZA = {
+  vela: (t, m) => `<path d="M28 3v31" stroke="currentColor" stroke-width="2"/><path d="M13 6h30q4 13 0 25H13q-4-12 0-25z" fill="${t}"/><path d="M12 15.5h32v5H12z" fill="${m}"/><path d="M7 33h42l-5 5H12z" fill="currentColor"/>`,
+  palas: (t, m) => `<g stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10 35 36 10"/><path d="M20 35 46 10"/></g><g fill="${t}" stroke="${m}" stroke-width="1.5"><ellipse cx="39" cy="7" rx="7" ry="3.4" transform="rotate(-44 39 7)"/><ellipse cx="49" cy="7" rx="7" ry="3.4" transform="rotate(-44 49 7)"/></g>`,
+  proa: (t, m) => `<path d="M14 38c0-17 9-29 24-32 6-1 9 4 4 7-9 4-14 12-14 25z" fill="${t}" stroke="${m}" stroke-width="2"/><circle cx="38" cy="9" r="1.6" fill="${m}"/>`,
+  bandera: (t, m) => `<path d="M12 3v35" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M13 5h32l-6 9 6 9H13z" fill="${t}"/><path d="M13 12h29l-1 4H13z" fill="${m}"/>`,
+};
+const muestraDe = (x, tipo = 'vela') => (x.imagen
   ? `<img class="velas-muestra ilustrada" src="${x.imagen}" alt="" loading="lazy" width="56" height="36">`
-  : `<span class="velas-muestra" aria-hidden="true" style="background:linear-gradient(90deg, ${x.tela} 0 70%, ${x.marca} 70%)"></span>`);
+  : `<svg class="velas-muestra forma" viewBox="0 0 56 40" width="56" height="40" aria-hidden="true">${(FORMA_PIEZA[tipo] || FORMA_PIEZA.vela)(x.tela, x.marca)}</svg>`);
 function pintarColeccion(h, per) {
   const clase = J.claseDe(per.clase);
   const caja = $('#tienda-velas');
@@ -587,7 +594,7 @@ function pintarColeccion(h, per) {
     const estado = falta ? '' : x.como?.gratis ? 'Gratis' : tiene ? (precio ? 'Comprado' : 'Ganado') : precio ? `${icoMoneda}${miles(precio)}` : '';
     const ventaja = CB.ventajaTexto(CB.PIEZAS[x.id] || x, x.id);
     const ver = enUso ? '' : `<button type="button" class="boton chico" data-previa="${x.id}" data-tipo="${tipo}">${ico('i-play')}Vista previa</button>`;
-    return tarjeta(`velas${enUso ? ' activo' : ''}${tiene ? '' : ' sin-tener'}`, `${muestraDe(x)}<b>${x.nombre}</b>`, estado, boton,
+    return tarjeta(`velas${enUso ? ' activo' : ''}${tiene ? '' : ' sin-tener'}`, `${muestraDe(x, tipo)}<b>${x.nombre}</b>`, estado, boton,
       `<small>${CB.TIPOS[tipo]} · ${x.texto}</small>${ventaja ? `<small class="ventaja-pieza">${ventaja}</small>` : ''}${falta ? `<small>${falta.largo}</small>` : ''}${!tiene && !falta && precio > h.monedas ? `<small>Te faltan ${icoMoneda}${miles(precio - h.monedas)}</small>` : ''}${ver}`);
   };
   const faltaDe = (x) => (x.como.nivel ? { corto: `Desde el nivel ${x.como.nivel}`, largo: `Llega al nivel ${x.como.nivel}.` }
