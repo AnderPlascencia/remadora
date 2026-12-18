@@ -1,4 +1,4 @@
-// Ronda 2, etapa 8: Héroe más corto. Cabecera pegajosa al bajar, nombre por clase, consejo que se va solo,
+// Ronda 2, etapa 8: Héroe más corto. Cabecera pegajosa al bajar, nombre por clase, «?» en la barra (antes, consejo que se iba solo),
 // Tu mejora (la Ficha) en dos pantallas o menos del Pixel 7.
 import { test, expect, abrirApp, completarBienvenida, avanzar, ui } from './ayuda.mjs';
 
@@ -27,8 +27,6 @@ test('Tu mejora cabe en dos pantallas; al bajar queda la línea del héroe sobre
   const alto = page.viewportSize().height;
   await page.locator('#tab-hp-ficha').click();
   await avanzar(page, 500);
-  // El consejo de la pestaña sale las primeras veces: se quita para medir la pestaña de siempre.
-  await page.evaluate(() => document.querySelectorAll('.consejo').forEach((x) => x.remove()));
   const h = await page.evaluate(() => document.scrollingElement.scrollHeight);
   console.log('Tu mejora mide', (h / alto).toFixed(2), 'pantallas');
   expect(h, 'Tu mejora').toBeLessThanOrEqual(alto * 2);
@@ -43,12 +41,33 @@ test('Tu mejora cabe en dos pantallas; al bajar queda la línea del héroe sobre
   await expect(page.locator('#mis-diarias .enlace-boton, #mis-diarias-mas .enlace-boton, #mis-semanales .enlace-boton')).toHaveCount(1);
 });
 
-test('el consejo de una pestaña sale dos veces y después se va solo', async ({ page }) => {
+// Desde 0.179.0 (UX4-18) no hay tarjeta «qué es esto» arriba de cada pestaña: el «?» de la barra abre la guía de la
+// pestaña abierta.
+test('el «?» de la barra abre la guía de la pestaña abierta, sin tarjeta arriba', async ({ page }) => {
   await abrirApp(page);
   await completarBienvenida(page);
-  for (const veces of [1, 1, 0]) {
-    await ui(page).tabProgreso.click();
-    await expect(page.locator('#vista-historial .consejo')).toHaveCount(veces);
-    await ui(page).tabHeroe.click();
+  for (const [tab, nombre, tema] of [['tabProgreso', 'Progreso', 'progreso'], ['tabHeroe', 'Héroe', 'heroe'], ['tabPlanes', 'Planes', 'planes'], ['tabAjustes', 'Ajustes', 'ajustes']]) {
+    await ui(page)[tab].click();
+    await expect(page.locator('.consejo')).toHaveCount(0);
+    const ayuda = page.locator('#btn-ayuda');
+    await expect(ayuda).toHaveAccessibleName(`Cómo funciona ${nombre}`);
+    await ayuda.click();
+    await expect(page.locator('#guia')).toBeVisible();
+    await expect(page.locator('#guia-chips [aria-pressed="true"]')).toHaveAttribute('data-tema', tema);
+    await page.locator('#guia-cerrar').click();
+    await expect(page.locator('#guia')).toBeHidden();
   }
+});
+
+// Con el «?» en la barra, a 360 px el estado de la remadora sigue cabiendo entero.
+test('a 360 px la barra con «?» deja entero el estado «Desconectada»', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 792 });
+  await abrirApp(page);
+  await completarBienvenida(page);
+  const estado = page.locator('#estado');
+  await estado.evaluate((e) => { e.textContent = 'Desconectada'; });
+  expect(await estado.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+  const [ayuda, barra] = await Promise.all([page.locator('#btn-ayuda').boundingBox(), page.locator('.barra').boundingBox()]);
+  expect(ayuda.width).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(barra.width);
 });

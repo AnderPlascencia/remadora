@@ -31,7 +31,6 @@ test('Programa: hoy y esta semana arriba, lo demás plegado, en dos pantallas; e
   await page.locator('.planes-pestanas [data-pt="programa"]').click();
   await expect(page.locator('#plan-hoy')).toBeVisible();
   await expect(page.locator('#prog-curva')).not.toHaveAttribute('open', '');
-  await page.evaluate(() => document.querySelectorAll('.consejo').forEach((x) => x.remove()));
   const alto = await page.evaluate(() => document.scrollingElement.scrollHeight);
   expect(alto).toBeLessThanOrEqual(page.viewportSize().height * 2);
   await page.locator('#prog-calendario > summary').click();

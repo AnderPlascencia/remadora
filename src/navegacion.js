@@ -6,7 +6,7 @@ import { lineasLog, pintarDiagnostico } from './registro.js';
 import { pintarEntrenamientos } from './pantallas/planes.js';
 import { pintarHistorial } from './pantallas/progreso.js';
 import { pintarHeroe } from './pantallas/heroe.js';
-import { mostrarConsejo } from './pantallas/ayuda.js';
+import { ayudaDe } from './pantallas/ayuda.js';
 
 // ---------- Navegación ----------
 export const vistaActiva = (v) => $(`#vista-${v}`).classList.contains('activa');
@@ -27,7 +27,7 @@ export function irA(vista) {
   if (vista === 'entrenar') { dibujarVivo(); vistaPrevia(); }
   if (vista === 'ajustes') pintarClasificacion();
   if (vista === 'ajustes') { $('#log').textContent = lineasLog.slice(-300).join('\n'); pintarDiagnostico(); pintarPerfil(); }
-  mostrarConsejo(vista);
+  ayudaDe(vista);
 }
 
 // Al arrancar la app (en orden, desde app.js).

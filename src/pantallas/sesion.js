@@ -385,7 +385,6 @@ export async function sesionEnOtraPestana() {
 async function iniciarSesion(reanudar = null) {
   if (await sesionEnOtraPestana()) { toast('Ya estás remando en otra pestaña de la app: termina ahí o ciérrala'); return; }
   estado.primerDia = false;
-  document.querySelectorAll('.consejo').forEach((x) => x.remove());
   estado.entrenamientoActivo = reanudar ? reanudar.ent : await obtenerEnt($('#sel-entrenamiento').value);
   const intervalos = estado.entrenamientoActivo && Ent.tipoDe(estado.entrenamientoActivo) === 'intervalos';
   const [calMin, enfMin] = ajustes.leer('guiado', '0-0').split('-').map(Number);

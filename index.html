@@ -112,6 +112,7 @@
   <header class="barra">
     <h1><img src="assets/marca/rower-marca.svg" alt="Rower" class="marca" height="24"></h1>
     <div class="barra-acciones">
+      <button type="button" id="btn-ayuda" class="boton icono barra-boton barra-ayuda" data-guia="entrenar" aria-label="Cómo funciona Entrenar">?</button>
       <span id="estado" class="pastilla" role="status" aria-live="polite">Desconectada</span>
       <button id="btn-banda" class="boton icono barra-boton" aria-label="Conectar banda de pulso"><svg class="ico" aria-hidden="true"><use href="#i-corazon"/></svg><span class="solo-lector">Pulso</span></button>
       <button id="btn-conectar" class="boton icono barra-boton"><svg class="ico" aria-hidden="true"><use href="#i-bt"/></svg><span class="solo-lector">Conectar remadora</span></button>
@@ -688,11 +689,10 @@
 
       <details class="seccion" data-seccion="ayuda">
       <summary><h2>Ayuda</h2><span class="seccion-resumen">Guía rápida y bienvenida</span></summary>
-      <p class="ayuda">La guía explica en un minuto qué hace cada pantalla. La bienvenida vuelve a preguntarte tu héroe, objetivo y perfil.</p>
+      <p class="ayuda">La guía explica en un minuto qué hace cada pantalla; el «?» de arriba abre la de la pestaña en la que estás. La bienvenida vuelve a preguntarte tu héroe, objetivo y perfil.</p>
       <div class="fila-botones">
         <button type="button" id="btn-guia" class="boton primario">Guía rápida</button>
         <button type="button" id="btn-repetir-inicio" class="boton">Repetir bienvenida</button>
-        <button type="button" id="btn-consejos" class="boton">Ver consejos otra vez</button>
       </div>
       </details>
 
