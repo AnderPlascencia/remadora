@@ -1,6 +1,7 @@
 // Detalle de una sesión guardada: hoja con gráficas, notas, compartir y exportar.
 import { formatoSplit, formatoTiempo } from '../protocolo.js';
 import { dibujar, dibujarBarras, dibujarPerfil } from '../grafica.js';
+import { rotularFinales } from '../rotulos.js';
 import * as H from '../historial.js';
 import * as Ent from '../entrenamientos.js';
 import * as E from '../estadisticas.js';
@@ -333,7 +334,7 @@ function dibujarHojaGraficas(s) {
     const zonas = f ? Ent.ZONAS.map((z) => ({ min: (z.min * f) / 100, max: (z.max * f) / 100, color: COLOR_ZONA[z.n - 1], etiqueta: `Z${z.n}` })) : [];
     let acum = 0;
     const divisiones = (s.bloques || []).map((b) => { acum += b.duracion || 0; return { t: acum }; });
-    dibujar($('#hoja-grafica'), series, { zonas, divisiones, rotulos: 'final' });
+    dibujar($('#hoja-grafica'), series, { zonas, divisiones, encima: rotularFinales });
     $('#hoja-perfil').hidden = !s.bloques;
     if (s.bloques) dibujarPerfil($('#hoja-grafica-perfil'), Ent.bloquesEnWatts(s.bloques, s.ftp || ftp()), m.map((x) => [x.t, x.w]));
     if (conFc && fcMax) {

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pasoRedondo, posicionesRotulos } from '../src/grafica.js';
+import { pasoRedondo } from '../src/grafica.js';
+import { posicionesRotulos } from '../src/rotulos.js';
 
 test('la rejilla usa pasos redondos: 30 golpes/min dan 0, 10, 20, 30, 40', () => {
   assert.equal(pasoRedondo((30 * 1.15) / 4), 10);

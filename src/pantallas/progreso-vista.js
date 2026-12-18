@@ -2,6 +2,7 @@
 // al abrirla (ver progreso.js); lo que usan otras pantallas se queda en progreso.js.
 import { formatoSplit, formatoTiempo } from '../protocolo.js';
 import { dibujar, dibujarBarras } from '../grafica.js';
+import { rotularFinales } from '../rotulos.js';
 import * as H from '../historial.js';
 import * as E from '../estadisticas.js';
 import { rangoZona2 } from '../pulso.js';
@@ -87,7 +88,7 @@ export function pintarForma() {
     { nombre: 'Condición', color: color('--cond'), eje: 'izq', puntos: datos.map((d, i) => [i, d.condicion]) },
     { nombre: 'Fatiga', color: color('--fat'), eje: 'izq', puntos: datos.map((d, i) => [i, d.fatiga]) },
     { nombre: 'Frescura', color: color('--fres'), eje: 'izq', puntos: datos.map((d, i) => [i, Math.max(0, d.frescura)]) },
-  ], { formatoX: fx, rotulos: 'final' });
+  ], { formatoX: fx, encima: rotularFinales });
   const hoy = datos.at(-1);
   // Sin FTP la carga sale de cómo se sintió cada sesión (sRPE): basta con marcarlo al terminar.
   if (!hay) $('#forma-texto').textContent = ftp() ? 'Aún no hay sesiones en los últimos 60 días.' : 'Define tu FTP en Ajustes, o marca cómo se sintió cada sesión al terminarla, para calcular tu carga.';
@@ -191,7 +192,7 @@ export function pintarCurva() {
   dibujar($('#grafica-curva'), [
     { nombre: 'Últimas 6 semanas', color: color('--watts'), eje: 'izq', puntos: ahora.map((p) => [idx(p.segs), p.w]) },
     { nombre: 'Antes', color: color('--split'), eje: 'izq', puntos: antes.map((p) => [idx(p.segs), p.w]) },
-  ], { marcas: true, rotulos: 'final', formatoX: (t) => etq(E.DURACIONES_CURVA[Math.round(t)] ?? 5) });
+  ], { marcas: true, encima: rotularFinales, formatoX: (t) => etq(E.DURACIONES_CURVA[Math.round(t)] ?? 5) });
   // Etapa 17: CP y W′ solo con esfuerzos máximos de las últimas 6 semanas.
   const pc = E.potenciaCriticaMax((estado.cacheSesiones || []).filter((s) => s.fecha > Date.now() - 42 * 864e5), { peso: perfil().peso });
   const est = pc?.estimada ? ' (estimada: rema 3 y 12 min a tope para medirla)' : '';
