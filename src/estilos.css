@@ -1271,7 +1271,6 @@ body:has(#modo-remo:not([hidden])) .toast { top: auto; bottom: calc(96px + env(s
   .mr-botones .boton.grande { font-size: var(--t-m); }
 }
 .mr-rival { justify-content: flex-start; font-weight: 700; font-size: var(--t-m); line-height: 1.3; text-align: left; }
-#clasificacion-ftp { text-align: left; font-weight: 500; font-size: var(--t-s); }
 
 /* Datos avanzados (apagado por defecto): lo técnico solo aparece si se activa en Ajustes › Apariencia. */
 :root:not([data-avanzado]) .solo-avanzado { display: none !important; }
@@ -1793,9 +1792,6 @@ details.mas-detalle[hidden] { display: none; }
 .perfil-plan .boton { flex: none; }
 
 /* ---------- v0.40: puestos de la tripulación ---------- */
-.trip-caja { margin: 12px 0; padding: 12px 14px; border-radius: var(--radio); background: var(--panel); border: 1px solid var(--borde); }
-.trip-caja .etq-campo { display: block; font-weight: 700; color: var(--texto-suave); margin-bottom: 8px; }
-.trip-caja .boton { margin-top: 8px; }
 .trip-barra { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 6px 0; }
 .trip-tramo { height: 10px; border-radius: var(--r-chico); background: var(--borde); overflow: hidden; }
 .trip-tramo i { display: block; height: 100%; background: var(--primario-claro); border-radius: var(--r-chico); }
@@ -1984,7 +1980,7 @@ details.mas-detalle[hidden] { display: none; }
 :root[data-tema="claro"] .aviso.info { color: var(--texto-suave); background: var(--c-cielo-100); border-color: var(--c-cielo-300); }
 :root[data-tema="claro"] .aviso.neutro { color: var(--texto-suave); background: var(--panel); border-color: var(--borde); }
 /* Alto contraste: toda tarjeta lleva borde, no solo métricas y botones (el panel casi negro no se distingue del fondo). */
-:root[data-tema="contraste"] :is(.grafica, .resumen-semana, .record, .rival, .plantilla, .preparar, .fin-caja, .recomendacion, .insignia, .clase, .heroe-tarjeta, .atributo, .hoja-xp, .rama, .jefe, .objeto, .coleccion, .asistente, .camino-sig, .base-tarjeta, .linea-nivel, .progreso-heroe, .semana-meta, .capacidad, .cuerpo-hoy, .mejoras, .consejo, .trip-caja, .plan-hoy, .ps-semana, .tarjeta-meta, .misiones li, .aviso) { border: 2px solid var(--borde); }
+:root[data-tema="contraste"] :is(.grafica, .resumen-semana, .record, .rival, .plantilla, .preparar, .fin-caja, .recomendacion, .insignia, .clase, .heroe-tarjeta, .atributo, .hoja-xp, .rama, .jefe, .objeto, .coleccion, .asistente, .camino-sig, .base-tarjeta, .linea-nivel, .progreso-heroe, .semana-meta, .capacidad, .cuerpo-hoy, .mejoras, .consejo, .plan-hoy, .ps-semana, .tarjeta-meta, .misiones li, .aviso) { border: 2px solid var(--borde); }
 :root[data-tema="contraste"] .consejo { background: var(--c-negro); }
 :root[data-tema="contraste"] .heroe-tabs button.activa { background: var(--c-negro); outline: 2px solid var(--borde); }
 /* Bienvenida: el título del paso queda fijo arriba al desplazar (al elegir objetivo la lista baja hasta los días). */
@@ -2550,7 +2546,7 @@ main .que-gano > h2 { margin: 0 0 4px; font-size: var(--t-m); }
    Las tarjetas de Progreso (semana, héroe, cómo has mejorado, récords) llevan el mismo borde fino de latón que Planes.
    La tarjeta del héroe deja la etiqueta «XP · 8 semanas» (la barra ya lo dice en su nombre accesible) para que el
    nivel y el rango quepan en una línea, y lleva a Héroe › Tu mejora. */
-:root:not([data-tema="contraste"]) :is(.resumen-semana, .progreso-heroe, .capacidad, .record, .trip-caja) {
+:root:not([data-tema="contraste"]) :is(.resumen-semana, .progreso-heroe, .capacidad, .record) {
   border: 1px solid color-mix(in srgb, var(--laton) 22%, var(--borde));
 }
 .progreso-heroe .ph-barras-caja small { display: none; }
