@@ -58,3 +58,16 @@ test('el «?» de la barra abre la guía de la pestaña abierta, sin tarjeta arr
     await expect(page.locator('#guia')).toBeHidden();
   }
 });
+
+// Con el «?» en la barra, a 360 px el estado de la remadora sigue cabiendo entero.
+test('a 360 px la barra con «?» deja entero el estado «Desconectada»', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 792 });
+  await abrirApp(page);
+  await completarBienvenida(page);
+  const estado = page.locator('#estado');
+  await estado.evaluate((e) => { e.textContent = 'Desconectada'; });
+  expect(await estado.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+  const [ayuda, barra] = await Promise.all([page.locator('#btn-ayuda').boundingBox(), page.locator('.barra').boundingBox()]);
+  expect(ayuda.width).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(barra.width);
+});
