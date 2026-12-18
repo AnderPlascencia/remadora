@@ -22,13 +22,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  publicar:
+  # Armar y desplegar van en trabajos separados, como en las plantillas de Pages de GitHub: si deploy-pages corre en el
+  # mismo trabajo justo después de subir el paquete, a veces la API todavía no lo lista y falla con «No artifacts named
+  # "github-pages" were found» (pasó el 8, 9, 17 y 18 de diciembre). El arranque del segundo trabajo da ese margen.
+  armar:
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.despliegue.outputs.page_url }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -42,5 +42,14 @@ jobs:
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: publicar
+
+  publicar:
+    needs: armar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
       - id: despliegue
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
