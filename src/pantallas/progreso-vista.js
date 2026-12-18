@@ -50,34 +50,30 @@ export function pintarTendencia() {
   const orden = estado.cacheSesiones.filter(filtroCoincide).slice(0, 30).reverse();
   const x = (i) => i * 60;
   let series = [];
-  let ley = '';
   let texto = '';
+  // UX4-9: el nombre de cada serie va encima de su eje, en su color (rotulos), en vez de en una leyenda aparte.
   if (estado.tendencia === 'potencia') {
-    ley = '<span class="lw">Watts promedio</span><span class="lt">Split promedio (s/500 m)</span>';
     series = [
-      { color: color('--watts'), eje: 'izq', puntos: orden.map((s, i) => [x(i), s.wattsProm]) },
-      { color: color('--split'), eje: 'der', puntos: orden.map((s, i) => [x(i), s.splitProm]).filter(([, v]) => v > 0) },
+      { nombre: 'Watts promedio', color: color('--watts'), eje: 'izq', puntos: orden.map((s, i) => [x(i), s.wattsProm]) },
+      { nombre: 'Split (s/500 m)', color: color('--split'), eje: 'der', puntos: orden.map((s, i) => [x(i), s.splitProm]).filter(([, v]) => v > 0) },
     ];
   } else if (estado.tendencia === 'eficiencia') {
     const con = orden.map((s, i) => [x(i), E.tecnica(s).wattsPorLatido]).filter(([, v]) => v);
-    ley = '<span class="lfc">Watts por latido</span><span class="lw">Pulso promedio</span>';
     series = [
-      { color: color('--fc'), eje: 'izq', puntos: con },
-      { color: color('--watts'), eje: 'der', puntos: orden.map((s, i) => [x(i), s.fcProm]).filter(([, v]) => v) },
+      { nombre: 'Watts por latido', color: color('--fc'), eje: 'izq', puntos: con },
+      { nombre: 'Pulso promedio', color: color('--watts'), eje: 'der', puntos: orden.map((s, i) => [x(i), s.fcProm]).filter(([, v]) => v) },
     ];
     texto = con.length ? 'Si los watts por latido suben, produces más potencia con el mismo esfuerzo del corazón: tu condición mejora.'
       : 'Conecta tu banda o reloj de pulso para ver esta tendencia.';
   } else {
-    ley = '<span class="lmpp">Metros por palada</span><span class="ljp">Trabajo por palada (J)</span>';
     series = [
-      { color: color('--exito'), eje: 'izq', puntos: orden.map((s, i) => [x(i), E.tecnica(s).metrosPorPalada]).filter(([, v]) => v) },
-      { color: color('--split'), eje: 'der', puntos: orden.map((s, i) => [x(i), E.tecnica(s).joulesPorPalada]).filter(([, v]) => v) },
+      { nombre: 'Metros por palada', color: color('--exito'), eje: 'izq', puntos: orden.map((s, i) => [x(i), E.tecnica(s).metrosPorPalada]).filter(([, v]) => v) },
+      { nombre: 'Trabajo por palada (J)', color: color('--split'), eje: 'der', puntos: orden.map((s, i) => [x(i), E.tecnica(s).joulesPorPalada]).filter(([, v]) => v) },
     ];
     texto = 'Más metros y más trabajo por palada con los mismos golpes por minuto indica paladas más eficientes.';
   }
-  $('#leyenda-tendencia').innerHTML = ley;
   $('#tendencia-texto').textContent = texto;
-  dibujar($('#grafica-tendencia'), series, { sinEjeX: true, marcas: true, decimales: estado.tendencia !== 'potencia' });
+  dibujar($('#grafica-tendencia'), series, { sinEjeX: true, marcas: true, rotulos: true, decimales: estado.tendencia !== 'potencia' });
 }
 
 export function pintarForma() {
@@ -88,10 +84,10 @@ export function pintarForma() {
     return d ? new Date(`${d.dia}T12:00`).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }) : '';
   };
   dibujar($('#grafica-forma'), [
-    { color: color('--cond'), eje: 'izq', puntos: datos.map((d, i) => [i, d.condicion]) },
-    { color: color('--fat'), eje: 'izq', puntos: datos.map((d, i) => [i, d.fatiga]) },
-    { color: color('--fres'), eje: 'izq', puntos: datos.map((d, i) => [i, Math.max(0, d.frescura)]) },
-  ], { formatoX: fx });
+    { nombre: 'Condición', color: color('--cond'), eje: 'izq', puntos: datos.map((d, i) => [i, d.condicion]) },
+    { nombre: 'Fatiga', color: color('--fat'), eje: 'izq', puntos: datos.map((d, i) => [i, d.fatiga]) },
+    { nombre: 'Frescura', color: color('--fres'), eje: 'izq', puntos: datos.map((d, i) => [i, Math.max(0, d.frescura)]) },
+  ], { formatoX: fx, rotulos: 'final' });
   const hoy = datos.at(-1);
   // Sin FTP la carga sale de cómo se sintió cada sesión (sRPE): basta con marcarlo al terminar.
   if (!hay) $('#forma-texto').textContent = ftp() ? 'Aún no hay sesiones en los últimos 60 días.' : 'Define tu FTP en Ajustes, o marca cómo se sintió cada sesión al terminarla, para calcular tu carga.';
@@ -193,9 +189,9 @@ export function pintarCurva() {
   const idx = (segs) => E.DURACIONES_CURVA.indexOf(segs);
   const etq = (segs) => (segs < 60 ? `${segs} s` : `${segs / 60} min`);
   dibujar($('#grafica-curva'), [
-    { color: color('--watts'), eje: 'izq', puntos: ahora.map((p) => [idx(p.segs), p.w]) },
-    { color: color('--split'), eje: 'izq', puntos: antes.map((p) => [idx(p.segs), p.w]) },
-  ], { marcas: true, formatoX: (t) => etq(E.DURACIONES_CURVA[Math.round(t)] ?? 5) });
+    { nombre: 'Últimas 6 semanas', color: color('--watts'), eje: 'izq', puntos: ahora.map((p) => [idx(p.segs), p.w]) },
+    { nombre: 'Antes', color: color('--split'), eje: 'izq', puntos: antes.map((p) => [idx(p.segs), p.w]) },
+  ], { marcas: true, rotulos: 'final', formatoX: (t) => etq(E.DURACIONES_CURVA[Math.round(t)] ?? 5) });
   // Etapa 17: CP y W′ solo con esfuerzos máximos de las últimas 6 semanas.
   const pc = E.potenciaCriticaMax((estado.cacheSesiones || []).filter((s) => s.fecha > Date.now() - 42 * 864e5), { peso: perfil().peso });
   const est = pc?.estimada ? ' (estimada: rema 3 y 12 min a tope para medirla)' : '';

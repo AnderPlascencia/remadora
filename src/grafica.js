@@ -60,7 +60,7 @@ export function marco(series, opciones = {}) {
 
 const MARGEN = { izq: 40, der: 40, arr: 10, aba: 22 };
 // UX4-9: con `rotulos`, el nombre de cada serie va encima de su eje, en su color, en vez de en una leyenda aparte.
-const margenDe = (opciones) => (opciones.rotulos ? { ...MARGEN, arr: 24 } : MARGEN);
+const margenDe = (opciones) => (opciones.rotulos === true ? { ...MARGEN, arr: 24 } : MARGEN);
 
 export function dibujar(canvas, series, opciones = {}) {
   const dpr = densidad();
@@ -98,7 +98,7 @@ export function dibujar(canvas, series, opciones = {}) {
     if (series.some((s) => s.eje === 'der')) ctx.fillText(numD(escalas.der * frac), m.izq + w + 6, y + 4);
   }
 
-  if (opciones.rotulos) {
+  if (opciones.rotulos === true) {
     ctx.font = '600 12px system-ui, sans-serif';
     for (const eje of ['izq', 'der']) {
       const s = series.find((x) => x.eje === eje && x.nombre);
@@ -182,6 +182,43 @@ export function dibujar(canvas, series, opciones = {}) {
     }
   }
 
+  if (opciones.rotulos === 'final') rotularFinales(ctx, series, { X, Y, tMin, izq: m.izq, der: m.izq + w, arr: m.arr, aba: m.arr + h });
+}
+
+// Con `rotulos: 'final'`, cada serie con nombre lleva su nombre junto al último punto, en su color, en vez de una
+// leyenda aparte. Si dos rótulos chocan, se separan en vertical; el contorno del panel los hace legibles sobre las líneas.
+const ALTO_ROTULO = 14;
+export function posicionesRotulos(ys, arr, aba) {
+  const orden = ys.map((y, i) => ({ y, i })).sort((a, b) => a.y - b.y);
+  for (let k = 0; k < orden.length; k++) {
+    orden[k].y = Math.max(orden[k].y, arr + ALTO_ROTULO - 2, k ? orden[k - 1].y + ALTO_ROTULO : -Infinity);
+  }
+  // Si el último se sale por abajo, todo el grupo sube.
+  const exceso = orden.length ? orden.at(-1).y - aba : 0;
+  if (exceso > 0) for (const o of orden) o.y -= exceso;
+  const res = [];
+  for (const o of orden) res[o.i] = o.y;
+  return res;
+}
+function rotularFinales(ctx, series, g) {
+  const finales = series.map((s) => {
+    if (!s.nombre) return null;
+    const vis = s.puntos.filter(([t]) => t >= g.tMin);
+    const ult = vis.at(-1);
+    return ult ? { s, x: g.X(ult[0]), y: g.Y(ult[1], s.eje) - 6 } : null;
+  }).filter(Boolean);
+  if (!finales.length) return;
+  const ys = posicionesRotulos(finales.map((f) => f.y), g.arr, g.aba);
+  ctx.font = '600 12px system-ui, sans-serif';
+  finales.forEach((f, k) => {
+    const ancho = ctx.measureText(f.s.nombre).width;
+    // Junto al último punto, hacia dentro: a la izquierda si la línea llega al borde derecho.
+    const derecha = f.x + 6 + ancho > g.der;
+    const x = derecha ? Math.max(g.izq + 2, f.x - 6) : f.x + 6;
+    ctx.textAlign = derecha ? 'right' : 'left';
+    conHalo(ctx, f.s.nombre, x, ys[k], f.s.color);
+  });
+  ctx.font = '11px system-ui, sans-serif';
 }
 
 // Eje de la gráfica en vivo: una ventana fija que avanza a saltos de `paso` segundos. Mientras la ventana no
@@ -437,7 +474,17 @@ export function dibujarBarras(canvas, datos, { color = '#F2A33A', formato = (v) 
 
 // Avance hacia una meta: acumulado contra tiempo, línea de meta y proyección punteada al ritmo actual.
 // puntos: [[t, acumulado], ...]; estimadoFin: segundo en que se llegaría a la meta (o null).
-export function dibujarAvance(canvas, puntos, meta, estimadoFin = null) {
+// Texto con un contorno del color del panel, para que se lea aunque cruce una línea.
+function conHalo(ctx, txt, x, y, color) {
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = token('--panel', '#111');
+  ctx.strokeText(txt, x, y);
+  ctx.fillStyle = color;
+  ctx.fillText(txt, x, y);
+}
+// UX4-9: «Meta …» va sobre su línea y «Proyección» al final de la discontinua; ya no hay leyenda aparte.
+export function dibujarAvance(canvas, puntos, meta, estimadoFin = null, { unidad = '' } = {}) {
   const dpr = densidad();
   const ancho = canvas.clientWidth;
   const alto = canvas.clientHeight;
@@ -478,14 +525,23 @@ export function dibujarAvance(canvas, puntos, meta, estimadoFin = null) {
   ctx.strokeStyle = colorMeta;
   ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(m.izq, Y(meta)); ctx.lineTo(m.izq + w, Y(meta)); ctx.stroke();
+  ctx.font = '600 12px system-ui, sans-serif';
+  ctx.fillStyle = colorMeta;
+  ctx.textAlign = 'left';
+  ctx.fillText(`Meta ${meta}${unidad ? ` ${unidad}` : ''}`, m.izq + 6, Y(meta) - 6);
 
   // Proyección
   if (estimadoFin != null && ultimo[1] < meta) {
     ctx.setLineDash([6, 6]);
     ctx.strokeStyle = colorTexto;
     ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(X(ultimo[0]), Y(ultimo[1])); ctx.lineTo(X(Math.min(estimadoFin, tFin)), Y(estimadoFin <= tFin ? meta : ultimo[1] + ((meta - ultimo[1]) * (tFin - ultimo[0])) / (estimadoFin - ultimo[0]))); ctx.stroke();
+    const xP = X(Math.min(estimadoFin, tFin));
+    const yP = Y(estimadoFin <= tFin ? meta : ultimo[1] + ((meta - ultimo[1]) * (tFin - ultimo[0])) / (estimadoFin - ultimo[0]));
+    ctx.beginPath(); ctx.moveTo(X(ultimo[0]), Y(ultimo[1])); ctx.lineTo(xP, yP); ctx.stroke();
     ctx.setLineDash([]);
+    ctx.font = '600 12px system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    conHalo(ctx, 'Proyección', m.izq + w, yP + 18, colorTexto);
   }
 
   // Avance real
@@ -497,5 +553,10 @@ export function dibujarAvance(canvas, puntos, meta, estimadoFin = null) {
     ctx.stroke();
     ctx.fillStyle = colorLinea;
     ctx.beginPath(); ctx.arc(X(ultimo[0]), Y(ultimo[1]), 5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '600 12px system-ui, sans-serif';
+    const izqP = X(ultimo[0]) > m.izq + w - 60;
+    ctx.textAlign = izqP ? 'right' : 'left';
+    const yL = Y(ultimo[1]);
+    conHalo(ctx, 'Llevas', X(ultimo[0]) + (izqP ? -9 : 9), yL + 20 > m.arr + h ? yL - 8 : yL + 20, colorLinea);
   }
 }

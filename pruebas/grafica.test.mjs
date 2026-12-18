@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pasoRedondo } from '../src/grafica.js';
+import { pasoRedondo, posicionesRotulos } from '../src/grafica.js';
 
 test('la rejilla usa pasos redondos: 30 golpes/min dan 0, 10, 20, 30, 40', () => {
   assert.equal(pasoRedondo((30 * 1.15) / 4), 10);
@@ -28,4 +28,15 @@ test('en vivo solo se repinta todo si cambia el marco; si no, lo nuevo o nada', 
   assert.equal(planVivo(previo, 'b', [6, 6]), 'todo');
   // Si los datos vuelven atrás (otra sesión), se repinta todo.
   assert.equal(planVivo(previo, 'a', [3, 3]), 'todo');
+});
+
+test('los rótulos al final de cada línea no se pisan y no se salen del lienzo', () => {
+  // Tres líneas que acaban casi a la misma altura: se separan 14 px, en el mismo orden.
+  const ys = posicionesRotulos([80, 82, 79], 10, 130);
+  const orden = [...ys].sort((a, b) => a - b);
+  for (let i = 1; i < orden.length; i++) assert.ok(orden[i] - orden[i - 1] >= 14);
+  assert.ok(ys[2] < ys[0] && ys[0] < ys[1]);
+  // Junto al borde de abajo, el grupo sube; junto al de arriba, baja lo justo para leerse.
+  assert.ok(Math.max(...posicionesRotulos([128, 129], 10, 130)) <= 130);
+  assert.ok(Math.min(...posicionesRotulos([2], 10, 130)) >= 22);
 });

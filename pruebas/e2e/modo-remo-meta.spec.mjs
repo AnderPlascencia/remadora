@@ -27,10 +27,6 @@ test('de pie a 360 px: nombre entero, «Bloque 1/3» con el reloj y el reto sin 
       const [b, xp] = await atr.evaluate((el) => [getComputedStyle(el.querySelector('b')).color, getComputedStyle(el).getPropertyValue('--xp')]);
       expect(b).not.toBe(await page.evaluate((c) => { const d = document.createElement('span'); d.style.color = c; document.body.append(d); const r = getComputedStyle(d).color; d.remove(); return r; }, xp.trim()));
     }
-    if (vista === 'grafica') {
-      // Sin bloques de watts no hay «Rango objetivo» que cumplir.
-      await expect(page.locator('#mr-leyenda')).not.toContainText('Rango objetivo');
-    }
     await ui(page).mrSalir.click();
     await expect(ui(page).modoRemo).toBeHidden();
   }

@@ -325,15 +325,15 @@ function dibujarHojaGraficas(s) {
   {
     const m = s.muestras;
     const series = [
-      { color: color('--watts'), eje: 'izq', puntos: m.map((x) => [x.t, x.w]) },
-      { color: color('--spm'), eje: 'der', puntos: m.map((x) => [x.t, x.spm]) },
+      { nombre: 'Watts', color: color('--watts'), eje: 'izq', puntos: m.map((x) => [x.t, x.w]) },
+      { nombre: 'Golpes/min', color: color('--spm'), eje: 'der', puntos: m.map((x) => [x.t, x.spm]) },
     ];
-    if (conFc) series.push({ color: color('--fc'), eje: 'izq', puntos: m.filter((x) => x.fc).map((x) => [x.t, x.fc]) });
+    if (conFc) series.push({ nombre: 'Pulso', color: color('--fc'), eje: 'izq', puntos: m.filter((x) => x.fc).map((x) => [x.t, x.fc]) });
     const f = s.ftp || ftp();
     const zonas = f ? Ent.ZONAS.map((z) => ({ min: (z.min * f) / 100, max: (z.max * f) / 100, color: COLOR_ZONA[z.n - 1], etiqueta: `Z${z.n}` })) : [];
     let acum = 0;
     const divisiones = (s.bloques || []).map((b) => { acum += b.duracion || 0; return { t: acum }; });
-    dibujar($('#hoja-grafica'), series, { zonas, divisiones });
+    dibujar($('#hoja-grafica'), series, { zonas, divisiones, rotulos: 'final' });
     $('#hoja-perfil').hidden = !s.bloques;
     if (s.bloques) dibujarPerfil($('#hoja-grafica-perfil'), Ent.bloquesEnWatts(s.bloques, s.ftp || ftp()), m.map((x) => [x.t, x.w]));
     if (conFc && fcMax) {
