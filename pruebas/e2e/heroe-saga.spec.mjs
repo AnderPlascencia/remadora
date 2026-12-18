@@ -47,6 +47,10 @@ test('Héroe tiene Qué gano hoy y tres pilares, también para quien había apag
   await expect(linea.locator('.hito').last()).toBeHidden();
   await page.locator('[data-hp="tienda"]').click();
   await expect(page.locator('[data-tienda="bote"]')).toHaveText('Piezas');
+  // UX4-16: cada pieza del bote se ve con su forma (vela, palas, mascarón o bandera), no con un rectángulo de color.
+  await page.locator('[data-tienda="bote"]').click();
+  await expect(page.locator('#tienda-velas svg.velas-muestra.forma').first()).toBeVisible();
+  await expect(page.locator('#tienda-velas span.velas-muestra')).toHaveCount(0);
   // La tira sigue arriba en los tres pilares.
   await page.locator('[data-hp="ficha"]').click();
   await expect(tira).toBeVisible();
