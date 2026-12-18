@@ -2,6 +2,13 @@
 
 Lo que cambia en cada versión de Rower. La versión de la app vive en `src/version.js`; esta lista empieza siempre por esa versión (lo comprueba `pruebas/version.test.mjs`).
 
+## 0.175.0 · 2026-12-18
+
+UX/UI ronda 4, pendientes: rótulos en vez de leyendas en las gráficas del entrenamiento (UX4-9).
+
+- **«Últimos 5 minutos» y la gráfica del modo remo ya no llevan leyenda:** «Watts» y «Golpes/min» van encima de su eje, en el color de su línea.
+- **La gráfica del plan tampoco:** cada bloque con rango de watts dice su rango dentro de la gráfica («150–180 W»), como ya hacían los bloques libres o por golpes, y tu línea lleva «Tu potencia» al final. Fuera las cuatro o cinco muestras de color de debajo (Rango de potencia, Fuera de rango, Cualquier potencia, Sin tiempo fijo, Tu potencia), en Entrenar, en el modo remo, en la tarjeta Hoy y en el detalle del entrenamiento.
+
 ## 0.174.0 · 2026-12-17
 
 UX/UI ronda 4, etapa 6: el resto de la ronda (UX4-18, UX4-21, UX4-23 y UX4-26).

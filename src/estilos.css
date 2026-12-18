@@ -244,6 +244,7 @@ select:focus-visible, input:focus-visible, button:focus-visible, summary:focus-v
 .leyenda span::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: var(--r-chico); margin-right: 6px; vertical-align: -1px; }
 .leyenda .lr::before { background: color-mix(in srgb, var(--c-verde-500) 70%, transparent); }
 .leyenda .lf::before { background: color-mix(in srgb, var(--c-pizarra-400) 35%, transparent); }
+.leyenda:empty { display: none; }
 .leyenda .lp::before { background: var(--texto); height: 3px; vertical-align: 3px; }
 .leyenda .lw::before { background: var(--watts); height: 3px; vertical-align: 3px; }
 .leyenda .ls::before { background: var(--spm); height: 3px; vertical-align: 3px; }
